@@ -73,12 +73,12 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";font:400
 table{border-collapse:collapse;width:100%;font-size:14.5px}th{text-align:left;font-size:13px;color:var(--mute);font-weight:600}td,th{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}td.num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .sched .on{color:var(--rose);font-weight:700}
 .apply{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;border-top:1px solid var(--line);padding:14px 0}.apply:first-of-type{border-top:0}
-.facepic{width:120px;height:140px}:root{--skin:light-dark(#f6dccf,#6b4a3e)}
+.facepic{width:120px;height:140px}.stepimg{width:150px;height:auto;border-radius:14px;display:block}.apply.big{grid-template-columns:150px minmax(0,1fr)}.apv{margin:4px 0 4px}#show dl{margin:0;font-size:14.5px}#show dt{font-weight:700;color:var(--rose);font-size:13px;margin-top:6px}#show dd{margin:0}:root{--skin:light-dark(#f6dccf,#6b4a3e)}
 .apply dl,.mdl{margin:0;font-size:14.5px}.apply dt,.mdl dt{font-weight:700;color:var(--rose);font-size:13px;margin-top:6px}.apply dd,.mdl dd{margin:0}.sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;border:1px solid var(--line);vertical-align:-1px}#mstepchips{margin:10px 0 0}
 .freq{font-size:13.5px;background:var(--blush);border-radius:10px;padding:6px 10px;margin-top:8px}
 a.ref{color:var(--rose);font-weight:700;font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:0 4px;margin-right:2px}
 .refs{font-size:13.5px;padding-left:1.4em}.refs li{margin:6px 0;scroll-margin-top:20px}.refs a{color:var(--rose);overflow-wrap:anywhere}
-@media(max-width:600px){.apply{grid-template-columns:104px minmax(0,1fr);gap:10px}.facepic{width:104px;height:121px}}
+@media(max-width:600px){.apply.big{grid-template-columns:130px minmax(0,1fr)}.stepimg{width:130px}.apply{grid-template-columns:104px minmax(0,1fr);gap:10px}.facepic{width:104px;height:121px}}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
 .slot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 6px;border:1.5px dashed var(--line);border-radius:18px;line-height:1.3}
 .slot.ok{border-style:solid;border-color:var(--rose)}.slot .th{width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--blush);display:grid;place-items:center;color:var(--mute)}.slot .th img{width:100%;height:100%;object-fit:cover}.slot svg{width:40px;height:40px}
@@ -937,10 +937,18 @@ function plan(t){
   <li><b>Gentleness (15%, up to 25% if products sting you)</b>: fragrance-free, low-irritation formulas score higher.</li>
   <li><b>Price (15%)</b>: the cheapest option in this budget scores 10, the dearest 4.</li></ul>
   <p class="small mute">Ratings are a guide built from ingredient research and your results, not lab tests of each product. If you change a meter or an answer, the ratings and picks update.</p></div>
-  <div class="card"><h3>How and where to apply</h3><p class="small">Shaded areas show where each product goes; dashed outlines are areas to avoid. <b>Tools:</b> clean fingertips do almost everything${items.some(([st,p])=>kindOf(st,p)==='bha')?', plus cotton pads for the liquid exfoliant':''}. A headband and a clean towel help. Not needed: facial brushes, jade rollers or gua sha, which have little evidence and brushes can irritate.</p>
-  ${items.map(([st,p])=>{const k=kindOf(st,p),g=APPLY[k],f=freqOf(p);return `<div class="apply">${face(k)}<div><div class="step">${st}</div><b>${esc(p.n)}</b><dl>
+  ${(()=>{const photo=!!(RES&&RES.P),v=photo?APV:'draw';
+   const adl=([st,p])=>{const k=kindOf(st,p),g=APPLY[k],f=freqOf(p);return `<div class="step">${st}</div><b>${esc(p.n)}</b><dl>
   <dt>When</dt><dd>${f?esc(f[0]+'. '+(pmN>1&&p.w==='PM'?'See your weekly schedule.':f[1]+'.')):st==='Treat'?(p.w==='AM'?'Every morning':'Every night'):st==='Protect'?'Every morning, rain or shine':'Morning and night'}</dd>
-  <dt>How much</dt><dd>${esc(g[1])}</dd><dt>How</dt><dd>${esc(g[2])} ${g[3].map(refN).join(' ')}</dd><dt>Tool</dt><dd>${esc(g[0])}</dd></dl></div></div>`}).join('')}</div>
+  <dt>How much</dt><dd>${esc(g[1])}</dd><dt>How</dt><dd>${esc(g[2])} ${g[3].map(refN).join(' ')}</dd><dt>Tool</dt><dd>${esc(g[0])}</dd></dl>`};
+   SITEMS=items.map(([st,p])=>({k:kindOf(st,p),st,html:adl([st,p])}));if(sstep>=SITEMS.length)sstep=0;
+   return `<div class="card"><h3>How and where to apply</h3><p class="small">${v==='3d'?'Each step is shaded on your own face in a strong colour; grey dashed outlines are areas to keep it away from. Tap a step, and drag to turn the face.':'Shaded areas show where each product goes; dashed outlines are areas to avoid.'} <b>Tools:</b> clean fingertips do almost everything${items.some(([st,p])=>kindOf(st,p)==='bha')?', plus cotton pads for the liquid exfoliant':''}. A headband and a clean towel help. Not needed: facial brushes, jade rollers or gua sha, which have little evidence and brushes can irritate.</p>
+  ${photo?apvChips():''}
+  ${v==='3d'?`<div class="mchips" id="sstepchips" style="margin-top:10px">${SITEMS.map((it,i)=>`<button type="button" class="chip" data-ss="${i}" aria-pressed="${i===sstep}"><i style="background:${rgbS(SKC[it.k])}"></i>${i+1}. ${it.st}</button>`).join('')}</div>
+  <div class="viewer"><canvas id="s3d" aria-label="3D view of your face showing where to apply this product"></canvas></div>
+  <div class="row" style="margin-top:10px;justify-content:center"><button type="button" class="chip" data-sy="-0.7">Left side</button><button type="button" class="chip" data-sy="0">Front</button><button type="button" class="chip" data-sy="0.7">Right side</button></div>
+  <div id="show" class="howp apply1" style="margin-top:12px"></div>`
+  :SITEMS.map(it=>`<div class="apply${v==='photo'?' big':''}">${v==='photo'?`<img class="stepimg" alt="Where to apply, on your photo" src="${stepImg('s_'+it.k)}">`:face(it.k)}<div>${it.html}</div></div>`).join('')}</div>`})()}
   <div class="card"><h3>Learn more: why each product was chosen</h3><p class="small mute">Tap a product for the full reasoning: how it matches your results, how its key ingredient works, the evidence, and what to watch for.</p>
   ${items.map(([st,p,c],i)=>learn(st,p,c,i,t,pr,a)).join('')}</div>`;
 }
@@ -1230,9 +1238,10 @@ function mneedsHTML(nd,m){
 function morder(rows){const cr=x=>/cream|stick|liquid|gel|balm|tint|cushion/.test(x.p.form),pre=['prime','base','correct','conceal'],fc=x=>['blush','sculpt'].includes(x.k),end=['eyes','mascara','lips'];
   return[...rows.filter(x=>pre.includes(x.k)),...rows.filter(x=>fc(x)&&cr(x)),...rows.filter(x=>x.k==='set'),...rows.filter(x=>fc(x)&&!cr(x)),...rows.filter(x=>end.includes(x.k))]}
 let MROWS=[],mstep='all',myaw=0,mpitch=0,MTEX=null;
-const SWC={prime:'rgb(175,145,255)',base:'rgb(235,195,165)',correct:'rgb(255,150,95)',conceal:'rgb(255,232,205)',set:'rgb(255,255,255)',blush:'rgb(225,100,120)',sculpt:'rgb(145,100,75)',eyes:'rgb(160,95,60)',mascara:'rgb(40,28,28)',lips:'rgb(190,70,90)'};
+const MCOL={prime:[150,60,255],base:[255,160,0],correct:[255,80,0],conceal:[0,175,255],set:[40,210,110],blush:[255,30,120],sculpt:[125,55,10],hl:[255,225,0],eyes:[200,90,0],mascara:[20,15,15],lips:[200,20,70]};
+const SWC=Object.fromEntries(Object.entries(MCOL).map(([k,c])=>[k,`rgb(${c})`]));
 function mwhere(k,m,nd){const sh=SHAPEP[m.shape];return{
-  prime:'The T-zone: forehead, down the nose and the chin, shown in lilac.',
+  prime:'The T-zone: forehead, down the nose and the chin, shown in purple.',
   base:LOOK==='natural'?'Only the centre of your face, where redness and unevenness sit. The outer face needs nothing.':'The centre of your face first, blended outwards; the edges need very little.',
   correct:nd.eye>=nd.red?'The inner corners and the hollows under your eyes, where the shadow is darkest.':'Around your nose and chin, where the redness is.',
   conceal:(LOOK==='natural'?'The inner corners of your eyes':'Under each eye in a soft triangle that points down to the cheek')+(RES&&RES.blobs&&RES.blobs.some(b=>b.user!==false&&!isFr(b)&&(b.user===true||b.conf>=.45))?', plus the spots found in your photo.':'.'),
@@ -1253,13 +1262,15 @@ function mplan(t){
   ${!steps.includes('correct')&&LOOK!=='natural'?'<p class="small">No colour corrector: your dark circles and redness scored low enough that concealer alone will do.</p>':''}
   ${rows.map(({k,rk,p})=>`<div class="prod"><div class="step">${MSTEP[k]}</div><div class="ph"><b>${esc(p.n)} ${styTag(p)}</b><span class="p">${money(pr$(p))}</span></div>
    <p class="small" style="margin:4px 0">${esc(why[k])} ${esc(p.why)}</p><div class="freq"><b>Shade for you:</b> ${esc(shadeTip(k,m,nd))}</div>${optsHTML(rk.slice(0,3),p,null,'mratehow')}</div>`).join('')}</div>
-  ${photo?`<div class="card" id="mapply"><h3 style="margin-top:0">Where to apply, on your face</h3>
-  <p class="small">Your own face from your photo, with each product drawn where it goes for a <b>${m.shape.toLowerCase()}</b> face and a <b>${LOOKS[LOOK][0].toLowerCase()}</b> look. Tap a step to see just that product, outlined. Drag to turn the face.</p>
+  ${photo&&APV==='photo'?`<div class="card" id="mapply"><h3 style="margin-top:0">Where to apply, step by step</h3><p class="small">Each step drawn on your own photo in a strong colour, for a <b>${m.shape.toLowerCase()}</b> face and a <b>${LOOKS[LOOK][0].toLowerCase()}</b> look.</p>${apvChips()}
+  ${MROWS.map(({k,p})=>`<div class="apply big"><img class="stepimg" alt="Where to apply ${MSTEP[k]}" src="${stepImg(k)}"><div>${mstepHTML(k,p,m,nd)}</div></div>`).join('')}</div>`
+  :photo&&APV==='3d'?`<div class="card" id="mapply"><h3 style="margin-top:0">Where to apply, on your face</h3>
+  <p class="small">Your own face from your photo, with each product drawn where it goes for a <b>${m.shape.toLowerCase()}</b> face and a <b>${LOOKS[LOOK][0].toLowerCase()}</b> look. Tap a step to see just that product, outlined. Drag to turn the face.</p>${apvChips()}
   <div class="mchips" id="mstepchips">${[['all','All steps'],...MROWS.map(r=>[r.k,MSTEP[r.k]])].map(([k,n],i)=>`<button type="button" class="chip" data-ms="${k}" aria-pressed="${k===mstep}">${k!=='all'?`<i style="background:${SWC[k]};border:1px solid var(--line)"></i>${i}. `:''}${n}</button>`).join('')}</div>
   <div class="viewer"><canvas id="m3d" aria-label="3D view of your face showing where to apply makeup"></canvas></div>
   <div class="row" style="margin-top:10px;justify-content:center"><button type="button" class="chip" data-my="-0.7">Left side</button><button type="button" class="chip" data-my="0">Front</button><button type="button" class="chip" data-my="0.7">Right side</button></div>
   <div id="mhow" class="howp" style="margin-top:12px"></div></div>`
-  :`<div class="card"><h3>How and where to apply</h3><p class="small">Add a front photo to see this on your own face. Pictures are drawn for a <b>${m.shape.toLowerCase()}</b> face. ${esc(SHAPEP[m.shape][0])}</p>
+  :`<div class="card"><h3>How and where to apply</h3>${photo?apvChips():''}<p class="small">${photo?'':'Add a front photo to see this on your own face. '}Pictures are drawn for a <b>${m.shape.toLowerCase()}</b> face. ${esc(SHAPEP[m.shape][0])}</p>
   ${MROWS.map(({k,p})=>{const g=HOWM[k];return `<div class="apply">${mface(k,m.shape,nd)}<div><div class="step">${MSTEP[k]}</div><b>${esc(p.n)}</b><dl><dt>Where</dt><dd>${esc(mwhere(k,m,nd))}</dd><dt>How much</dt><dd>${esc(g[1])}</dd><dt>How</dt><dd>${esc(g[2])} ${esc((LOOKHOW[LOOK]||{})[k]||'')}</dd><dt>Tool</dt><dd>${esc(g[0])}</dd></dl></div></div>`}).join('')}</div>`}
   <div class="card"><h3>Order to apply</h3><ol class="small" style="padding-left:1.2em"><li>Your morning skincare, ending with sunscreen. Wait a few minutes.</li>${MROWS.map(({k,p})=>`<li>${MSTEP[k]}${['blush','sculpt'].includes(k)?` (${/cream|stick|liquid|gel|balm|tint/.test(p.form)?'cream, so before powder':'powder, so after setting'})`:''}</li>`).join('')}</ol>
   <ul class="small" style="padding-left:1.2em"><li>Creams before powders: cream blush or bronzer goes on before any powder, powder products after setting.</li><li>Less product in the centre-out direction looks more like skin than more product all over.</li><li>Clean sponges and brushes weekly; dirty tools spread bacteria and can cause breakouts.</li></ul>
@@ -1291,7 +1302,7 @@ function makeMTex(sel){
   const f=RES,P=f.P,W=f.W,H=f.H,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(f.cv,0,0);
   const m=mread(),nd=mneeds(),steps=MROWS.map(r=>r.k),one=sel!=='all',g=one?1.15:1,soft='filter' in x;
   const L=i=>[P[i][0],P[i][1]],lerp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],ang=(p,q)=>Math.atan2(q[1]-p[1],q[0]-p[0]);
-  const fw=Math.hypot(P[454][0]-P[234][0],P[454][1]-P[234][1]),roll=ang(L(234),L(454)),outl=[];
+  const fw=Math.hypot(P[454][0]-P[234][0],P[454][1]-P[234][1]),roll=ang(L(234),L(454)),outl=[],avoid=[];
   const path=(pts,close)=>{x.beginPath();pts.forEach((q,j)=>j?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));if(close)x.closePath()};
   const ell=(c0,rx,ry,an,col,a,op)=>{rx*=fw;ry*=fw;const r=an==null?roll:an;x.save();x.globalCompositeOperation=op||'source-over';x.translate(c0[0],c0[1]);x.rotate(r);x.scale(1,ry/rx);
     const gr=x.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,rgba(col,a));gr.addColorStop(.5,rgba(col,a*.8));gr.addColorStop(1,rgba(col,0));x.fillStyle=gr;x.beginPath();x.arc(0,0,rx,0,7);x.fill();x.restore();
@@ -1305,36 +1316,36 @@ function makeMTex(sel){
   const add=(p,...v)=>v.reduce((q,[vx,vy,k])=>[q[0]+vx*k,q[1]+vy*k],p),outw=S=>{const o=L(S.eyeOut),i=L(S.eyeIn),d=Math.hypot(o[0]-i[0],o[1]-i[1])||1;return[(o[0]-i[0])/d*fw,(o[1]-i[1])/d*fw]};
   const apple=S=>{const ow=outw(S);return add(lerp(L(S.eyeIn),L(S.eyeOut),.5),[dn[0],dn[1],.6],[ow[0],ow[1],.03])},cbone=S=>{const ow=outw(S);return add(L(S.eyeOut),[dn[0],dn[1],.3],[ow[0],ow[1],.0])};
   const paint={
-   prime(){const c=[175,145,255],a=.45*g;ell(fore,.2,.07,null,c,a);ell(nose,.045,.16,null,c,a);ell(chin,.09,.045,null,c,a)},
-   base(){ell(lerp(L(168),L(4),.65),LOOK==='natural'?.26:.34,LOOK==='natural'?.3:.4,null,[235,195,165],.32*g)},
-   correct(){if(nd.eye>=nd.red)for(const S of MSIDES)ell(lerp(L(S.eyeIn),L(S.under),.55),.06,.025,ang(L(S.eyeIn),L(S.eyeOut))+.25*Math.sign(L(S.eyeOut)[0]-L(S.eyeIn)[0]),[255,150,95],.6*g);
+   prime(){const c=MCOL.prime,a=.5*g;ell(fore,.2,.07,null,c,a);ell(nose,.045,.16,null,c,a);ell(chin,.09,.045,null,c,a)},
+   base(){ell(lerp(L(168),L(4),.65),LOOK==='natural'?.26:.34,LOOK==='natural'?.3:.4,null,MCOL.base,one?.45:.22)},
+   correct(){if(nd.eye>=nd.red)for(const S of MSIDES)ell(lerp(L(S.eyeIn),L(S.under),.55),.06,.025,ang(L(S.eyeIn),L(S.eyeOut))+.25*Math.sign(L(S.eyeOut)[0]-L(S.eyeIn)[0]),MCOL.correct,.7*g);
      else{for(const S of MSIDES)ell(lerp(L(S.wing),L(S.apple),.25),.045,.06,null,[120,200,120],.5*g);ell(chin,.07,.04,null,[120,200,120],.45*g)}},
-   conceal(){const c=[255,232,205];for(const S of MSIDES){if(LOOK==='natural'){ell(lerp(L(S.eyeIn),L(S.under),.4),.05,.025,null,c,.6*g);continue}
+   conceal(){const c=MCOL.conceal;for(const S of MSIDES){if(LOOK==='natural'){ell(lerp(L(S.eyeIn),L(S.under),.4),.05,.025,null,c,.6*g);continue}
        const apex=lerp(L(S.low),L(S.ch),1.15);poly([L(S.eyeIn),lerp(L(S.low),L(S.eyeIn),.1),lerp(L(S.eyeIn),L(S.eyeOut),.9),apex],c,.55*g,'source-over',.025)}
      for(const b of (f.blobs||[]))if(b.user!==false&&!isFr(b)&&(b.user===true||b.conf>=.45))ell([b.x,b.y],(b.r+4)/fw,(b.r+4)/fw,null,c,.75*g)},
-   set(){const c=[255,255,255];for(const S of MSIDES)ell(lerp(L(S.low),L(S.ch),.5),.085,glam?.05:.035,ang(L(S.eyeIn),L(S.eyeOut)),c,(glam?.5:.35)*g);ell(fore,.18,.06,null,c,.3*g);ell(nose,.04,.14,null,c,.3*g)},
-   blush(){const c=BLC[m.ut],a=({natural:.42,everyday:.52,glam:.62})[LOOK]*g;for(const S of MSIDES){const A=apple(S),ow=outw(S);let c0,to,rx,ry;
+   set(){const c=MCOL.set;for(const S of MSIDES)ell(lerp(L(S.low),L(S.ch),.5),.085,glam?.05:.035,ang(L(S.eyeIn),L(S.eyeOut)),c,(glam?.5:.35)*g);ell(fore,.18,.06,null,c,.3*g);ell(nose,.04,.14,null,c,.3*g)},
+   blush(){const c=MCOL.blush,a=({natural:.5,everyday:.58,glam:.66})[LOOK]*g;for(const S of MSIDES){const A=apple(S),ow=outw(S);let c0,to,rx,ry;
      if(sh==='Round'){c0=lerp(A,L(S.temple),.3);to=L(S.temU);rx=.12;ry=.05}
      else if(sh==='Square'){c0=A;to=L(S.temple);rx=.08;ry=.07}
      else if(sh==='Heart'){c0=add(A,[dn[0],dn[1],.12],[ow[0],ow[1],.03]);to=L(S.ear);rx=.11;ry=.05}
      else if(sh==='Long'){c0=add(A,[ow[0],ow[1],.04]);to=add(A,[ow[0],ow[1],1]);rx=.13;ry=.055}
      else if(sh==='Diamond'){c0=lerp(A,L(4),.12);to=L(S.temple);rx=.08;ry=.065}
      else{c0=lerp(A,L(S.temple),.18);to=L(S.temple);rx=.11;ry=.06}
-     ell(c0,rx,ry,ang(c0,to)+(to[0]<c0[0]?Math.PI:0),c,a,'multiply')}},
-   sculpt(){const c=[140,95,70],a=({natural:.35,everyday:.48,glam:.58})[LOOK]*g,M='multiply';
+     ell(c0,rx,ry,ang(c0,to)+(to[0]<c0[0]?Math.PI:0),c,a)}},
+   sculpt(){const c=MCOL.sculpt,a=({natural:.5,everyday:.6,glam:.68})[LOOK]*g,M='source-over';
      for(const S of MSIDES){const cheek=(len,k=1)=>line([add(lerp(L(S.ear),L(S.mouth),.12),[dn[0],dn[1],.05]),lerp(L(S.ear),L(S.mouth),len)],.055,c,a*k,M,.02),temple=()=>ell(lerp(L(S.temU),L(S.temple),.5),.04,.085,null,c,a,M);
        if(sh==='Oval'){cheek(.45);temple()}else if(sh==='Round'){cheek(.55);temple()}else if(sh==='Square'){ell(L(S.jaw),.07,.045,null,c,a,M);temple()}
        else if(sh==='Heart'){temple();ell(lerp(L(S.temU),L(151),.25),.05,.07,null,c,a*.8,M);cheek(.38,.6)}else if(sh==='Diamond'){ell(cbone(S),.05,.03,null,c,a*.7,M);ell(lerp(L(152),L(S.jawlo),.45),.05,.035,null,c,a,M)}}
      if(sh==='Long'){line([L(109),L(10),L(338)],.06,c,a,M,.03);ell(L(152),.13,.03,null,c,a,M)}
-     if(glam){const h=[255,250,235],ha=.65*g,S2='screen',cbs=()=>{for(const S of MSIDES){const q=cbone(S),ow=outw(S);ell(q,.055,.022,ang(L(S.eyeIn),L(S.eyeOut))+(ow[0]<0?Math.PI:0)-.35*Math.sign(ow[0]),h,ha,S2)}},
+     if(glam){const h=MCOL.hl,ha=.75*g,S2='source-over',cbs=()=>{for(const S of MSIDES){const q=cbone(S),ow=outw(S);ell(q,.055,.022,ang(L(S.eyeIn),L(S.eyeOut))+(ow[0]<0?Math.PI:0)-.35*Math.sign(ow[0]),h,ha,S2)}},
        nb=()=>ell(lerp(L(168),L(5),.5),.015,.09,null,h,ha,S2),fh=()=>ell(fore,.05,.04,null,h,ha,S2),ch=()=>ell(chin,.04,.03,null,h,ha,S2);
        ({Oval:()=>{cbs();nb()},Round:()=>{fh();nb();ch()},Square:()=>{fh();cbs();ch()},Heart:()=>{ch();cbs()},Long:cbs,Diamond:()=>{fh();ch()}}[sh]||cbs)()}},
-   eyes(){const E=EYC[m.eye]||EYC.Brown;for(const S of MSIDES){const U=S.U.map(L),dir=ang(L(S.eyeIn),L(S.eyeOut));
-     if(!glam){poly([...U,...crease(S,.45).reverse()],E[1],.55*g,'multiply',.012);continue}
-     poly([...U,...crease(S,.35).reverse()],E[0],.55*g,'multiply',.01);
-     poly([...crease(S,.28),...crease(S,.55).reverse()],E[1],.6*g,'multiply',.02);
-     ell(lerp(L(S.eyeOut),crease(S,.45)[0],.45),.045,.03,dir,E[2],.6*g,'multiply');
-     line([L(S.eyeOut),...S.LL.map(L)],.012,E[1],.55*g,'multiply',.006)}},
+   eyes(){const E=[[255,150,40],MCOL.eyes,[120,40,0]];for(const S of MSIDES){const U=S.U.map(L),dir=ang(L(S.eyeIn),L(S.eyeOut));
+     if(!glam){poly([...U,...crease(S,.45).reverse()],E[1],.6*g,'source-over',.012);continue}
+     poly([...U,...crease(S,.35).reverse()],E[0],.6*g,'source-over',.01);
+     poly([...crease(S,.28),...crease(S,.55).reverse()],E[1],.65*g,'source-over',.02);
+     ell(lerp(L(S.eyeOut),crease(S,.45)[0],.45),.045,.03,dir,E[2],.75*g,'source-over');
+     line([L(S.eyeOut),...S.LL.map(L)],.012,E[1],.65*g,'source-over',.006)}},
    mascara(){const k=[40,28,28],w=({natural:.005,everyday:.007,glam:.01})[LOOK],tl=({natural:.025,everyday:.03,glam:.04})[LOOK];
      for(const S of MSIDES){const lid=[L(S.eyeOut),...S.U.map(L),L(S.eyeIn)],cen=lerp(L(S.eyeIn),L(S.eyeOut),.5);
        line(lid,w,k,.85,'source-over',.002,false);
@@ -1343,12 +1354,16 @@ function makeMTex(sel){
          x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0]+(p[0]-cen[0])/d*len,p[1]+(p[1]-cen[1])/d*len);x.stroke()});x.restore();
        if(glam){const o=L(S.eyeOut),dx=o[0]-L(S.eyeIn)[0],dy=o[1]-L(S.eyeIn)[1],dl=Math.hypot(dx,dy),b0=brow(S,0),ux=b0[0]-o[0],uy=b0[1]-o[1],ul=Math.hypot(ux,uy);
          const tip=[o[0]+dx/dl*.05*fw+ux/ul*.03*fw,o[1]+dy/dl*.05*fw+uy/ul*.03*fw];line([L(S.U[2]),L(S.U[0]),o,tip],.011,[20,15,15],.9,'source-over',.002,false)}}},
-   lips(){const pts=LIPI.map(L),[c,a]=LOOK==='natural'?[[210,110,120],.38]:LOOK==='glam'?[LIPG[m.ut],.65]:[LIPE[m.ut],.42];poly(pts,c,a*g,'multiply',.006)}};
+   lips(){const pts=LIPI.map(L),[c,a]=LOOK==='natural'?[MCOL.lips,.4]:LOOK==='glam'?[MCOL.lips,.7]:[MCOL.lips,.55];poly(pts,c,a*g,'source-over',.006)},
+   ...skinPaint({x,L,lerp,ang,fw,roll,ell,poly,line,add,dn,outw,apple,fore,nose,chin,g,outl,avoid,path,MSIDES})};
   if(one){x.fillStyle='rgba(255,255,255,.3)';x.fillRect(0,0,W,H);if(paint[sel])paint[sel]();
-    x.save();x.setLineDash([.022*fw,.014*fw]);for(const o of outl){o();x.lineWidth=Math.max(2,.008*fw);x.strokeStyle='rgba(40,20,30,.45)';x.stroke();x.lineWidth=Math.max(1.2,.0045*fw);x.strokeStyle='rgba(255,255,255,.95)';x.stroke()}x.restore()}
+    x.save();x.setLineDash([.015*fw,.012*fw]);x.lineWidth=Math.max(1.5,.006*fw);x.strokeStyle='rgba(70,70,80,.9)';for(const o of avoid){o();x.stroke()}x.restore();
+    x.save();x.setLineDash([.022*fw,.014*fw]);for(const o of outl){o();x.lineWidth=Math.max(3,.011*fw);x.strokeStyle='rgba(30,10,20,.7)';x.stroke();x.lineWidth=Math.max(1.6,.0055*fw);x.strokeStyle='rgba(255,255,255,.95)';x.stroke()}x.restore()}
   else for(const k of steps)if(paint[k])paint[k]();
   return c;
 }
+function mstepHTML(k,p,m,nd){const h=HOWM[k];return `<div class="step"><i class="sw" style="background:${SWC[k]}"></i>${MSTEP[k]}</div><b>${esc(p.n)}</b> ${styTag(p)}<dl class="mdl">
+   <dt>Where</dt><dd>${esc(mwhere(k,m,nd))}</dd><dt>How much</dt><dd>${esc(h[1])}</dd><dt>How</dt><dd>${esc(h[2])} ${esc((LOOKHOW[LOOK]||{})[k]||'')}</dd><dt>Tool</dt><dd>${esc(h[0])}</dd><dt>Shade for you</dt><dd>${esc(shadeTip(k,m,nd))}</dd></dl>`}
 function mhowHTML(){
   const m=mread(),nd=mneeds();
   if(mstep==='all')return `<p class="small" style="margin:0 0 6px"><b>${LOOKS[LOOK][0]} look, all steps together.</b> A rough preview of where everything goes, drawn on your own face. Tap a step above to see one product on its own, outlined.</p>
@@ -1357,6 +1372,38 @@ function mhowHTML(){
   return `<h3 style="margin:0 0 2px"><i class="sw" style="background:${SWC[k]}"></i>${MSTEP[k]}</h3><b>${esc(r.p.n)}</b> ${styTag(r.p)}<dl class="mdl">
    <dt>Where</dt><dd>${esc(mwhere(k,m,nd))}</dd><dt>How much</dt><dd>${esc(h[1])}</dd><dt>How</dt><dd>${esc(h[2])} ${esc((LOOKHOW[LOOK]||{})[k]||'')}</dd><dt>Tool</dt><dd>${esc(h[0])}</dd><dt>Shade for you</dt><dd>${esc(shadeTip(k,m,nd))}</dd></dl>`;
 }
+
+// --- views of the application guides: 3D face, a photo per step, or drawings
+let APV='3d',sstep=0,syaw=0,spitch=0,STEX=null,SITEMS=[];
+const apvChips=()=>`<div class="mchips apv" role="group" aria-label="How to show it">${[['3d','3D face'],['photo','Photo per step'],['draw','Drawings']].map(([k,n])=>`<button type="button" class="chip" data-apv="${k}" aria-pressed="${k===APV}">${n}</button>`).join('')}</div>`;
+const SKC={cleanse:[0,170,255],drops:[255,30,160],ha:[0,190,230],red:[255,60,90],bha:[255,140,0],pads:[150,60,255],ret:[200,0,200],eye:[40,200,110],moist:[30,200,90],spf:[255,200,0]};
+const rgbS=c=>`rgb(${c})`;
+const FACEOVAL=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+const EYECON=[[33,246,161,160,159,158,157,173,133,155,154,153,145,144,163,7],[263,466,388,387,386,385,384,398,362,382,381,380,374,373,390,249]];
+function skinPaint(T){const {x,L,lerp,fw,ell,add,dn,apple,fore,nose,chin,g,outl,avoid,path,MSIDES}=T;
+  const eyes=EYECON.map(r=>r.map(L)),lips=LIPI.map(L),oval=FACEOVAL.map(L);
+  const av=(lipsToo=true)=>{for(const e of eyes)avoid.push(()=>{path(e.map(p=>lerp(p,lerp(e[0],e[8],.5),-.35)),1)});if(lipsToo)avoid.push(()=>path(lips.map(p=>lerp(p,lerp(lips[0],lips[10],.5),-.12)),1))};
+  const wash=(c,a)=>{x.save();x.fillStyle=`rgba(${c},${(a*g).toFixed(3)})`;x.beginPath();for(const r of [oval,...eyes,lips]){r.forEach((q,j)=>j?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath()}x.fill('evenodd');x.restore();outl.push(()=>path(oval,1))};
+  const dot=(p,c,r=.028)=>{x.save();x.fillStyle=`rgb(${c})`;x.strokeStyle='#fff';x.lineWidth=Math.max(1.5,.006*fw);x.beginPath();x.arc(p[0],p[1],r*fw,0,7);x.fill();x.stroke();x.restore()};
+  const five=()=>[fore,...MSIDES.map(apple),lerp(L(168),L(4),.55),chin];
+  return{
+   s_cleanse(){wash(SKC.cleanse,.4);av(false)},
+   s_drops(){wash(SKC.drops,.15);five().forEach(p=>dot(p,SKC.drops));av()},
+   s_ha(){wash(SKC.ha,.2);five().forEach(p=>dot(p,SKC.ha));av()},
+   s_red(){const c=SKC.red;wash(c,.15);for(const S of MSIDES)ell(apple(S),.11,.08,null,c,.6*g);ell(nose,.05,.13,null,c,.6*g);ell(chin,.09,.05,null,c,.6*g);av()},
+   s_bha(){const c=SKC.bha;ell(fore,.24,.09,null,c,.65*g);ell(nose,.06,.17,null,c,.65*g);ell(chin,.1,.055,null,c,.65*g);av()},
+   s_pads(){wash(SKC.pads,.38);av()},
+   s_ret(){wash(SKC.ret,.15);[fore,...MSIDES.map(apple),chin].forEach(p=>dot(p,SKC.ret,.022));av();for(const S of MSIDES)avoid.push(()=>{x.beginPath();x.arc(L(S.wing)[0],L(S.wing)[1],.035*fw,0,7)})},
+   s_eye(){const c=SKC.eye;for(const S of MSIDES){const pts=[S.eyeIn,S.low,S.eyeOut].map(k=>add(L(k),[dn[0],dn[1],.13]));T.line([pts[0],pts[1],pts[2]],.035,c,.7*g,'source-over',.008);pts.forEach(p=>dot(p,c,.016))}avoid.push(...EYECON.map(r=>()=>path(r.map(L),1)))},
+   s_moist(){wash(SKC.moist,.4);av(false)},
+   s_spf(){wash(SKC.spf,.5);av(false)}};
+}
+function stepImg(sel){const f=RES,P=f.P;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const i of FACEOVAL){x0=Math.min(x0,P[i][0]);x1=Math.max(x1,P[i][0]);y0=Math.min(y0,P[i][1]);y1=Math.max(y1,P[i][1])}
+  const mw=(x1-x0)*.06,mh=(y1-y0)*.05;x0=Math.max(0,x0-mw);x1=Math.min(f.W,x1+mw);y0=Math.max(0,y0-mh);y1=Math.min(f.H,y1+mh);
+  const t=makeMTex(sel),c=document.createElement('canvas'),w=300;c.width=w;c.height=Math.round(w*(y1-y0)/(x1-x0));c.getContext('2d').drawImage(t,x0,y0,x1-x0,y1-y0,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}
+function drawSV(){const cv=$('#s3d');if(!cv||!RES||!RES.P||!SITEMS[sstep])return;
+  document.querySelectorAll('#sstepchips [data-ss]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ss===sstep));
+  $('#show').innerHTML=SITEMS[sstep].html;STEX=makeMTex('s_'+SITEMS[sstep].k);render3dOn(cv,STEX,syaw,spitch)}
 function drawMV(){const cv=$('#m3d');if(!cv||!RES||!RES.P)return;
   document.querySelectorAll('#mstepchips [data-ms]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ms===mstep));
   $('#mhow').innerHTML=mhowHTML();MTEX=makeMTex(mstep);render3dOn(cv,MTEX,myaw,mpitch)}
@@ -1367,7 +1414,7 @@ function render(){
   $('#tabs').innerHTML=TIERS.map((n,i)=>{const tot=(()=>{const pl=build(i,pr,a);return pr$(pl.cl)+pr$(pl.mo)+pr$(pl.sp)+pl.treats.reduce((s,x)=>s+pr$(x.p),0)})();
     return `<button class="tab" role="tab" id="tab${i}" aria-selected="${i===tier}">${n}<small>${money(tot)}</small></button>`}).join('');
   $('#shopline').innerHTML=`Showing products sold in <b>${CUR[ctry()][1]}</b>. <a href="#s2" style="color:var(--rose)">Change country</a>`;
-  $('#plan').innerHTML=plan(tier);
+  $('#plan').innerHTML=plan(tier);drawSV();
   $('#mshopline').innerHTML=$('#shopline').innerHTML;
   $('#styles').innerHTML=Object.entries(STYLES).map(([k,n])=>`<button type="button" class="chip" data-sty="${k}" aria-pressed="${k===STYLE}">${n}</button>`).join('');
   $('#stynote').hidden=STYLE==='all';$('#stynote').textContent=STYNOTE[STYLE];
@@ -1386,6 +1433,13 @@ $('#makeuppane').addEventListener('click',e=>{const l=e.target.closest('[data-lo
 {let down=null;const pane=$('#makeuppane');
  pane.addEventListener('pointerdown',e=>{if(e.target.id!=='m3d')return;down=[e.clientX,e.clientY,myaw,mpitch];e.target.setPointerCapture(e.pointerId)});
  pane.addEventListener('pointermove',e=>{if(!down)return;myaw=Math.max(-1.1,Math.min(1.1,down[2]+(e.clientX-down[0])/120));mpitch=Math.max(-.5,Math.min(.5,down[3]-(e.clientY-down[1])/160));render3dOn($('#m3d'),MTEX,myaw,mpitch)});
+ for(const ev of ['pointerup','pointercancel'])pane.addEventListener(ev,()=>{down=null});}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-apv]');if(b){APV=b.dataset.apv;render();return}
+  const t=e.target.closest('[data-ss]');if(t){sstep=+t.dataset.ss;drawSV();return}
+  const y=e.target.closest('[data-sy]');if(y){syaw=+y.dataset.sy;spitch=0;render3dOn($('#s3d'),STEX,syaw,spitch)}});
+{let down=null;const pane=$('#skinpane');
+ pane.addEventListener('pointerdown',e=>{if(e.target.id!=='s3d')return;down=[e.clientX,e.clientY,syaw,spitch];e.target.setPointerCapture(e.pointerId)});
+ pane.addEventListener('pointermove',e=>{if(!down)return;syaw=Math.max(-1.1,Math.min(1.1,down[2]+(e.clientX-down[0])/120));spitch=Math.max(-.5,Math.min(.5,down[3]-(e.clientY-down[1])/160));render3dOn($('#s3d'),STEX,syaw,spitch)});
  for(const ev of ['pointerup','pointercancel'])pane.addEventListener(ev,()=>{down=null});}
 $('#styles').addEventListener('click',e=>{const b=e.target.closest('[data-sty]');if(!b)return;STYLE=b.dataset.sty;render()});
 $('#mtabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tier=+b.id.slice(4);render()});
