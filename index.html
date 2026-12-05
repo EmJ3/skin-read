@@ -459,12 +459,12 @@ $('#lclose').addEventListener('click',()=>{stopLive();if(SHOTS.front)status('Cam
 $('#lskip').addEventListener('click',()=>{if(!LV)return;if(!SHOTS.front){status('Take the front photo first.',1);return}stopLive();status('Front photo saved. Side photos skipped.')});
 
 // Analyse one shot: crop to the face, keep only skin the mesh says is skin
-const ZN=['Forehead','Nose','Cheek (left in photo)','Cheek (right in photo)','Chin','Under eyes'];
+const ZN=['Forehead','Nose','Cheek (left in photo)','Cheek (right in photo)','Chin','Under eyes','Around the mouth'];
 function analyseShot(s,FL){
   const lm=s.lm,iw=s.c.width,ih=s.c.height;
   const xs=lm.map(p=>p.x*iw),ys=lm.map(p=>p.y*ih);
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),pad=.06*(x1-x0);
-  const W=360,k=W/(x1-x0+2*pad),H=Math.round((y1-y0+2*pad)*k);
+  const W=(x1-x0+2*pad)>=540?540:360,sc=W/360,s2=sc*sc,k=W/(x1-x0+2*pad),H=Math.round((y1-y0+2*pad)*k);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});
   x.drawImage(s.c,x0-pad,y0-pad,W/k,H/k,0,0,W,H);
   const P=lm.map(p=>[(p.x*iw-x0+pad)*k,(p.y*ih-y0+pad)*k,p.z*iw*k]);
@@ -477,18 +477,22 @@ function analyseShot(s,FL){
   const uv=p=>[dot(sub(p,P[168]),ex)/fw,dot(sub(p,P[10]),ey)/fh];
   const V=i=>uv(P[i])[1],U=i=>uv(P[i])[0];
   const browV=(V(105)+V(334))/2,eyeV=(V(145)+V(374))/2,mouthV=(V(61)+V(291))/2,nu=U(1);
+  const LIPO=[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146].map(k=>P[k]),inLip=(px,py)=>{let c=false;for(let i=0,j=LIPO.length-1;i<LIPO.length;j=i++){const a=LIPO[i],b=LIPO[j];if((a[1]>py)!==(b[1]>py)&&px<(b[0]-a[0])*(py-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
   const T=FL.FACE_LANDMARKS_TESSELATION,tris=[];
   for(let i=0;i<T.length;i+=3){const a=T[i].start,b=T[i+1].start,c=T[i+2].start,v=[a,b,c];
     const inn=s=>v.filter(q=>s.has(q)).length;
-    const skin=!(inn(eye)===3||inn(brow)>=2||inn(lip)===3);
-    const [u,w]=uv([(P[a][0]+P[b][0]+P[c][0])/3,(P[a][1]+P[b][1]+P[c][1])/3]);
+    const cx=(P[a][0]+P[b][0]+P[c][0])/3,cy=(P[a][1]+P[b][1]+P[c][1])/3;
+    const skin=!(inn(eye)===3||inn(brow)>=2||inn(lip)===3||inLip(cx,cy));
+    const [u,w]=uv([cx,cy]);
     let z=-1;
     if(w<browV-.01)z=0;
-    else if(Math.abs(u-nu)<.075&&w>V(168)&&w<V(2)+.01)z=1;
+    else if(Math.abs(u-nu)<.075&&w>V(168)&&w<V(2)-.005)z=1;
     else if(w>eyeV-.01&&w<eyeV+.085&&Math.abs(u-nu)>.07&&Math.abs(u-nu)<.34)z=5;
+    else if((w>=V(2)-.005&&w<=V(17)+.015&&Math.abs(u-nu)<.24)||(w>V(1)-.02&&w<V(2)&&Math.abs(u-nu)>=.075&&Math.abs(u-nu)<.15))z=6; // under the nose, the curve around the nostrils, and around the lips
     else if(w>=eyeV+.085&&w<mouthV+.04&&Math.abs(u-nu)>.1)z=u<nu?2:3;
     else if(w>V(17)+.015)z=4;
-    tris.push({v,skin,z})}
+    const ref=w>eyeV+.1&&w<eyeV+.2&&Math.abs(u-nu)>.12&&Math.abs(u-nu)<.32;
+    tris.push({v,skin,z,ref})}
   {const cnt=new Map(),key=(a,b)=>a<b?a+'_'+b:b+'_'+a;for(const t of tris)for(let j=0;j<3;j++){const k=key(t.v[j],t.v[(j+1)%3]);cnt.set(k,(cnt.get(k)||0)+1)}
    const adj=new Map();for(const [k,c] of cnt)if(c===1){const [a,b]=k.split('_').map(Number);(adj.get(a)||adj.set(a,[]).get(a)).push(b);(adj.get(b)||adj.set(b,[]).get(b)).push(a)}
    const seen=new Set(),loops=[];for(const st of adj.keys()){if(seen.has(st))continue;const lp=[st];seen.add(st);let prev=-1,cur=st;
@@ -498,8 +502,9 @@ function analyseShot(s,FL){
      for(let j=0;j<lp.length;j++)tris.push({v:[lp[j],lp[(j+1)%lp.length],ci],skin:false,z:-1,fill:1})}}
   // rasterise: mesh mask and zone ids
   const mk=document.createElement('canvas');mk.width=W;mk.height=H;const m=mk.getContext('2d');
-  for(const t of tris){if(!t.skin)continue;m.fillStyle=`rgb(${(t.z+2)*30},0,0)`;m.beginPath();m.moveTo(...P[t.v[0]].slice(0,2));m.lineTo(...P[t.v[1]].slice(0,2));m.lineTo(...P[t.v[2]].slice(0,2));m.closePath();m.fill();m.strokeStyle=m.fillStyle;m.lineWidth=.6;m.stroke()}
-  const md=m.getImageData(0,0,W,H).data,N=W*H;
+  for(const t of tris){if(!t.skin)continue;m.fillStyle=`rgb(${(t.z+2)*30},${t.ref?200:0},0)`;m.beginPath();m.moveTo(...P[t.v[0]].slice(0,2));m.lineTo(...P[t.v[1]].slice(0,2));m.lineTo(...P[t.v[2]].slice(0,2));m.closePath();m.fill();m.strokeStyle=m.fillStyle;m.lineWidth=.6;m.stroke()}
+  m.globalCompositeOperation='destination-out';m.beginPath();LIPO.forEach((q,j)=>j?m.lineTo(q[0],q[1]):m.moveTo(q[0],q[1]));m.closePath();m.lineWidth=Math.max(3,fw*.025);m.lineJoin='round';m.fill();m.stroke();m.globalCompositeOperation='source-over'; // a margin round the lips: lip colour is not skin redness
+  const md=m.getImageData(0,0,W,H).data,N=W*H,RF=new Uint8Array(N);for(let i=0;i<N;i++)RF[i]=md[i*4+1]>150?1:0;
   // --- photo corrections: colour cast from the eye whites, then exposure ---
   const Q={facePx:Math.round(x1-x0)},id0=x.getImageData(0,0,W,H),d=id0.data;
   {const ek=document.createElement('canvas');ek.width=W;ek.height=H;const e=ek.getContext('2d');e.fillStyle='#fff';
@@ -519,12 +524,13 @@ function analyseShot(s,FL){
   let mesh=0,col=0;
   for(let i=0;i<N;i++){if(md[i*4+3]<128)continue;mesh++;const r=d[i*4],g=d[i*4+1],b=d[i*4+2];
     const y=.299*r+.587*g+.114*b,cb=128-.1687*r-.3313*g+.5*b,cr=128+.5*r-.4187*g-.0813*b;L[i]=y;R[i]=r/(r+g+b+1);
-    Z[i]=Math.round(md[i*4]/30)-2;M[i]=1;if((cb>=72&&cb<=135&&cr>=128&&cr<=180&&y>35)||y>235){C[i]=1;col++}}
+    {const rv=md[i*4],zq=Math.round(rv/30);Z[i]=Math.abs(rv-zq*30)<=3?zq-2:-1} // blended edge pixels between two areas belong to neither
+    M[i]=1;if((cb>=72&&cb<=135&&cr>=128&&cr<=180&&y>35)||y>235){C[i]=1;col++}}
   if(mesh&&col/mesh>.4)for(let i=0;i<N;i++)if(M[i]&&!C[i])M[i]=0; // drop hair, glasses, beard if colour check is usable
   {const ls=[];for(let i=0;i<N;i+=3)if(M[i])ls.push(L[i]);ls.sort((a,b)=>a-b);const med=ls[ls.length>>1]||0;for(let i=0;i<N;i++)if(M[i]&&L[i]<med*.62)M[i]=0} // drop dark hair strands and deep shadow
-  for(let it=0;it<3;it++){const M2=M.slice();for(let yy=1;yy<H-1;yy++)for(let xx=1;xx<W-1;xx++){const i=yy*W+xx;if(M[i]&&!(M[i-1]&&M[i+1]&&M[i-W]&&M[i+W]))M2[i]=0}M.set(M2)} // stay away from edges (hairline, brows, eye rims)
+  for(let it=0;it<Math.round(3*sc);it++){const M2=M.slice();for(let yy=1;yy<H-1;yy++)for(let xx=1;xx<W-1;xx++){const i=yy*W+xx;if(M[i]&&!(M[i-1]&&M[i+1]&&M[i-W]&&M[i+W]))M2[i]=0}M.set(M2)} // stay away from edges (hairline, brows, eye rims)
   let n=0,sL=0,sR=0;for(let i=0;i<N;i++)if(M[i]){n++;sL+=L[i];sR+=R[i]}
-  if(n<500)return null;
+  if(n<500*s2)return null;
   // remove the broad lighting gradient (plane fit) so side light is not read as uneven tone
   let Sx=0,Sy=0,Sxx=0,Syy=0,Sxy=0,Sl=0,Sxl=0,Syl=0;for(let i=0;i<N;i++){if(!M[i])continue;const xx=i%W/W,yy=(i/W|0)/H;Sx+=xx;Sy+=yy;Sxx+=xx*xx;Syy+=yy*yy;Sxy+=xx*yy;Sl+=L[i];Sxl+=xx*L[i];Syl+=yy*L[i]}
   const A3=[[n,Sx,Sy],[Sx,Sxx,Sxy],[Sy,Sxy,Syy]],b3=[Sl,Sxl,Syl],det3=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
@@ -534,62 +540,79 @@ function analyseShot(s,FL){
   const sd=Math.sqrt(vv/n),hiT=Math.max(mL+2*sd,200);
   const HI=new Uint8Array(N),SP=new Uint8Array(N),TX=new Float32Array(N),DV=new Float32Array(N).fill(-9);
   let hi=0,tex=0,tn=0;
-  for(let i=0;i<N;i++)if(M[i]&&L[i]>hiT){HI[i]=1;hi++}
   // light blur removes sensor noise and JPEG blocks; texture is then measured at a fixed scale on the face, not per camera pixel
   const LB=new Float32Array(N);for(let yy=1;yy<H-1;yy++)for(let xx=1;xx<W-1;xx++){const i=yy*W+xx;LB[i]=(L[i]*4+L[i-1]+L[i+1]+L[i-W]+L[i+W]+(L[i-W-1]+L[i-W+1]+L[i+W-1]+L[i+W+1])*.5)/10}
   const nz=[];let lap=0,lapS=0,ln=0;
-  for(let yy=2;yy<H-2;yy++)for(let xx=2;xx<W-2;xx++){const i=yy*W+xx;if(!M[i])continue;
-    TX[i]=Math.abs(LB[i]-(LB[i-2]+LB[i+2]+LB[i-2*W]+LB[i+2*W])/4);tex+=TX[i];tn++;
+  for(let yy=3;yy<H-3;yy++)for(let xx=3;xx<W-3;xx++){const i=yy*W+xx;if(!M[i])continue;
+    {const o=Math.round(2*sc);TX[i]=Math.abs(LB[i]-(LB[i-o]+LB[i+o]+LB[i-o*W]+LB[i+o*W])/4)*(sc>1?.86:1)};tex+=TX[i];tn++;
     if((i&3)===0)nz.push(Math.abs(L[i]-LB[i]));const lp=LB[i-1]+LB[i+1]+LB[i-W]+LB[i+W]-4*LB[i];lap+=lp;lapS+=lp*lp;ln++}
-  nz.sort((a,b)=>a-b);Q.noise=(nz[nz.length>>1]||0)*1.48;Q.sharp=ln?lapS/ln-(lap/ln)**2:0;Q.grad=Math.hypot(pl[1],pl[2])/(mL||1);
+  nz.sort((a,b)=>a-b);Q.noise=(nz[nz.length>>1]||0)*1.48;Q.sharp=ln?(lapS/ln-(lap/ln)**2)*s2:0;Q.grad=Math.hypot(pl[1],pl[2])/(mL||1);
   {const f=(v,lo,hi,a,b)=>v<lo?a:v<hi?b:1;
    Q.parts={res:f(Q.facePx,180,300,.55,.8),sharp:f(Q.sharp,2,6,.6,.85),noise:Q.noise>6?.7:Q.noise>3.5?.88:1,exp:(Q.med0<70||Q.med0>215)?.7:Q.clip>.05?.8:1,light:Q.grad>.5?.75:Q.grad>.3?.9:1,white:Q.whites?1:.9};
    Q.conf=Math.max(.3,Object.values(Q.parts).reduce((a,b)=>a*b,1))}
   // --- spots: find round, small, contrasting blobs against the local skin around them ---
-  const blobs=[];let darkC=0;
-  {const LS=new Float32Array(N),AS=new Float32Array(N),lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4},fL=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
+  const blobs=[];let darkC=0,DX={},medA=0;const AA=new Float32Array(N),RD=new Uint8Array(N),PG=new Uint8Array(N);
+  {const LS=new Float32Array(N),AS=new Float32Array(N),BS=new Float32Array(N),lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4},fL=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
    const LUT=new Float32Array(256);for(let v=0;v<256;v++)LUT[v]=lin(v);
    for(let i=0;i<N;i++){if(!M[i])continue;const r=LUT[d[i*4]],g=LUT[d[i*4+1]],b=LUT[d[i*4+2]];
      const X=(.4124*r+.3576*g+.1805*b)/.9505,Y=.2126*r+.7152*g+.0722*b,Zc=(.0193*r+.1192*g+.9505*b)/1.089;
-     const fy=fL(Y);LS[i]=116*fy-16;AS[i]=500*(fL(X)-fy)}
+     const fy=fL(Y);LS[i]=116*fy-16;AS[i]=500*(fL(X)-fy);BS[i]=200*(fy-fL(Zc))}
    // local skin background: masked box average, radius ~4% of face width
    const rad=Math.max(6,Math.round(fw*.04)),box=(src)=>{const I=new Float64Array((W+1)*(H+1)),C=new Float64Array((W+1)*(H+1));
      for(let yy=0;yy<H;yy++){let rs=0,rc=0;for(let xx=0;xx<W;xx++){const i=yy*W+xx;rs+=M[i]?src[i]:0;rc+=M[i];I[(yy+1)*(W+1)+xx+1]=I[yy*(W+1)+xx+1]+rs;C[(yy+1)*(W+1)+xx+1]=C[yy*(W+1)+xx+1]+rc}}
      const o=new Float32Array(N);for(let yy=0;yy<H;yy++)for(let xx=0;xx<W;xx++){const i=yy*W+xx;if(!M[i])continue;const x0=Math.max(0,xx-rad),x1=Math.min(W,xx+rad+1),y0=Math.max(0,yy-rad),y1=Math.min(H,yy+rad+1);
        const s=I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0],c=C[y1*(W+1)+x1]-C[y0*(W+1)+x1]-C[y1*(W+1)+x0]+C[y0*(W+1)+x0];o[i]=c?s/c:src[i]}return o};
    {let eL=0,en=0,cL=0,cn=0;for(let i=0;i<N;i++){if(!M[i])continue;if(Z[i]===5){eL+=LS[i];en++}else if(Z[i]===2||Z[i]===3){cL+=LS[i];cn++}}darkC=en>60&&cn>200?Math.max(0,cL/cn-eL/en):0}
-   const Lb=box(LS),Ab=box(AS),S=new Float32Array(N),S2=new Float32Array(N);
+   const Lb=box(LS),Ab=box(AS),Bb=box(BS),S=new Float32Array(N),S2=new Float32Array(N);
+   // dark circles: under-eye band vs the upper-cheek band just below it (same lighting, same distance from camera)
+   {const med=a=>{a.sort((x,y)=>x-y);return a.length?a[a.length>>1]:0},eL=[],rL=[],aA=[];let ea=0,eb=0,en=0,ra=0,rb=0,rn=0;
+    for(let i=0;i<N;i++){if(!M[i])continue;AA[i]=AS[i];aA.push(AS[i]);if(Z[i]===5){eL.push(LS[i]);ea+=AS[i];eb+=BS[i];en++}else if(RF[i]){rL.push(LS[i]);ra+=AS[i];rb+=BS[i];rn++}}
+    const ok=en>60*s2&&rn>150*s2,dL=ok?med(rL)-med(eL):0,da=ok?ea/en-ra/rn:0,db=ok?eb/en-rb/rn:0;
+    darkC=ok?Math.max(0,dL)+.5*Math.max(0,-db)+.3*Math.max(0,da):0;DX={dL,da,db};
+    // redness: a* (green to red axis) per pixel, and pixels clearly redder than your own typical skin
+    medA=med(aA);
+    const IN=M.slice();for(let it=0;it<Math.round(3*sc);it++){const M2=IN.slice();for(let yy=1;yy<H-1;yy++)for(let xx=1;xx<W-1;xx++){const i=yy*W+xx;if(IN[i]&&!(IN[i-1]&&IN[i+1]&&IN[i-W]&&IN[i+W]))M2[i]=0}IN.set(M2)}
+    // shine: small spots much lighter than the skin around them; pigment: freckle-sized marks darker but not redder than the skin around them
+    for(let i=0;i<N;i++){if(!M[i])continue;RD[i]=AS[i]>medA+4?1:0;HI[i]=LS[i]>Lb[i]+7&&LS[i]>70?1:0;PG[i]=Z[i]!==5&&IN[i]&&Lb[i]-LS[i]>2.5&&BS[i]-Bb[i]>1.5&&AS[i]-Ab[i]<Math.max(4,1.2*(BS[i]-Bb[i]))?1:0}
+    // keep only freckle-shaped marks: small and compact. Long thin ones are creases and shadow lines
+    {const seen=new Uint8Array(N),mx=Math.round(60*s2);for(let i0=0;i0<N;i0++){if(!PG[i0]||seen[i0])continue;const st=[i0],px=[];seen[i0]=1;
+      while(st.length){const i=st.pop();px.push(i);for(const j of [i-1,i+1,i-W,i+W])if(j>=0&&j<N&&PG[j]&&!seen[j]){seen[j]=1;st.push(j)}}
+      let x0=W,x1=0,y0=H,y1=0;for(const i of px){const xx=i%W,yy=i/W|0;x0=Math.min(x0,xx);x1=Math.max(x1,xx);y0=Math.min(y0,yy);y1=Math.max(y1,yy)}
+      const bw=x1-x0+1,bh=y1-y0+1,cx=(x0+x1)/2,cy=(y0+y1)/2,nearCorner=[61,291,133,362,33,263,193,417,189,413,244,464].some(k=>Math.hypot(P[k][0]-cx,P[k][1]-cy)<fw*.09);if(nearCorner||px.length<2||px.length>mx||Math.max(bw,bh)/Math.min(bw,bh)>2.2||px.length/(bw*bh)<.35)for(const i of px)PG[i]=0}}} // mouth-corner creases and the shaded eye corners are not pigment
    for(let i=0;i<N;i++)if(M[i])S[i]=Math.max(0,AS[i]-Ab[i])/6+Math.max(0,Lb[i]-LS[i])/9;
    for(let yy=1;yy<H-1;yy++)for(let xx=1;xx<W-1;xx++){const i=yy*W+xx;if(!M[i])continue;let a=0,c=0;for(const j of [i,i-1,i+1,i-W,i+W]){if(M[j]){a+=S[j];c++}}S2[i]=a/c}
    const taken=new Uint8Array(N),avoid=[2,98,327,61,291,0,17,49,279,64,294,129,358,48,278,203,423,206,426,216,436,212,432,92,322,165,391,...lip,...[...eye].filter(k=>k<468),...brow].map(k=>P[k]),minD=fw*.065;
    const seeds=[];for(let yy=3;yy<H-3;yy++)for(let xx=3;xx<W-3;xx++){const i=yy*W+xx;const v=S2[i];if(!M[i]||v<.9)continue;let mx=true;
      for(let dy=-2;dy<=2&&mx;dy++)for(let dx=-2;dx<=2;dx++)if(S2[i+dy*W+dx]>v){mx=false;break}if(mx)seeds.push([v,i])}
    seeds.sort((a,b)=>b[0]-a[0]);
-   for(const [v,i0] of seeds.slice(0,400)){if(taken[i0])continue;const sx=i0%W,sy=i0/W|0;
+   for(const [v,i0] of seeds.slice(0,Math.round(400*s2))){if(taken[i0])continue;const sx=i0%W,sy=i0/W|0;
      if(avoid.some(p=>Math.hypot(p[0]-sx,p[1]-sy)<minD))continue;
      const st=[i0],px=[];taken[i0]=1;const lim=v*.5,R2=(fw*.05)**2;
-     while(st.length&&px.length<500){const i=st.pop();px.push(i);const xx=i%W,yy=i/W|0;for(const j of [i-1,i+1,i-W,i+W]){const jx=j%W,jy=j/W|0;if(j<0||j>=N||taken[j]||!M[j]||S2[j]<lim)continue;if((jx-sx)**2+(jy-sy)**2>R2)continue;taken[j]=1;st.push(j)}}
-     const area=px.length;if(area<5||area>=500)continue;
-     let x0=W,x1=0,y0=H,y1=0,sa=0,sl=0,ss=0;for(const i of px){const xx=i%W,yy=i/W|0;x0=Math.min(x0,xx);x1=Math.max(x1,xx);y0=Math.min(y0,yy);y1=Math.max(y1,yy);sa+=AS[i]-Ab[i];sl+=Lb[i]-LS[i];ss+=S2[i]}
+     while(st.length&&px.length<500*s2){const i=st.pop();px.push(i);const xx=i%W,yy=i/W|0;for(const j of [i-1,i+1,i-W,i+W]){const jx=j%W,jy=j/W|0;if(j<0||j>=N||taken[j]||!M[j]||S2[j]<lim)continue;if((jx-sx)**2+(jy-sy)**2>R2)continue;taken[j]=1;st.push(j)}}
+     const area=px.length;if(area<5*s2||area>=500*s2)continue;
+     let x0=W,x1=0,y0=H,y1=0,sa=0,sl=0,ss=0,sb=0;for(const i of px){sb+=BS[i]-Bb[i];const xx=i%W,yy=i/W|0;x0=Math.min(x0,xx);x1=Math.max(x1,xx);y0=Math.min(y0,yy);y1=Math.max(y1,yy);sa+=AS[i]-Ab[i];sl+=Lb[i]-LS[i];ss+=S2[i]}
      const bw=x1-x0+1,bh=y1-y0+1,fill=area/(bw*bh),asp=Math.max(bw,bh)/Math.min(bw,bh);
      if(fill<.35||asp>2.6)continue; // lines (wrinkles, hair) and smears are not spots
      const da=sa/area,dl=sl/area,con=ss/area,maxA=(fw*.035)**2*Math.PI;if(area>maxA)continue;
      const shape=Math.min(1,fill/.6)*(asp<1.6?1:1-(asp-1.6)/2),conf=clamp((con-.8)/1)*shape*(da>2.5?1:.75)*(.45+.55*Math.min(1,Q.parts.res*Q.parts.sharp/.8));
-     if(conf<.25)continue;
-     blobs.push({x:(x0+x1)/2,y:(y0+y1)/2,r:Math.max(3,Math.sqrt(area/Math.PI)),z:Z[i0],type:da>=2.5?'red':'dark',conf,da,dl})}}
-  const B=14,bl=[];let spots=0,sn=0;
+     if(conf<.3)continue;
+     blobs.push({x:(x0+x1)/2,y:(y0+y1)/2,r:Math.max(3,Math.sqrt(area/Math.PI)),z:Z[i0],type:sb/area>=3.5&&sb/area>=da*.9?'freckle':da>=2.5?'red':'dark',conf,da,dl,db:sb/area})}}
+  const B=Math.round(14*sc),bl=[];let spots=0,sn=0;
   for(let by=0;by+B<=H;by+=B)for(let bx=0;bx+B<=W;bx+=B){let c=0,s1=0,sr=0;
     let s2=0;for(let yy=by;yy<by+B;yy++)for(let xx=bx;xx<bx+B;xx++){const i=yy*W+xx;if(M[i]){c++;s1+=L[i];s2+=LF[i];sr+=R[i]}}
     if(c<B*B*.6)continue;const l=s1/c,r=sr/c;bl.push([bx,by,s2/c]);
     sn++;}
   const bm=bl.reduce((a,b)=>a+b[2],0)/(bl.length||1),cvT=bl.length?Math.sqrt(bl.reduce((a,b)=>a+(b[2]-bm)**2,0)/bl.length)/bm:0;
   for(const [bx,by,l] of bl)for(let yy=by;yy<by+B;yy++)for(let xx=bx;xx<bx+B;xx++)DV[yy*W+xx]=(l-bm)/bm;
-  const zr=ZN.map((_,q)=>{const eyeV2=q===5?darkC:0;let c=0,h=0,sp=0,r=0,t=0,dv=0,dn=0;for(let i=0;i<N;i++){if(!M[i]||Z[i]!==q)continue;c++;h+=HI[i];sp+=SP[i];r+=R[i];t+=TX[i];if(DV[i]>-9){dv+=Math.abs(DV[i]);dn++}}
-    return c<(q===5?60:150)?null:{eye:eyeV2,hi:h/c,mR:r/c,cvTone:dn?dv/dn*1.25:0,sp:blobs.filter(b=>b.z===q).reduce((a,b)=>a+spotW(b),0),spMax:3,tex:t/c,n:c}});
-  return{fw,Q,W,H,cv,P,tris,M,Z,L,R,HI,SP,TX,DV,mR,raw:{eye:darkC,hi:hi/n,mR,cvTone:cvT,sp:blobs.reduce((a,b)=>a+spotW(b),0),spMax:10,tex:tex/(tn||1),n},zr,blobs};
+  const zr=ZN.map((_,q)=>{const eyeV2=q===5?darkC:0;let c=0,h=0,a=0,rf=0,pg=0,t=0,dv=0,dn=0;for(let i=0;i<N;i++){if(!M[i]||Z[i]!==q)continue;c++;h+=HI[i];a+=AA[i];rf+=RD[i];pg+=PG[i];t+=TX[i];if(DV[i]>-9){dv+=Math.abs(DV[i]);dn++}}
+    return c<(q===5?60:150)*s2?null:{dx:q===5?DX:undefined,eye:eyeV2,hi:h/c,aM:a/c,rf:rf/c,pg:pg/c,cvTone:dn?dv/dn*1.25:0,sp:blobs.filter(b=>b.z===q).reduce((a,b)=>a+spotW(b),0),spMax:3,tex:t/c,n:c}});
+  let sh=0,sa=0,srf=0,spg=0,pn=0;for(let i=0;i<N;i++){if(!M[i])continue;sh+=HI[i];sa+=AA[i];srf+=RD[i];if(Z[i]!==5){pn++;spg+=PG[i]}}
+  return{fw,Q,W,H,cv,P,tris,M,Z,L,R,HI,SP,TX,DV,AA,RD,PG,medA,mR,raw:{dx:DX,eye:darkC,hi:sh/n,aM:sa/n,rf:srf/n,pg:spg/(pn||1),cvTone:cvT,sp:blobs.reduce((a,b)=>a+spotW(b),0),spMax:10,tex:tex/(tn||1),n},zr,blobs};
 }
-const spotW=b=>b.user===true?1:b.user===false?0:b.conf>=.6?1:.5;
-const scOf=r=>({eye:clamp(((r.eye||0)-3)/9),oil:clamp(r.hi/.035),red:clamp((r.mR-.40)/.08),tone:clamp((r.cvTone-.08)/.17),blem:clamp(r.sp/(r.spMax||10)),dry:clamp((r.tex-.9)/2.6)});
+const isFr=b=>b.user==='freckle'||(b.user===undefined&&b.type==='freckle');
+const spotW=b=>b.user===true?1:(b.user===false||isFr(b))?0:b.conf>=.6?1:.5;
+const redOf=r=>({a:clamp(((r.aM||0)-8)/10),p:clamp(((r.rf||0)-.05)/.2)}),toneOf=r=>({b:clamp((r.cvTone-.08)/.17),p:clamp(((r.pg||0)-.001)/.015)});
+const scOf=r=>({eye:clamp(((r.eye||0)-2)/9),oil:clamp(r.hi/.025),red:clamp((redOf(r).a+redOf(r).p)/2),tone:Math.max(toneOf(r).b,toneOf(r).p),blem:clamp(r.sp/(r.spMax||10)),dry:clamp((r.tex-.9)/2.6)});
 function recount(){const f=RES;if(!f)return;f.raw.sp=f.blobs.reduce((a,b)=>a+spotW(b),0);
   f.zones.forEach((z,q)=>{if(!z)return;const fc=f.blobs.filter(b=>b.z===q).reduce((a,b)=>a+spotW(b),0);z.raw.sp=Math.max(fc,...(f.sideZ||[]).map(zr=>zr[q]?zr[q].sp:0));z.sc=scOf(z.raw)});
   if(scores){scores.blem=scOf(f.raw).blem;meters();render()}showMap()}
@@ -597,26 +620,26 @@ async function analyseAll(){
   if(!SHOTS.front)return null;const d=await getDet(),f=analyseShot(SHOTS.front,d.FL);if(!f)return null;
   const sides=['left','right'].map(k=>SHOTS[k]&&analyseShot(SHOTS[k],d.FL)).filter(Boolean);
   f.zones=ZN.map((_,q)=>{const parts=[f.zr[q],...sides.map(s=>s.zr[q])].filter(Boolean);if(!parts.length)return null;
-    const n=parts.reduce((a,b)=>a+b.n,0),raw={n,spMax:3};for(const key of ['hi','mR','cvTone','tex'])raw[key]=parts.reduce((a,b)=>a+b[key]*b.n,0)/n;raw.sp=Math.max(...parts.map(p=>p.sp));raw.eye=Math.max(...parts.map(p=>p.eye||0));
+    const n=parts.reduce((a,b)=>a+b.n,0),raw={n,spMax:3};for(const key of ['hi','aM','rf','pg','cvTone','tex'])raw[key]=parts.reduce((a,b)=>a+b[key]*b.n,0)/n;raw.sp=Math.max(...parts.map(p=>p.sp));raw.eye=f.zr[q]?f.zr[q].eye:Math.max(...parts.map(p=>p.eye||0));if(q===5&&f.zr[q])raw.dx=f.zr[q].dx; // dark circles from the front photo, where both under-eyes face the camera
     return{raw,sc:scOf(raw),views:parts.length}});
   f.sideZ=sides.map(s=>s.zr);f.sides=sides.length;f.conf=Math.min(1,f.Q.conf+(sides.length?.05*sides.length:0));RES=f;const out=scOf(f.raw);out.conf=f.conf;return out;
 }
 const METHOD={
- eye:['Dark circles','The average lightness of the skin under your eyes (CIELAB L*, which matches how eyes see lightness) is compared with the average of your cheeks. Under-eye skin that is clearly darker than your cheeks reads as dark circles or under-eye pigmentation.',r=>`Under your eyes is ${(+(r.eye||0)).toFixed(1)} lightness points darker than your cheeks. 3 scores 0 and 12 scores 100.`,'Overhead light casts shadows under the eyes; face a window at eye level.'],
- oil:['Shine','Every pixel is turned into a brightness value (0.299×red + 0.587×green + 0.114×blue, the standard video formula). Skin pixels much brighter than your average skin (more than 2 standard deviations above it, and at least 200 out of 255) count as shine highlights.',r=>`${(r.hi*100).toFixed(1)}% of skin pixels are highlights. 3.5% or more scores 100.`,'Flash, sweat and moisturiser also make highlights.'],
- red:['Redness','For each skin pixel we work out red\'s share of the colour (red ÷ (red + green + blue)). Neutral skin sits near 0.40; the redder the average, the higher the score.',r=>`Average red share is ${r.mR.toFixed(3)}. 0.40 scores 0 and 0.48 scores 100.`,'Warm indoor lights and deeper skin tones shift this, so compare photos taken in the same light.'],
- tone:['Uneven tone','The skin is split into small squares (12 × 12 pixels) and each square\'s average brightness is compared with the face average. Broad lighting differences across the face are removed first, then a bigger spread between squares means patchier tone, such as dark spots or uneven colour.',r=>`Brightness varies by ${(r.cvTone*100).toFixed(1)}% between squares. 8% scores 0 and 25% scores 100.`,'Shadows from side lighting look like uneven tone, so face a window.'],
+ eye:['Dark circles','Your under-eye skin is compared with a band of upper cheek just below it, so both get the same light. In CIELAB colour (which matches how eyes see colour) three differences are added: how much darker it is (L*), half of how much bluer or more purple it is (b* lower), and 0.3 of how much redder it is (a* higher). This uses the front photo, where both under-eyes face the camera.',r=>`Dark-circle score ${(+(r.eye||0)).toFixed(1)}${r.dx?` (${r.dx.dL.toFixed(1)} darker, ${(-r.dx.db).toFixed(1)} bluer, ${r.dx.da.toFixed(1)} redder than your upper cheeks)`:''}. 2 scores 0 and 11 scores 100.`,'Overhead light casts shadows under the eyes; face a window at eye level.'],
+ oil:['Shine','Each point of skin is compared with the skin around it (CIELAB lightness L*). Points at least 7 lighter than their surroundings and bright overall (L* above 70) are shine highlights, the glint that oil and sweat make. A face that is simply well lit is not counted.',r=>`${(r.hi*100).toFixed(2)}% of skin is highlight. 2.5% or more scores 100.`,'Flash, sweat and moisturiser also make highlights.'],
+ red:['Redness','Each skin point\'s a* value is read (CIELAB\'s green-to-red axis, after the white-balance correction from your eye whites). Half the score is your average a* (8 scores 0, 18 scores 100). The other half is the share of skin clearly redder than your own typical skin (a* more than 4 above your middle value; 5% scores 0, 25% scores 100), which finds red patches around the nose, cheeks and chin whatever your skin tone.',r=>`Average a* is ${(+(r.aM||0)).toFixed(1)}, and ${((r.rf||0)*100).toFixed(1)}% of skin is clearly redder than your typical skin.`,'Warm indoor lights shift this, so compare photos taken in the same light.'],
+ tone:['Uneven tone','Two checks, and the higher one counts. Patchiness: after removing broad lighting differences, the skin is split into small squares and the spread of their brightness is measured (8% scores 0, 25% scores 100). Pigment: freckle-sized marks that are darker (L* at least 2.5 lower) and more yellow-brown (b* at least 1.5 higher) than the skin around them. Long thin marks are creases or shadow lines, and marks by the mouth corners and the shaded inner eye corners are folds and shadow, so these are ignored (0.1% of skin scores 0, 1.6% scores 100). Dark circles have their own measure.',r=>`Patchiness is ${(r.cvTone*100).toFixed(1)}%, and pigment marks cover ${((r.pg||0)*100).toFixed(2)}% of skin.`,'Shadows from side lighting look like uneven tone, so face a window.'],
  blem:['Spots','Each point of skin is compared with the skin around it (in the CIELAB colour space, which matches how eyes see colour) for extra redness and darkness. Bright patches are grouped into blobs, and a blob only counts as a spot if it is small, roughly round and stands out clearly. Lines such as wrinkles or hairs, large patches and areas beside the nostrils and mouth corners are ignored. Each spot gets a confidence; unsure ones count as half until you confirm or dismiss them.',r=>`${(+r.sp).toFixed(1)} spots counted. ${r.spMax||10} or more ${r.spMax===3?'in this area ':''}scores 100.`,'Freckles and moles can look like spots: dismiss them in the Spots view.'],
  dry:['Dryness','After a light smoothing that removes camera noise, each point is compared with the skin two pixels away on each side. Flaky or rough skin makes lots of small brightness jumps; smooth skin has few. The average jump is the texture score.',r=>`Average jump is ${r.tex.toFixed(2)} brightness levels. 0.9 scores 0 and 3.5 scores 100.`,'Camera noise, sharpening filters and low light raise this.']};
 const LAYCOL={eye:[110,80,210],oil:[255,224,122],red:[255,59,92],tone:[155,107,255],blem:[255,47,208],dry:[79,180,255]};
 let layer='all',zsel=-1,yaw=0,pitch=0,sway=true,TEX=null,DRAWN=[];
 function makeTex(){
   const f=RES,W=f.W,H=f.H,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(f.cv,0,0);
-  const im=x.getImageData(0,0,W,H),p=im.data,G=12,gw=Math.ceil(W/G),gh=Math.ceil(H/G);
+  const im=x.getImageData(0,0,W,H),p=im.data,G=Math.round(12*W/360),gw=Math.ceil(W/G),gh=Math.ceil(H/G);
   // smooth heat map: score each 12x12 cell, then blend between cells
-  const acc=[...Array(gw*gh)].map(()=>({n:0,hi:0,r:0,dv:0,dn:0,sp:0,t:0}));
-  for(let i=0;i<W*H;i++){if(!f.M[i])continue;const a=acc[((i/W|0)/G|0)*gw+((i%W)/G|0)];a.n++;a.hi+=f.HI[i];a.r+=f.R[i];a.sp+=f.SP[i];a.t+=f.TX[i];if(f.DV[i]>-9){a.dv+=Math.abs(f.DV[i]);a.dn++}}
-  const cell=acc.map(a=>{if(a.n<20)return 0;const sc=scOf({hi:a.hi/a.n,mR:a.r/a.n,cvTone:a.dn?a.dv/a.dn*1.25:0,sp:0,tex:a.t/a.n});delete sc.blem;delete sc.eye;if(layer==='blem'||layer==='eye')return 0;return layer==='all'?Math.max(...Object.values(sc)):sc[layer]});
+  const acc=[...Array(gw*gh)].map(()=>({n:0,hi:0,a:0,rf:0,pg:0,dv:0,dn:0,sp:0,t:0}));
+  for(let i=0;i<W*H;i++){if(!f.M[i])continue;const a=acc[((i/W|0)/G|0)*gw+((i%W)/G|0)];a.n++;a.hi+=f.HI[i];a.a+=f.AA[i];a.rf+=f.RD[i];a.pg+=f.PG[i];a.sp+=f.SP[i];a.t+=f.TX[i];if(f.DV[i]>-9){a.dv+=Math.abs(f.DV[i]);a.dn++}}
+  const cell=acc.map(a=>{if(a.n<20)return 0;const sc=scOf({hi:a.hi/a.n,aM:a.a/a.n,rf:a.rf/a.n,pg:a.pg/a.n,cvTone:a.dn?a.dv/a.dn*1.25:0,sp:0,tex:a.t/a.n});delete sc.blem;delete sc.eye;if(layer==='blem'||layer==='eye')return 0;return layer==='all'?Math.max(...Object.values(sc)):sc[layer]});
   const zs5=f.zones[5]?f.zones[5].sc.eye:0;
   const col=layer==='all'?[200,30,70]:LAYCOL[layer],gv=(gx,gy)=>cell[Math.min(gh-1,Math.max(0,gy))*gw+Math.min(gw-1,Math.max(0,gx))];
   const mix=(i,cl,a)=>{a=Math.min(1,a);p[i*4]+=(cl[0]-p[i*4])*a;p[i*4+1]+=(cl[1]-p[i*4+1])*a;p[i*4+2]+=(cl[2]-p[i*4+2])*a};
@@ -627,9 +650,11 @@ function makeTex(){
     if(layer==='eye'&&f.Z[i]===5)mix(i,LAYCOL.eye,.15+.55*zs5);
     if(zsel>=0&&f.Z[i]===zsel)mix(i,[255,255,255],.35);
     if(layer==='oil'&&f.HI[i])mix(i,LAYCOL.oil,.8);
+    if(layer==='red'&&f.RD[i])mix(i,LAYCOL.red,.45);
+    if(layer==='tone'&&f.PG[i])mix(i,LAYCOL.tone,.85);
   }
   x.putImageData(im,0,0);
-  if(layer==='blem'||layer==='all')for(const b of f.blobs){if(b.user===false)continue;const sure=b.user===true||b.conf>=.6;
+  if(layer==='blem'||layer==='all'||layer==='tone')for(const b of f.blobs){if(b.user===false)continue;if(isFr(b)){x.beginPath();x.arc(b.x,b.y,b.r+4,0,7);x.lineWidth=1.8;x.setLineDash([1.5,2.5]);x.strokeStyle='rgb(150,90,40)';x.stroke();x.setLineDash([]);continue}if(layer==='tone')continue;const sure=b.user===true||b.conf>=.6;
     x.beginPath();x.arc(b.x,b.y,b.r+5,0,7);x.lineWidth=sure?2.6:2.2;x.setLineDash(sure?[]:[3,2]);x.strokeStyle=sure?'rgb(255,47,208)':'rgb(255,214,10)';x.stroke()}
   x.setLineDash([]);TEX=c;
 }
@@ -667,12 +692,12 @@ let bsel=-1,pendingMark=null;
 function thumb(b){const c=document.createElement('canvas');c.width=c.height=84;const x=c.getContext('2d'),r=Math.max(14,b.r*3.2);x.drawImage(RES.cv,b.x-r,b.y-r,2*r,2*r,0,0,84,84);
   x.beginPath();x.arc(42,42,b.r/r*42+5,0,7);x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.9)';x.stroke();return c.toDataURL('image/jpeg',.85)}
 function spotsHTML(){
-  const bl=RES.blobs,sure=bl.filter(b=>b.user===true||(b.user===undefined&&b.conf>=.6)),uns=bl.filter(b=>b.user===undefined&&b.conf<.6),dis=bl.filter(b=>b.user===false).length;
-  const card=(b)=>{const i=bl.indexOf(b);return `<div class="spot${i===bsel?' sel':''}"><img src="${thumb(b)}" alt=""><div><b>${b.manual?'Added by you':b.type==='red'?'Red spot':'Dark mark'}</b><span class="small mute">${b.manual?'':Math.round(b.conf*100)+'% sure · '}${b.z>=0?ZN[b.z]:'Face'}</span>
-    <div class="sbtn"><button type="button" class="chip" data-sp="${i}" data-v="1" aria-pressed="${b.user===true}">Spot</button><button type="button" class="chip" data-sp="${i}" data-v="0" aria-pressed="${b.user===false}">Not a spot</button></div></div></div>`};
-  const list=[...(bsel>=0?[bl[bsel]]:[]),...uns.filter(b=>bl.indexOf(b)!==bsel),...sure.filter(b=>bl.indexOf(b)!==bsel)];
-  return `<h3 style="margin:0 0 6px">Spots: ${sure.length} found${uns.length?`, ${uns.length} unsure`:''}</h3>
-  <p class="small">Pink rings are spots the tool is sure of; <b>yellow dashed rings are unsure</b> and count as half until you decide. Tap a ring on the face, or use the buttons below. Tap clear skin to add a spot it missed.${dis?` ${dis} dismissed.`:''}</p>
+  const bl=RES.blobs,sure=bl.filter(b=>b.user===true||(b.user===undefined&&!isFr(b)&&b.conf>=.6)),uns=bl.filter(b=>b.user===undefined&&!isFr(b)&&b.conf<.6),fr=bl.filter(isFr),dis=bl.filter(b=>b.user===false).length;
+  const card=(b)=>{const i=bl.indexOf(b);return `<div class="spot${i===bsel?' sel':''}"><img src="${thumb(b)}" alt=""><div><b>${b.manual?'Added by you':isFr(b)?'Freckle (not counted as a spot)':b.type==='red'?'Red spot':'Dark mark'}</b><span class="small mute">${b.manual?'':Math.round(b.conf*100)+'% sure · '}${b.z>=0?ZN[b.z]:'Face'}</span>
+    <div class="sbtn"><button type="button" class="chip" data-sp="${i}" data-v="1" aria-pressed="${b.user===true}">Spot</button><button type="button" class="chip" data-sp="${i}" data-v="0" aria-pressed="${b.user===false}">Nothing there</button><button type="button" class="chip" data-sp="${i}" data-v="f" aria-pressed="${isFr(b)}">Freckle</button></div></div></div>`};
+  const list=[...(bsel>=0?[bl[bsel]]:[]),...uns.filter(b=>bl.indexOf(b)!==bsel),...sure.filter(b=>bl.indexOf(b)!==bsel),...fr.filter(b=>bl.indexOf(b)!==bsel)];
+  return `<h3 style="margin:0 0 6px">Spots: ${sure.length} found${uns.length?`, ${uns.length} unsure`:''}${fr.length?`, ${fr.length} freckle${fr.length>1?'s':''}`:''}</h3>
+  <p class="small">Pink rings are spots the tool is sure of; <b>yellow dashed rings are unsure</b> and count as half until you decide. Brown dotted rings are freckles: they count towards uneven tone, not spots. Tap a ring on the face, or use the buttons below. Tap clear skin to add a spot it missed.${dis?` ${dis} dismissed.`:''}</p>
   ${pendingMark?`<div class="howp" style="background:var(--card)"><b>Add a spot here?</b> <button type="button" class="chip" id="addspot">Add spot</button> <button type="button" class="chip" id="noadd">Cancel</button></div>`:''}
   <div class="spots">${list.map(card).join('')||'<p class="small mute">No spots found.</p>'}</div>
   <p class="small mute">How it works: ${esc(METHOD.blem[1])}</p>`;
@@ -711,7 +736,7 @@ function showMap(){
      if(best>=0){bsel=best;pendingMark=null}else{bsel=-1;pendingMark={x:h.u,y:h.v,z:h.t.z}}showMap()}}
    else{const t=pick(e.clientX-r.left,e.clientY-r.top);zsel=t&&t.z>=0?t.z:-1;showMap()}}down=null});
  $('#how').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');
-   if(b){const s=RES.blobs[+b.dataset.sp],v=b.dataset.v==='1';s.user=s.user===v?undefined:v;if(s.manual&&!v)RES.blobs.splice(+b.dataset.sp,1);bsel=-1;recount();return}
+   if(b){const s=RES.blobs[+b.dataset.sp],v=b.dataset.v==='f'?'freckle':b.dataset.v==='1';s.user=s.user===v?undefined:v;if(s.manual&&!v)RES.blobs.splice(+b.dataset.sp,1);bsel=-1;recount();return}
    if(e.target.id==='addspot'&&pendingMark){RES.blobs.push({x:pendingMark.x,y:pendingMark.y,r:5,z:pendingMark.z,type:'red',conf:1,user:true,manual:true});pendingMark=null;bsel=RES.blobs.length-1;recount();return}
    if(e.target.id==='noadd'){pendingMark=null;showMap()}
    if(e.target.id==='gospots'){layer='blem';showMap()}});
@@ -819,7 +844,7 @@ $('#meters').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)retur
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tier=+b.id.slice(3);render()});
 $('#tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;tier=(tier+(e.key==='ArrowRight'?1:2))%3;render();$('#tab'+tier).focus()});
 $('#quiz').addEventListener('change',()=>{if(!$('#results').hidden)render()});
-$('#areas').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;const k=+b.dataset.z;zsel=zsel===k?-1:k;if(layer==='blem')layer='all';sway=false;yaw=k===2?-.55:k===3?.55:0;pitch=k===0?.15:k===4?-.15:0;showMap()});
+$('#areas').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;const k=+b.dataset.z;zsel=zsel===k?-1:k;if(layer==='blem')layer='all';sway=false;yaw=k===2?-.55:k===3?.55:0;pitch=k===0?.15:k===4?-.15:k===6?-.08:0;showMap()});
 $('#layers').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;layer=b.dataset.l;zsel=-1;bsel=-1;pendingMark=null;showMap()});
 $('#plan').addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!b)return;phase=+b.dataset.ph;render()});
 $('#reflist').innerHTML=REFS.map((r,i)=>`<li id="ref${i+1}">${esc(r[1])} <a href="${esc(refUrl(r))}">${/^https:/.test(r[2])?'Read it':'Find on PubMed'}</a></li>`).join('');
