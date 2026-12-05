@@ -94,6 +94,13 @@ a.ref{color:var(--rose);font-weight:700;font-size:12px;text-decoration:none;bord
 .spots{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:10px 0}
 .spot{display:flex;gap:10px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:8px}.spot.sel{border-color:var(--rose)}
 .spot img{width:72px;height:72px;border-radius:10px;flex:none}.spot b{display:block}.sbtn{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.sbtn .chip{min-height:36px;padding:0 10px;font-size:13px}
+.fin{display:flex;gap:8px;margin:4px 0 10px}.fin input,.fform textarea,.fform select,.fform input[type=number]{font:16px Figtree,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;min-height:46px;padding:0 16px}.fin input{flex:1}.fform textarea{width:100%;border-radius:14px;padding:10px 14px;min-height:90px;margin:4px 0 8px}.fform input[type=number]{width:7em;margin-left:6px}.fform select{margin-left:6px;padding:0 10px;border-radius:12px}
+.fmore{border:0;padding:0}.fmore summary{min-height:36px;color:var(--rose)}.frow2{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#fmode{margin:6px 0 14px}.fh{margin:14px 0 6px}.fgh{font-weight:700;font-size:13px;color:var(--rose);margin:12px 0 0}
+.fbest{border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}.flive{margin-top:12px}.fall{margin:10px 0}
+.fcard{border:1.5px solid var(--rose);border-radius:18px;padding:14px 16px;margin:12px 0}.fbig{font:600 40px Fraunces,serif;color:var(--rose);line-height:1;margin:8px 0 2px}.fbig small{font-size:16px;color:var(--mute)}
+.fv{display:inline-block;border-radius:10px;padding:3px 9px;line-height:1.35}.fv.good{background:color-mix(in srgb,#2f8f4e 16%,transparent)}.fv.ok{background:var(--blush)}.fv.low{background:color-mix(in srgb,#b7791f 16%,transparent)}.fwarn{color:#b7791f;font-weight:600}
+.ing i{font-style:normal;font-size:11.5px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){#results{animation:up .5s ease}@keyframes up{from{opacity:0;transform:translateY(12px)}}}
 </style></head><body>
@@ -185,6 +192,20 @@ a.ref{color:var(--rose);font-weight:700;font-size:12px;text-decoration:none;bord
 <h3>Three kits, rated for you</h3>
 <div class="tabs" role="tablist" id="mtabs"></div>
 <div id="mplan"></div>
+</div>
+<div class="card" id="finder">
+<h2 style="margin-top:0">4. Check a brand or a product</h2>
+<p class="small mute" style="margin:0">Rated for your skin, colouring and answers, with the same scoring as your plans, and compared with your plan's pick at the same budget.</p>
+<div class="mchips" id="fmode" role="group" aria-label="What to check"><button type="button" class="chip" data-fm="brand" aria-pressed="true">Best from a brand</button><button type="button" class="chip" data-fm="prod" aria-pressed="false">Rate one product</button></div>
+<form id="fbrand" class="fform"><label for="fbq" class="small"><b>Brand name or website</b></label>
+<div class="fin"><input id="fbq" list="fbl" placeholder="e.g. La Roche-Posay or cerave.com" autocomplete="off" enterkeyhint="search"><button class="btn" type="submit">Find</button></div><datalist id="fbl"></datalist></form>
+<form id="fprod" class="fform" hidden><label for="fpq" class="small"><b>Product name or link</b></label>
+<div class="fin"><input id="fpq" placeholder="Paste a link or type a name" autocomplete="off" enterkeyhint="go"><button class="btn" type="submit">Rate it</button></div>
+<details class="fmore"><summary class="small">Add the ingredient list or price for a sharper rating</summary>
+<label class="small" for="fpi">Ingredients: copy them from the product page or the box</label><textarea id="fpi" placeholder="Aqua, Glycerin, Niacinamide, ..."></textarea>
+<div class="frow2"><label class="small">Price <input id="fpp" type="number" min="0" step="0.5" inputmode="decimal"></label><label class="small">Step <select id="fps"></select></label></div></details></form>
+<div id="fout" aria-live="polite"></div>
+<p class="small mute" style="margin:12px 0 0">Brands and products we know are rated from our own list. For anything else the page looks it up in Open Beauty Facts, a free community database, and sends it only the words you type (never your photos). Shop pages can't be read from here, because browsers block one website from opening another's pages, so for a link we use the product's name; pasting its ingredient list gives the best rating.</p>
 </div>
 <div class="note"><b>Not medical advice.</b> This tool reads surface colour and shine from one photo, so it can be wrong, and it can't diagnose conditions like rosacea, eczema or acne that needs treatment. See a dermatologist or doctor for painful, spreading or persistent skin problems. Patch test each new product on your jaw for 2 to 3 days first. Prices are approximate local list prices and change often, so check before you buy.</div>
 <div class="card" id="sources"><h2 style="margin-top:0">Sources</h2><p class="small mute">Studies and guidelines behind the ingredient explanations, schedules and application steps. Study links open a PubMed search for the title. Product descriptions come from each brand's own information.</p><ol class="refs" id="reflist"></ol></div>
@@ -1154,7 +1175,7 @@ function mrate(p,m,nd,a,pool){
   const gentle=p.ff?1:(a.sens?.4:.75);
   const ps=pool.map(pr$),lo=Math.min(...ps),hi=Math.max(...ps),value=1-.6*(hi>lo?(pr$(p)-lo)/(hi-lo):0);
   const look=lookFit(p),wt=[.3,.35,.1+.1*a.sens,.15,.2],sc=(fin*wt[0]+need*wt[1]+gentle*wt[2]+value*wt[3]+look*wt[4])/(wt[0]+wt[1]+wt[2]+wt[3]+wt[4]);
-  return{p,score:Math.round(sc*100)/10,parts:col?{form:fin,colour:need,gentle,value,look}:{finish:fin,need,gentle,value,look}};
+  return{p,score:Math.round(sc*100)/10,parts:col?{form:fin,colour:need,gentle,value,look}:{finish:fin,need,gentle,value,look},w:wt};
 }
 Object.assign(PARTN,{look:'Suits the look',finish:'Finish',form:'Formula',need:'Your needs',colour:'Your colouring'});
 const mrank=(step,t,m,nd,a)=>{const l=bySty(MBASE.filter(p=>p.step===step&&p.t===t&&has(p)),p=>p.step);return l.map(p=>mrate(p,m,nd,a,l)).sort((x,y)=>y.score-x.score)};
@@ -1418,7 +1439,7 @@ function render(){
   $('#mshopline').innerHTML=$('#shopline').innerHTML;
   $('#styles').innerHTML=Object.entries(STYLES).map(([k,n])=>`<button type="button" class="chip" data-sty="${k}" aria-pressed="${k===STYLE}">${n}</button>`).join('');
   $('#stynote').hidden=STYLE==='all';$('#stynote').textContent=STYNOTE[STYLE];
-  renderMakeup();
+  renderMakeup();finderRefresh();
 }
 function meters(){
   if(!scores){$('#meters').innerHTML='<p class="small mute">No photo was used.</p>';return}
@@ -1462,6 +1483,536 @@ $('#quiz').addEventListener('submit',async e=>{e.preventDefault();
   $('#results').hidden=false;showMap();meters();render();$('#results').scrollIntoView({behavior:'smooth'});
   if(RES&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sway=true;cancelAnimationFrame(anim);anim=requestAnimationFrame(loop)}
 });
+// ---- Brand and product finder: extra catalogue (used only for brand search and product ratings, never in the three plans) ----
+// Prices [US $, AU A$, UK £], null = not sold there. Approximate list prices from general knowledge, not checked live.
+// Skincare: step (cleanser|moist|spf|treat), name, prices, fits (o oily c combo n normal d dry s sensitive), key ingredient id, concern (treatments), AM/PM, pregnancy-safe, ingredients, why
+const XSK=[
+['cleanser','CeraVe SA Smoothing Cleanser',[16,22,13],'oc','bha','','',1,'Salicylic acid|Ceramides|Niacinamide','A gentle salicylic acid wash that smooths rough texture and helps keep pores clear.'],
+['cleanser','CeraVe Hydrating Cream-to-Foam Cleanser',[16,22,13],'nd','cer','','',1,'Ceramides|Hyaluronic acid|Amino acids','A cream that turns into a light foam, cleaning without leaving skin tight.'],
+['treat','CeraVe Resurfacing Retinol Serum',[22,33,20],'','ret','tone','PM',0,'Encapsulated retinol|Licorice root extract|Niacinamide','A gentle retinol serum aimed at post-spot marks and texture.'],
+['treat','CeraVe Eye Repair Cream',[17,25,14],'','cer','eye','PM',1,'Ceramides|Hyaluronic acid|Marine and botanical complex','A fragrance-free eye cream that hydrates and helps puffiness and dark circles look softer.'],
+['treat','CeraVe Hydrating Hyaluronic Acid Serum',[22,33,20],'','ha','dehy','AM',1,'Hyaluronic acid|Vitamin B5|Ceramides','A hydrating serum with hyaluronic acid and ceramides.'],
+['spf','CeraVe AM Facial Moisturising Lotion SPF 50',[null,26,17],'ncd','spfc','','',1,'Broad-spectrum UV filters|Ceramides|Niacinamide','A moisturiser and SPF 50 in one, with ceramides for the barrier.'],
+['moist','CeraVe Skin Renewing Night Cream',[24,35,22],'nd','pep','','',1,'Peptides|Ceramides|Hyaluronic acid','A richer night cream with peptides and ceramides.'],
+['cleanser','La Roche-Posay Effaclar Micro-Peeling Purifying Gel',[17,30,16],'oc','bha','','',1,'Salicylic acid|LHA|Zinc','A medicated gel wash with salicylic acid for oily, breakout-prone skin.'],
+['treat','La Roche-Posay Effaclar Duo+M',[33,40,22],'','bha','blem','PM',0,'Niacinamide|Salicylic acid|LHA|Procerad','A spot-fighting moisturiser that targets breakouts and the marks they leave.'],
+['treat','La Roche-Posay Retinol B3 Serum',[45,60,40],'','ret','age','PM',0,'Pure retinol|Retinyl linoleate|Niacinamide','A retinol serum buffered with niacinamide to soften lines with less irritation.'],
+['treat','La Roche-Posay Pure Vitamin C10 Serum',[45,70,40],'','vitc','tone','AM',1,'Ascorbic acid 10%|Salicylic acid|Neurosensine','A 10% vitamin C serum for brightness and uneven tone.'],
+['treat','La Roche-Posay Mela B3 Serum',[50,70,45],'','arb','tone','AM',1,'Melasyl|Niacinamide 10%','A dark-spot serum built around a newer pigment-blocking molecule plus niacinamide.'],
+['moist','La Roche-Posay Cicaplast Baume B5+',[16,24,10],'ds','occ','','',1,'Panthenol 5%|Madecassoside|Shea butter','A thick repair balm for dry, irritated or over-exfoliated patches.'],
+['spf','La Roche-Posay Anthelios Oil Correct SPF 50+',[null,40,22],'oc','spfc','','',1,'Broad-spectrum UV filters|Niacinamide|Oil absorbers','A matte, shine-controlling sunscreen for oily skin.'],
+['cleanser','The Ordinary Squalane Cleanser',[10,19,8],'nds','gentle','','',1,'Squalane|Sucrose esters','A balm-to-oil cleanser that melts off sunscreen and makeup without stripping.'],
+['cleanser','The Ordinary Glucoside Foaming Cleanser',[12,19,10],'ocn','gentle','','',1,'Glucoside surfactants|Glycerin','A mild foaming wash made with gentle sugar-based cleansers.'],
+['moist','The Ordinary Natural Moisturizing Factors + HA',[9,15,7],'ocn','hum','','',1,'Amino acids|Hyaluronic acid|Ceramides','A light, no-fuss moisturiser built from the skin\'s own water-holding molecules.'],
+['moist','The Ordinary Natural Moisturizing Factors + Beta Glucan',[16,24,13],'nds','hum','','',1,'Beta glucan|Amino acids|Ceramides','A soothing, richer version with beta glucan for dry or reactive skin.'],
+['treat','The Ordinary Glycolic Acid 7% Exfoliating Toner',[13,22,11],'','aha','tone','PM',0,'Glycolic acid 7%|Aloe|Ginseng','A glycolic toner that smooths texture and brightens uneven tone.'],
+['treat','The Ordinary Lactic Acid 10% + HA',[9,16,8],'','aha','tone','PM',0,'Lactic acid 10%|Hyaluronic acid','A lactic acid exfoliant, gentler than glycolic, for texture and dullness.'],
+['treat','The Ordinary Retinal 0.2% Emulsion',[18,30,15],'','ret','age','PM',0,'Retinal 0.2%','A retinal (retinaldehyde) serum, faster-acting than retinol, for lines and texture.'],
+['treat','The Ordinary Multi-Peptide + HA Serum',[30,45,25],'','pep','age','AM',1,'Matrixyl peptides|Argireline|Hyaluronic acid','A peptide serum for fine lines and firmness, safe in pregnancy.'],
+['treat','The Ordinary Ascorbyl Glucoside Solution 12%',[15,25,12],'','vitc','tone','AM',1,'Ascorbyl glucoside 12%','A stable, gentle vitamin C derivative for brightness.'],
+['treat','The Ordinary Soothing & Barrier Support Serum',[17,25,14],'','soothe','red','AM',1,'Fermented botanicals|Beta glucan','A calming serum for skin that turns red and stings easily.'],
+['cleanser',"Paula's Choice CALM Redness Relief Cleanser",[22,40,20],'ds','gentle','','',1,'Mild surfactants|Oat extract','A very mild, fragrance-free cleanser for red, reactive skin.'],
+['cleanser',"Paula's Choice CLEAR Pore Normalizing Cleanser",[22,40,20],'oc','bha','','',1,'Salicylic acid 0.5%','A light gel wash with a little salicylic acid for congested pores.'],
+['treat',"Paula's Choice Skin Perfecting 8% AHA Gel Exfoliant",[35,58,32],'','aha','tone','PM',0,'Glycolic acid 8%|Chamomile','A leave-on glycolic gel for rough texture and dullness.'],
+['moist',"Paula's Choice Skin Recovery Replenishing Moisturizer",[35,58,32],'ds','cer','','',1,'Ceramides|Plant oils|Antioxidants','A rich, fragrance-free moisturiser for dry and sensitive skin.'],
+['cleanser','Neutrogena Oil-Free Acne Wash',[9,14,7],'o','bha','','',1,'Salicylic acid 2%','A pharmacy salicylic acid wash for oily, spot-prone skin.'],
+['moist','Neutrogena Hydro Boost Gel-Cream',[24,30,15],'nd','ha','','',1,'Hyaluronic acid|Glycerin','A creamier take on the Hydro Boost gel, for drier skin.'],
+['spf','Neutrogena Ultra Sheer Face Sunscreen SPF 50+',[null,18,null],'ocn','spfc','','',1,'Broad-spectrum UV filters','A light, dry-touch pharmacy sunscreen.'],
+['treat','Neutrogena Rapid Wrinkle Repair Retinol Serum',[28,35,null],'','ret','age','PM',0,'Retinol SA|Hyaluronic acid','A pharmacy retinol serum for lines.'],
+['moist','Cetaphil Daily Oil-Free Hydrating Lotion',[16,22,14],'oc','hum','','',1,'Hyaluronic acid|Glycerin','A light, oil-free lotion that hydrates without shine.'],
+['cleanser','Cetaphil Oily Skin Cleanser',[12,17,10],'oc','gentle','','',1,'Mild surfactants|Glycerin','A gentle foaming wash for oily skin.'],
+['cleanser','Bioderma Sensibio H2O Micellar Water',[17,25,12],'nds','gentle','','',1,'Micelles|Cucumber extract','A no-rinse micellar water that is one of the gentlest ways to remove makeup.'],
+['cleanser','Bioderma Sébium Foaming Gel',[16,25,13],'oc','zinc','','',1,'Zinc sulfate|Copper sulfate','A purifying gel wash for oily and combination skin.'],
+['moist','Bioderma Hydrabio Cream',[25,36,18],'nd','hum','','',1,'Glycerin|Vitamin B3','A hydrating cream for dehydrated and sensitive skin.'],
+['spf','Bioderma Photoderm Aquafluide SPF 50+',[null,35,20],'ocn','spfc','','',1,'Broad-spectrum UV filters','A very fluid sunscreen with a dry finish.'],
+['moist','Avène Tolerance Control Soothing Skin Recovery Cream',[36,48,25],'ds','soothe','','',1,'Avène thermal water|Postbiotic','A minimal, sterile-packed cream for very reactive skin.'],
+['moist','Avène Cicalfate+ Restorative Protective Cream',[30,30,16],'ds','occ','','',1,'Copper and zinc sulfate|Sucralfate','A repair cream for irritated, compromised skin.'],
+['spf','Avène Cleanance Sunscreen SPF 50+',[null,33,18],'oc','spfc','','',1,'Broad-spectrum UV filters|Mattifying powders','A matte sunscreen for oily, blemish-prone skin.'],
+['treat','Eucerin Anti-Pigment Dual Serum',[50,75,45],'','arb','tone','AM',1,'Thiamidol|Hyaluronic acid','A dark-spot serum with Thiamidol, a tyrosinase blocker with good published trials.'],
+['spf','Eucerin Hyaluron-Filler Day Cream SPF 30',[null,55,32],'nd','spfc','','',1,'Broad-spectrum UV filters|Hyaluronic acid','An anti-ageing day cream with SPF 30.'],
+['spf','Eucerin Sun Oil Control Dry Touch SPF 50+',[null,30,20],'oc','spfc','','',1,'Broad-spectrum UV filters|Oil absorbers','A dry-touch sunscreen for oily and blemish-prone skin.'],
+['cleanser','Eucerin DermatoClean Hyaluron Cleansing Gel',[15,25,12],'nc','gentle','','',1,'Mild surfactants|Hyaluronic acid','A refreshing gel cleanser for normal to combination skin.'],
+['cleanser','QV Face Gentle Cleanser',[null,15,null],'nds','gentle','','',1,'Glycerin|Mild surfactants','An Australian pharmacy cleanser made for sensitive skin.'],
+['moist','QV Face Nourishing Moisturiser',[null,22,null],'ds','occ','','',1,'Shea butter|Glycerin|Squalane','A richer pharmacy moisturiser for dry skin.'],
+['moist','Sukin Hydrating Day Cream',[10,15,10],'nd','hum','','',1,'Rosehip oil|Aloe|Plant oils','An Australian natural-leaning day cream.'],
+['cleanser','Go-To Properly Clean',[null,32,22],'n','gentle','','',1,'Mild surfactants|Plant oils','An Australian gel cleanser that lathers lightly.'],
+['moist','Go-To Face Hero',[null,45,30],'nd','occ','','',1,'Plant oils|Vitamin E','A face oil to seal in moisture for dry skin.'],
+['moist','Go-To Very Useful Face Cream',[null,42,28],'nd','hum','','',1,'Glycerin|Plant oils|Peptides','A light everyday cream.'],
+['spf','Go-To Zincredible SPF 50',[null,38,null],'nds','spfm','','',1,'Zinc oxide','A zinc-only sunscreen from an Australian brand.'],
+['treat','Alpha-H Liquid Gold',[42,60,40],'','aha','tone','PM',0,'Glycolic acid 5%|Licorice','An Australian glycolic toner for texture and glow.'],
+['spf','Naked Sundays SPF50+ Hydrating Glow Mist',[null,32,null],'nd','spfc','','',1,'Broad-spectrum UV filters','A spray sunscreen made for topping up over makeup.'],
+['spf','Bondi Sands Fragrance Free Face SPF 50+',[null,13,null],'ncs','spfc','','',1,'Broad-spectrum UV filters','A cheap, fragrance-free Australian face sunscreen.'],
+['spf','Ultra Violette Supreme Screen SPF 50+',[38,49,37],'nd','spfc','','',1,'Broad-spectrum UV filters|Hyaluronic acid','A hydrating, dewy sunscreen for drier skin.'],
+['spf','Mecca Cosmetica To Save Face SPF 50+ Superscreen',[null,45,null],'nc','spfc','','',1,'Broad-spectrum UV filters','A light, invisible daily sunscreen that sits well under makeup.'],
+['treat','COSRX Advanced Snail 96 Mucin Power Essence',[25,35,20],'','hum','dehy','AM',1,'Snail secretion filtrate 96%|Sodium hyaluronate','A Korean essence that hydrates and helps skin recover.'],
+['treat','COSRX AHA 7 Whitehead Power Liquid',[22,30,17],'','aha','tone','PM',0,'Glycolic acid 7%','A Korean glycolic toner for whiteheads and dull texture.'],
+['moist','COSRX Advanced Snail 92 All in One Cream',[26,35,20],'nd','hum','','',1,'Snail secretion filtrate 92%','A bouncy gel-cream that hydrates and soothes.'],
+['cleanser','Beauty of Joseon Green Plum Refreshing Cleanser',[14,24,12],'ocn','gentle','','',1,'Green plum|Mild amino acid surfactants','A low-pH gel cleanser.'],
+['moist','Beauty of Joseon Dynasty Cream',[24,32,20],'nd','hum','','',1,'Rice water|Ginseng|Squalane','A Korean cream with a glossy, hydrated finish.'],
+['treat','Anua Heartleaf 77% Soothing Toner',[24,35,20],'','soothe','red','AM',1,'Houttuynia cordata extract 77%','A Korean calming toner for redness and irritation.'],
+['cleanser','Anua Heartleaf Pore Control Cleansing Oil',[20,32,18],'ocn','gentle','','',1,'Heartleaf extract|Plant oils','A cleansing oil that dissolves sunscreen and makeup.'],
+['treat','Anua Niacinamide 10% + TXA 4% Serum',[24,35,20],'','nia','tone','AM',1,'Niacinamide 10%|Tranexamic acid 4%','A brightening serum for dark spots and post-spot marks.'],
+['treat','Torriden DIVE-IN Low Molecular Hyaluronic Acid Serum',[20,30,18],'','ha','dehy','AM',1,'Five types of hyaluronic acid|Panthenol','A Korean hyaluronic serum for hydration.'],
+['moist','Torriden DIVE-IN Soothing Cream',[22,32,20],'nc','ha','','',1,'Hyaluronic acid|Panthenol','A light, hydrating gel-cream.'],
+['spf','Round Lab Birch Juice Moisturizing Sun Cream SPF 45',[20,null,17],'nd','spfc','','',1,'Broad-spectrum UV filters|Birch sap','A dewy Korean sunscreen.'],
+['moist','Clinique Dramatically Different Moisturizing Gel',[32,55,30],'oc','hum','','',1,'Hyaluronic acid|Glycerin','An oil-free gel moisturiser for oily and combination skin.'],
+['moist','Clinique Dramatically Different Moisturizing Lotion+',[32,55,30],'nd','hum','','',1,'Hyaluronic acid|Glycerin','The classic yellow lotion for normal to dry skin.'],
+['moist','Clinique Moisture Surge 100H Auto-Replenishing Hydrator',[45,64,38],'ncd','hum','','',1,'Aloe water|Hyaluronic acid|Caffeine','A light, bouncy gel-cream that hydrates without weight.'],
+['cleanser','Clinique Take The Day Off Cleansing Balm',[38,55,32],'nd','gentle','','',1,'Plant oils|Mild emulsifiers','A balm that melts off makeup and sunscreen.'],
+['treat','Clinique Even Better Clinical Radical Dark Spot Corrector + Interrupter',[60,95,55],'','arb','tone','AM',1,'UP302|Salicylic acid|Glucosamine','A dark-spot serum.'],
+['moist',"Kiehl's Ultra Facial Cream",[38,55,30],'nd','hum','','',1,'Squalane|Glacial glycoprotein','A comfortable everyday cream.'],
+['treat',"Kiehl's Clearly Corrective Dark Spot Solution",[70,99,55],'','vitc','tone','AM',1,'Activated C|White birch|Peony','A dark-spot serum with a vitamin C derivative.'],
+['cleanser',"Kiehl's Ultra Facial Cleanser",[24,39,22],'nd','gentle','','',1,'Squalane|Apricot kernel oil','A low-foam cleanser for normal and dry skin.'],
+['treat',"Kiehl's Creamy Eye Treatment with Avocado",[37,55,31],'','occ','eye','PM',1,'Avocado oil|Shea butter','A rich eye cream for dry under-eyes.'],
+['treat','Estée Lauder Advanced Night Repair Serum',[82,130,78],'','hum','age','PM',1,'Ferment filtrates|Hyaluronic acid|Peptides','A cult night serum for overall skin quality.'],
+['moist','Drunk Elephant Protini Polypeptide Cream',[68,98,58],'ncd','pep','','',1,'Signal peptides|Growth factors|Amino acids','A protein-rich moisturiser for firmness.'],
+['treat','Drunk Elephant C-Firma Fresh Day Serum',[78,120,68],'','vitc','tone','AM',1,'Ascorbic acid 15%|Ferulic acid|Vitamin E','A fresh-mix vitamin C serum.'],
+['treat','Drunk Elephant A-Passioni Retinol Cream',[74,110,62],'','ret','age','PM',0,'Retinol 1%|Vegan peptides','A 1% retinol cream.'],
+['treat','Drunk Elephant T.L.C. Framboos Glycolic Night Serum',[90,130,75],'','aha','tone','PM',0,'Glycolic and lactic acid 12%|Salicylic acid','A strong AHA and BHA night serum.'],
+['cleanser','Glossier Milky Jelly Cleanser',[20,30,16],'nds','gentle','','',1,'Poloxamer 184|Rosewater','A gentle gel-milk cleanser.'],
+['moist','Glossier Priming Moisturizer',[26,38,20],'nc','hum','','',1,'Glycerin|Fermented botanicals','A light moisturiser that preps skin for makeup.'],
+['treat','Dermalogica Daily Microfoliant',[65,96,58],'','aha','tone','AM',1,'Rice enzymes|Salicylic acid|Papain','A rice powder exfoliant that you mix with water.'],
+['moist','Dermalogica Skin Smoothing Cream',[55,80,48],'nd','hum','','',1,'Hyaluronic acid|Vitamins C and E','A medium-weight moisturiser.'],
+['spf','Dermalogica Oil Free Matte SPF 30',[55,80,48],'oc','spfc','','',1,'Broad-spectrum UV filters|Oil absorbers','A matte sunscreen for oily skin.'],
+['moist','SkinCeuticals Daily Moisture',[70,100,60],'oc','hum','','',1,'Natural marine extracts|Glycerin','A light moisturiser for oily and normal skin.'],
+['treat','The Inkey List Niacinamide',[10,16,8],'','nia','oil','AM',1,'Niacinamide 10%|Hyaluronic acid','A cheap niacinamide serum for oil and pores.'],
+['treat','The Inkey List Retinol Serum',[13,20,11],'','ret','age','PM',0,'Retinol 1%|Granactive retinoid 0.5%','A budget retinol.'],
+['treat','The Inkey List Tranexamic Acid Night Treatment',[15,24,13],'','arb','tone','PM',1,'Tranexamic acid 2%|Acai berry','A dark-spot night treatment.'],
+['cleanser','The Inkey List Oat Cleansing Balm',[13,22,11],'nds','gentle','','',1,'Colloidal oatmeal|Plant oils','A soothing cleansing balm.'],
+['treat','Medik8 C-Tetra',[45,70,38],'','vitc','tone','AM',1,'Tetrahexyldecyl ascorbate|Vitamin E','A gentle vitamin C serum for first-time users.'],
+['treat','Naturium Vitamin C Complex Serum',[20,null,null],'','vitc','tone','AM',1,'Vitamin C blend|Niacinamide','A budget vitamin C serum.'],
+['cleanser','Garnier Micellar Cleansing Water',[10,12,6],'nds','gentle','','',1,'Micelles|Glycerin','A cheap no-rinse makeup remover.'],
+['treat','Garnier Vitamin C Brightening Serum',[15,25,13],'','vitc','tone','AM',1,'Vitamin C derivative|Niacinamide|Salicylic acid','A pharmacy brightening serum.'],
+['treat',"L'Oréal Paris Revitalift 1.5% Pure Hyaluronic Acid Serum",[30,40,25],'','ha','dehy','AM',1,'Hyaluronic acid 1.5%','A plumping hyaluronic serum.'],
+['treat',"L'Oréal Paris Revitalift 0.3% Pure Retinol Night Serum",[30,40,30],'','ret','age','PM',0,'Retinol 0.3%','A pharmacy retinol serum.'],
+['moist','Olay Regenerist Micro-Sculpting Cream',[30,45,30],'nd','pep','','',1,'Peptides|Niacinamide|Hyaluronic acid','A peptide moisturiser.'],
+['moist','Nivea Creme',[6,8,4],'d','occ','','',1,'Mineral oil|Glycerin|Lanolin alcohol','A thick classic cream for very dry patches.'],
+['spf','Nivea Sun UV Face Shine Control SPF 50',[null,18,10],'oc','spfc','','',1,'Broad-spectrum UV filters','A matte pharmacy face sunscreen.']
+].map(([step,n,p,fit,k,c,w,preg,ing,why])=>({step,n,p,fit:fit?[...fit].map(x=>({o:'oily',c:'combo',n:'normal',d:'dry',s:'sens'})[x]):null,k,c,w,preg,ing:ing.split('|'),why,x:why,extra:1}));
+// Makeup: step, name, prices, finish (m matte n natural d dewy), coverage 0-2, fragrance-free, helps (e eyes r redness o oil d dryness t tone b spots), form, why
+const XMU=[
+['base','Maybelline SuperStay 24H Full Coverage Foundation',[13,25,10],'m',2,0,'o','liquid','Long-wearing full coverage that holds up on oily skin.'],
+['base','Maybelline Fit Me Fresh Tint SPF 50',[10,20,9],'n',0,0,'','tint','A sheer, fresh tint with SPF.'],
+['conceal','Maybelline Fit Me Concealer',[8,15,7],'n',1,0,'','liquid','A natural, medium-coverage concealer.'],
+['lips','Maybelline SuperStay Matte Ink',[11,20,9],'m',0,0,'','liquid','A long-lasting matte liquid lipstick.'],
+['lips','Maybelline Lifter Gloss',[10,18,9],'d',0,0,'','gloss','A plumping-look gloss with hyaluronic acid.'],
+['set','Maybelline Fit Me Matte + Poreless Pressed Powder',[8,16,7],'m',0,0,'o','powder','A cheap pressed powder for touch-ups.'],
+['base',"L'Oréal Paris Infallible 24H Fresh Wear Foundation",[15,30,13],'m',2,0,'o','liquid','A long-wearing, breathable full-coverage foundation.'],
+['base',"L'Oréal Paris True Match Lumi Glotion",[15,30,13],'d',0,0,'d','lotion','A glowy tinted lotion for a sheer, dewy finish.'],
+['conceal',"L'Oréal Paris Infallible Full Wear Concealer",[12,25,11],'m',2,0,'','liquid','Full coverage that does not crease easily.'],
+['mascara',"L'Oréal Paris Telescopic Lift Mascara",[13,25,13],'n',0,0,'','mascara','Length and lift for straight lashes.'],
+['lips',"L'Oréal Paris Colour Riche Satin Lipstick",[10,20,9],'n',0,0,'','lipstick','A creamy satin lipstick.'],
+['base','Revlon ColorStay Makeup for Combination/Oily Skin',[15,30,12],'m',2,0,'o','liquid','A classic long-wear matte foundation.'],
+['base','Rimmel Lasting Finish 35HR Foundation',[13,22,10],'m',2,0,'o','liquid','Long wear and full coverage for a low price.'],
+['base',"NYX Professional Makeup Can't Stop Won't Stop Foundation",[16,30,15],'m',2,0,'o','liquid','Full-coverage matte foundation in a wide shade range.'],
+['base','NYX Professional Makeup Bare With Me Tinted Skin Veil',[15,25,13],'n',0,0,'d','tint','A sheer, skin-like tint.'],
+['conceal',"NYX Professional Makeup Can't Stop Won't Stop Contour Concealer",[11,20,9],'m',2,0,'','liquid','A full-coverage matte concealer.'],
+['lips','NYX Professional Makeup Lip Lingerie XXL',[10,18,9],'m',0,0,'','liquid','A long-wearing matte nude liquid lipstick.'],
+['set','NYX Professional Makeup HD Finishing Powder',[12,22,10],'m',0,0,'o','powder','A sheer, blurring finishing powder.'],
+['base','e.l.f. Halo Glow Liquid Filter',[14,26,13],'d',0,0,'d','liquid','A glow booster that can be worn alone or mixed with foundation.'],
+['base','e.l.f. Flawless Satin Foundation',[7,14,6],'n',1,0,'','liquid','A very cheap medium-coverage foundation.'],
+['mascara',"e.l.f. Lash 'N Roll Mascara",[6,12,5],'n',0,0,'','mascara','A curling mascara on a budget.'],
+['conceal','Essence Camouflage+ Matt Concealer',[6,9,4],'m',2,0,'','liquid','A matte, full-coverage concealer for very little money.'],
+['lips','Essence Juicy Bomb Shiny Lipgloss',[3,6,3],'d',0,0,'','gloss','A sheer, shiny gloss.'],
+['set','Essence All About Matt! Fixing Compact Powder',[5,8,4],'m',0,0,'o','powder','A translucent powder for shine.'],
+['base','MCoBeauty Flawless Glow Skin Tint',[null,25,null],'d',0,0,'d','tint','An Australian budget skin tint with a dewy finish.'],
+['sculpt','MCoBeauty Sculpt & Glow Contour Stick',[null,20,null],'n',0,0,'','stick','An Australian cream contour stick.'],
+['base','Nude by Nature Natural Mineral Cover Foundation',[null,40,null],'m',1,1,'or','powder','An Australian loose mineral foundation, fragrance-free and good for redness.'],
+['base','Nude by Nature Sheer Glow BB Cream',[null,30,null],'d',0,1,'d','cream','A sheer BB cream for a natural finish.'],
+['base',"Fenty Beauty Pro Filt'r Soft Matte Longwear Foundation",[40,61,32],'m',2,0,'o','liquid','A matte, long-wearing foundation in 50 shades.'],
+['base',"Fenty Beauty Pro Filt'r Hydrating Longwear Foundation",[40,61,32],'d',1,0,'d','liquid','The hydrating version for dry skin.'],
+['conceal',"Fenty Beauty We're Even Hydrating Longwear Concealer",[30,45,25],'n',1,0,'','liquid','A hydrating, crease-resistant concealer.'],
+['set',"Fenty Beauty Pro Filt'r Instant Retouch Setting Powder",[36,55,30],'m',0,0,'o','powder','A blurring loose powder.'],
+['base','Rare Beauty Liquid Touch Weightless Foundation',[31,52,29],'n',1,0,'','liquid','A light, natural-finish foundation.'],
+['conceal','Rare Beauty Liquid Touch Brightening Concealer',[23,38,21],'n',1,0,'e','liquid','A brightening concealer for under-eyes.'],
+['mascara','Rare Beauty Perfect Strokes Universal Volumizing Mascara',[20,34,19],'n',0,0,'','mascara','A buildable volumising mascara.'],
+['lips','Rare Beauty Kind Words Matte Lipstick',[20,35,19],'m',0,0,'','lipstick','A comfortable matte lipstick.'],
+['prime','Rare Beauty Always An Optimist Pore Diffusing Primer',[29,46,26],'m',0,0,'o','gel','A light, blurring primer.'],
+['base','Charlotte Tilbury Beautiful Skin Foundation',[49,82,39],'d',1,0,'d','liquid','A hydrating, natural-glow foundation.'],
+['base','Charlotte Tilbury Hollywood Flawless Filter',[49,82,39],'d',0,0,'d','liquid','A glow booster for a lit-from-within look.'],
+['blush','Charlotte Tilbury Beauty Blush Wand',[42,60,32],'n',0,0,'','liquid','A cushion-tip liquid blush.'],
+['lips','Charlotte Tilbury Collagen Lip Bath',[32,48,26],'d',0,0,'','gloss','A plumping-look lip gloss.'],
+['mascara','Charlotte Tilbury Pillow Talk Push Up Lashes! Mascara',[29,45,25],'n',0,0,'','mascara','A volumising, lifting mascara.'],
+['base','NARS Sheer Glow Foundation',[52,75,40],'n',1,0,'d','liquid','A luminous, buildable foundation.'],
+['base','NARS Natural Radiant Longwear Foundation',[52,75,40],'n',2,0,'o','liquid','A full-coverage, long-wear foundation.'],
+['set','NARS Light Reflecting Setting Powder Pressed',[42,62,33],'n',0,0,'','powder','A soft-focus pressed powder.'],
+['lips','NARS Afterglow Lip Balm',[28,40,25],'d',0,0,'d','balm','A sheer tinted balm.'],
+['base','MAC Studio Fix Fluid SPF 15',[39,62,32],'m',2,0,'o','liquid','A matte, long-wear foundation.'],
+['base','MAC Studio Fix Powder Plus Foundation',[38,60,31],'m',1,0,'o','powder','A powder foundation for quick, matte coverage.'],
+['conceal','MAC Studio Fix 24-Hour Smooth Wear Concealer',[27,42,23],'m',2,0,'','liquid','A full-coverage, long-wear concealer.'],
+['prime','MAC Prep + Prime Fix+',[33,49,26],'d',0,0,'d','mist','A hydrating mist to prep and set.'],
+['lips','MAC Matte Lipstick',[24,40,22],'m',0,0,'','lipstick','A classic matte bullet lipstick.'],
+['mascara','MAC MACStack Mascara',[29,45,24],'n',0,0,'','mascara','A volumising, separating mascara.'],
+['blush','Clinique Cheek Pop',[26,45,24],'n',0,1,'','powder','A fragrance-free powder blush.'],
+['mascara','Clinique High Impact Mascara',[27,44,24],'n',0,1,'','mascara','A fragrance-free volumising mascara.'],
+['base','Estée Lauder Double Wear Stay-in-Place Foundation',[52,75,40],'m',2,0,'o','liquid','A cult long-wear matte foundation.'],
+['conceal','Estée Lauder Double Wear Stay-in-Place Concealer',[34,50,28],'m',2,0,'','liquid','A full-coverage matte concealer.'],
+['blush','Benefit Benetint',[24,38,20],'n',0,0,'','liquid','A sheer rose stain for cheeks and lips.'],
+['mascara','Benefit Roller Lash Curling Mascara',[29,45,24],'n',0,0,'','mascara','A curling, lifting mascara.'],
+['base','Too Faced Born This Way Foundation',[40,60,33],'n',1,0,'','liquid','A natural-finish, medium coverage foundation.'],
+['base','Tarte Amazonian Clay Full Coverage Foundation',[39,60,null],'m',2,0,'o','liquid','A clay-based, long-wear foundation.'],
+['blush','Tarte Amazonian Clay 12-Hour Blush',[32,50,null],'m',0,0,'','powder','A long-lasting matte powder blush.'],
+['base','Glossier Stretch Fluid Foundation',[32,48,28],'n',1,0,'','liquid','A flexible, natural foundation.'],
+['conceal','Glossier Stretch Concealer',[22,32,18],'d',1,0,'d','cream','A dewy balm concealer.'],
+['lips','Glossier Balm Dotcom',[14,22,12],'d',0,0,'d','balm','A cult lip balm with a sheer tint.'],
+['mascara','Glossier Lash Slick',[18,30,16],'n',0,0,'','mascara','A lengthening, natural-looking mascara.'],
+['base','Dior Forever Skin Glow Foundation',[55,82,46],'d',1,0,'d','liquid','A radiant, long-wear foundation.'],
+['base','YSL All Hours Foundation',[58,86,44],'m',2,0,'o','liquid','A matte, long-wear luxury foundation.'],
+['conceal','YSL Touche Éclat Illuminating Pen',[40,62,30],'n',0,0,'e','liquid','A light-reflecting brightener rather than true concealer.'],
+['base','Lancôme Teint Idole Ultra Wear Foundation',[55,80,42],'m',2,0,'o','liquid','A full-coverage, long-wear foundation.'],
+['base','Kosas Revealer Skin-Improving Foundation SPF 25',[44,null,null],'n',1,1,'r','liquid','A clean-formula, skin-care-heavy foundation.'],
+['conceal','Kosas Revealer Super Creamy + Brightening Concealer',[30,null,null],'d',1,1,'e','cream','A creamy brightening concealer.'],
+['base','Laura Mercier Tinted Moisturizer Natural Skin Perfector SPF 30',[49,75,41],'n',0,0,'d','tint','A sheer tinted moisturiser with SPF.'],
+['base','Bobbi Brown Skin Long-Wear Weightless Foundation SPF 15',[52,80,42],'m',2,0,'o','liquid','A long-wear, matte foundation.']
+].map(([step,n,p,f,cov,ff,h,form,why])=>({step,n,p,f,cov,ff,h,form,why,extra:1}));
+// ---- Brand and product finder ----
+Object.assign(HELPK,{pep:{age:.6,dehy:.3},bp:{blem:1,oil:.3}});Object.assign(GENTLE,{pep:1,bp:.45});
+const FSTEP={cleanser:'Cleanser',moist:'Moisturiser',spf:'Sunscreen',treat:'Treatment'};
+const CONC_T={blem:'breakouts',oil:'shine and pores',red:'redness',tone:'dark spots and uneven tone',dehy:'hydration',age:'fine lines',eye:'dark circles'};
+const BRANDS=["La Roche-Posay","CeraVe","Vanicream","Cetaphil","Tatcha","Drunk Elephant","Belif","First Aid Beauty","SkinCeuticals","Beauty of Joseon","Cancer Council","Invisible Zinc","Garnier","EltaMD","Ultra Violette","Supergoop!","ISDIN","Simple","Avène","Dermalogica","Eve Lom","Neutrogena","Shiseido","COSRX","Round Lab","Banila Co","Sulwhasoo","SK-II","Illiyoon","Dr. Jart+","Laneige","Bioré","Anessa","Sukin","Burt's Bees","Dr. Hauschka","Aesop","Weleda","The Ordinary","Paula's Choice","Naturium","Dr. Dennis Gross","Medik8","The Inkey List","SKIN1004","Hada Labo","Klairs","The Body Shop","Pai","Biossance","e.l.f.","NYX Professional Makeup","Smashbox","Benefit","Milk Makeup","Charlotte Tilbury","Hourglass","Maybelline","L'Oréal Paris","Fenty Beauty","IT Cosmetics","Clinique","NARS","Armani","L.A. Girl","Huda Beauty","Bobbi Brown","Laura Mercier","Tarte","Too Faced","Rimmel","Make Up For Ever","Rare Beauty","Glossier","Dior","Physicians Formula","Chanel","Anastasia Beverly Hills","Natasha Denona","Tom Ford","Revlon","YSL","Missha","the SAEM","Innisfree","rom&nd","Peripera","Nude by Nature","ILIA","Ere Perez","RMS Beauty","Essence","KISSME","Lancôme","Bioderma","Eucerin","QV","Go-To","Alpha-H","Naked Sundays","Bondi Sands","Mecca Cosmetica","Anua","Torriden","Kiehl's","Estée Lauder","Olay","Nivea","MAC","MCoBeauty","Kosas"].sort((a,b)=>b.length-a.length);
+const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
+const BALIAS={lrp:'La Roche-Posay',larocheposay:'La Roche-Posay',loreal:"L'Oréal Paris",lorealparis:"L'Oréal Paris",elf:'e.l.f.',elfcosmetics:'e.l.f.',nyx:'NYX Professional Makeup',nyxcosmetics:'NYX Professional Makeup',ct:'Charlotte Tilbury',ordinary:'The Ordinary',deciem:'The Ordinary',inkey:'The Inkey List',inkeylist:'The Inkey List',maccosmetics:'MAC',narscosmetics:'NARS',tartecosmetics:'Tarte',benefitcosmetics:'Benefit',hourglasscosmetics:'Hourglass',yslbeauty:'YSL',yvessaintlaurent:'YSL',sukinnaturals:'Sukin',goto:'Go-To',gotoskincare:'Go-To',mecca:'Mecca Cosmetica',maccosmetic:'MAC',esteelauder:'Estée Lauder',bobbibrowncosmetics:'Bobbi Brown',fenty:'Fenty Beauty',rare:'Rare Beauty',joseon:'Beauty of Joseon',boj:'Beauty of Joseon',paula:"Paula's Choice",paulas:"Paula's Choice",drjart:'Dr. Jart+',skii:'SK-II',sk2:'SK-II',mco:'MCoBeauty',mcobeauty:'MCoBeauty',eauthermaleavene:'Avène',avene:'Avène',kiehls:"Kiehl's",biore:'Bioré',romand:'rom&nd',dior:'Dior',diorbeauty:'Dior',chanelbeauty:'Chanel',armanibeauty:'Armani',giorgioarmani:'Armani',lancome:'Lancôme',ilia:'ILIA',iliabeauty:'ILIA',rmsbeauty:'RMS Beauty',ereperez:'Ere Perez',hudabeauty:'Huda Beauty',huda:'Huda Beauty',abh:'Anastasia Beverly Hills',makeupforever:'Make Up For Ever',mufe:'Make Up For Ever',cancercouncil:'Cancer Council',invisiblezinc:'Invisible Zinc',bondisands:'Bondi Sands',nakedsundays:'Naked Sundays',ultraviolette:'Ultra Violette',qvskincare:'QV',egoqv:'QV',alphah:'Alpha-H',alphahskincare:'Alpha-H'};
+const brandOf=n=>BRANDS.find(b=>n.toLowerCase().startsWith(b.toLowerCase()))||n.split(' ')[0];
+const SHOPS_RE=/^(sephora|mecca|adorebeauty|chemistwarehouse|priceline|ulta|boots|lookfantastic|amazon|target|myer|davidjones|cultbeauty|superdrug|beautylish|yesstyle|stylevana|oliveyoung|iherb|walmart|cvs|walgreens|libertylondon|harveynichols|feelunique|spacenk|netaporter|selfridges|johnlewis|nordstrom|macys|dermstore|revolve|kmart|bigw|woolworths|coles|ebay|beautybay|strawberrynet|cosmeticsnow|beautyamora|mydeal|catch|kogan|temu|shopee|lazada|douglas|notino|allbeauty|escentual|asos|asosbeauty|dermcare|atlasbeauty|sukoshimart|stylekorean|jolse|skinstore|nykaa|bluemercury|kohls|bestbuy|cosmeticsplus|terrywhite|terrywhitechemmart|blooms|amcal|wizard)$/;
+// brand from free text or a website
+function findBrand(q){
+  const s=String(q).trim();if(!s)return{list:[]};
+  let key=nrm(s),host=null;
+  if(isLink(s)){try{const u=new URL(/^https?:/i.test(s)?s:'https://'+s);host=u.hostname.replace(/^www\d?\./,'');key=nrm(host.split('.')[0]);
+    if(SHOPS_RE.test(key)){const seg=u.pathname.split('/').map(nrm).filter(Boolean);for(const g of seg){const b=brandFromKey(g,true);if(b)return{list:[b],shop:host}}return{list:[],shop:host}}}catch(e){}}
+  const b=brandFromKey(key,!!host);if(b)return{list:[b]};
+  if(key.length>=2){const l=BRANDS.filter(x=>nrm(x).startsWith(key)||(key.length>=4&&nrm(x).includes(key)));if(l.length)return{list:l}}
+  return{list:[],guess:host?host.split('.')[0]:s};
+}
+function brandFromKey(key,loose){if(!key)return null;if(BALIAS[key])return BALIAS[key];const e=BRANDS.find(x=>nrm(x)===key);if(e)return e;
+  if(loose){const b=BRANDS.find(x=>nrm(x).length>=4&&key.includes(nrm(x)));if(b)return b;for(const k in BALIAS)if(k.length>=5&&key.includes(k))return BALIAS[k]}return null}
+const isLink=s=>!/\s/.test(s.trim())&&/^(https?:\/\/)?[\w-]+(\.[\w-]+)+(:\d+)?(\/|\?|$)/i.test(s.trim());
+// tier for catalogue extras: nearest tier median price in the same step
+const tierMed={};
+function medFor(list,ci){const m=[0,1,2].map(t=>{const v=list.filter(p=>p.t===t&&p.p[ci]!=null).map(p=>p.p[ci]).sort((a,b)=>a-b);return v.length?v[v.length>>1]:null});return m}
+function tierFor(p,list){for(const ci of [1,0,2]){if(p.p[ci]==null)continue;const m=medFor(list,ci);let bt=1,bd=1e9;m.forEach((v,t)=>{if(v==null)return;const d=Math.abs(Math.log(p.p[ci]/v));if(d<bd){bd=d;bt=t}});return bt}return 1}
+for(const p of XSK)p.t=tierFor(p,p.step==='treat'?TREAT:BASE.filter(q=>q.step===p.step));
+for(const p of XMU)p.t=tierFor(p,MBASE.filter(q=>q.step===p.step));
+const isTreat=p=>p.step==='treat'||(!p.step&&p.c);
+const SKALL=()=>[...BASE,...TREAT,...XSK],MUALL=()=>[...MBASE,...XMU];
+const skStep=p=>isTreat(p)?(p.c==='eye'?'eye':'treat'):p.step;
+// rate a catalogue skincare product exactly as the plans do (same pool: same step, same budget, sold in your country)
+function skPool(p,t){return isTreat(p)?TREAT.filter(q=>q.t===t&&has(q)):BASE.filter(q=>q.step===p.step&&q.t===t&&has(q))}
+function rateSk(p){const a=answers(),pr=profile(scores,a),pool=skPool(p,p.t);const r=rate(p,pr,a,pool.includes(p)?pool:[...pool,p]);r.preg=a.preg&&isTreat(p)&&!p.preg;return r}
+function muCtx(){const a=answers();return{a,m:mread(),nd:mneeds()}}
+function muPool(step,t){return MBASE.filter(q=>q.step===step&&q.t===t&&has(q))}
+function rateMu(p,cx){cx=cx||muCtx();const pool=muPool(p.step,p.t);return mrate(p,cx.m,cx.nd,cx.a,pool.includes(p)?pool:[...pool,p])}
+// what your plan has at that step and budget
+function planRef(step,t,c){const a=answers(),pr=profile(scores,a);
+  if(step==='cleanser'||step==='moist'||step==='spf'){const r=rankBase(step,t,pr,a)[0];return r&&{...r,label:`${TIERS[t]} plan's ${FSTEP[step].toLowerCase()}`}}
+  if(step==='treat'||step==='eye'){const pl=build(t,pr,a),inPlan=pl.treats.find(x=>x.c===c),rk=rankTreat(t,pr,a).filter(o=>o.p.c===c);
+    const r=inPlan?rk.find(o=>o.p===inPlan.p):rk[0];return r&&{...r,label:inPlan?`${TIERS[t]} plan's ${CONC_T[c]} treatment`:`top ${TIERS[t].toLowerCase()} pick for ${CONC_T[c]}`,inPlan:!!inPlan}}
+  const cx=muCtx(),r=mrank(step,t,cx.m,cx.nd,cx.a)[0];return r&&{...r,label:`${TIERS[t]} kit's ${MSTEP[step].toLowerCase()}`};
+}
+// ---- ingredient reader ----
+const IRULES=[
+ [/salicylic|\bbha\b|betaine salicylate|willow bark/,'bha','Salicylic acid (BHA)'],
+ [/glycolic|lactic acid|mandelic|\baha\b|gluconolactone|lactobionic|\bpha\b/,'aha','AHA or PHA exfoliant'],
+ [/retinol|retinal|retinaldehyde|retinyl|hydroxypinacolone retinoate|adapalene|tretinoin|granactive retinoid/,'ret','Retinoid'],
+ [/bakuchiol/,'bak','Bakuchiol'],
+ [/niacinamide|nicotinamide/,'nia','Niacinamide'],
+ [/azelaic|azeloyl/,'aza','Azelaic acid'],
+ [/arbutin|tranexamic|kojic|thiamidol|isobutylamido thiazolyl resorcinol|glycyrrhiz|licorice|liquorice|cysteamine|hexylresorcinol|phenylethyl resorcinol|melasyl|dark spot/,'arb','Pigment blocker'],
+ [/ascorbic|ascorbyl|ascorbate|vitamin c\b/,'vitc','Vitamin C'],
+ [/hyaluron/,'ha','Hyaluronic acid'],
+ [/ceramide/,'cer','Ceramides'],
+ [/caffeine/,'caf','Caffeine'],
+ [/peptide|palmitoyl (tri|tetra|penta|hexa|oligo)|acetyl hexapeptide|matrixyl|argireline|copper tripeptide/,'pep','Peptides'],
+ [/centella|madecassoside|asiaticoside|\bcica\b|allantoin|bisabolol|beta[- ]glucan|colloidal oat|avena sativa|heartleaf|houttuynia|aloe|green tea|camellia sinensis|chamomile|ectoin|mugwort|artemisia|panthenol|calming/,'soothe','Soothing ingredients'],
+ [/zinc oxide|oxido de zinco|oxyde de zinc|titanium dioxide|mineral (spf|sunscreen)/,'spfm','Mineral UV filter'],
+ [/avobenzone|homosalate|octocrylene|octinoxate|ethylhexyl methoxycinnamate|octisalate|ethylhexyl salicylate|oxybenzone|bemotrizinol|bis-ethylhexyloxyphenol|tinosorb|uvinul|diethylamino hydroxybenzoyl|ethylhexyl triazone|drometrizole|mexoryl|terephthalylidene|methylene bis-benzotriazolyl|polysilicone-15|iscotrizinol|butyl methoxydibenzoylmethane|\bspf ?\d|sunscreen/,'spfc','UV filters'],
+ [/zinc pca|zinc gluconate|zinc sulfate|zinc sulphate/,'zinc','Zinc'],
+ [/tea tree|melaleuca/,'tt','Tea tree'],
+ [/benzoyl peroxide/,'bp','Benzoyl peroxide'],
+ [/petrolatum|paraffinum|mineral oil|shea|butyrospermum|lanolin|squalane|cocoa butter|theobroma|beeswax|cera alba|(seed|kernel|fruit|nut) oil|rosehip/,'occ','Occlusives and oils'],
+ [/glycerin|propanediol|butylene glycol|\burea\b|sodium pca|trehalose|sodium lactate/,'hum','Humectants'],
+];
+const ACTIVE=new Set(['bha','aha','ret','bak','nia','aza','arb','vitc','caf','pep','tt','bp','spfc','spfm']);
+const FLAGS=[
+ [/parfum|fragrance|fragancia|fragrancia|\baroma\b/,'Fragrance',.3],
+ [/dmdm hydantoin|diazolidinyl urea|imidazolidinyl urea|quaternium-15/,'Formaldehyde-releasing preservative',.15],
+ [/limonene|linalool|citral|geraniol|eugenol|citronellol|cinnamal|coumarin|benzyl salicylate|hydroxycitronellal|farnesol|essential oil|lavandula|lavender oil|peppermint|mentha|eucalyptus|rosmarinus|bergamot|(orange|lemon|lime|grapefruit) (peel )?oil/,'Essential oils or fragrance allergens',.18],
+ [/alcohol denat|alcool desnaturado|alcool denat|sd alcohol|^alcohol$|^ethanol$/,'Drying alcohol near the top',.22,7],
+ [/menthol|camphor/,'Menthol or camphor',.2],
+ [/witch hazel|hamamelis/,'Witch hazel',.1],
+ [/sodium lauryl sulfate/,'Sodium lauryl sulfate',.15],
+ [/methylisothiazolinone|methylchloroisothiazolinone/,'MI/MCI preservative (a common allergen)',.2],
+];
+const CLOG=/coconut oil|cocos nucifera( \(coconut\))? oil|isopropyl myristate|isopropyl palmitate|cocoa butter|theobroma cacao|algae extract|laureth-4|wheat germ/;
+const ONEPCT=/^(phenoxyethanol|parfum|fragrance|ethylhexylglycerin|chlorphenesin|sodium benzoate|potassium sorbate|xanthan gum|disodium edta|tocopherol|carbomer)$/;
+function splitIng(t){t=String(t||'');const m=t.match(/ingr[eé]dients?\s*[:：]/i);if(m)t=t.slice(m.index+m[0].length);
+  t=t.replace(/\[[^\]]*\]/g,'').replace(/\*/g,'');const out=[];let d=0,cur='';
+  for(let i=0;i<t.length;i++){const ch=t[i];if(ch==='(')d++;else if(ch===')')d=Math.max(0,d-1);
+    const sep=d===0&&(ch===','||ch===';'||ch==='•'||ch==='\n'||ch==='|'||(ch==='.'&&/\s/.test(t[i+1]||' ')&&!/\d/.test(t[i-1]||'')));
+    if(sep){if(cur.trim())out.push(cur.trim());cur=''}else cur+=ch}
+  if(cur.trim())out.push(cur.trim());return out.map(x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').replace(/\.$/,'').trim()).filter(x=>x.length>1&&x.length<120)}
+function readIng(text,name){
+  const list=splitIng(text),N=list.length,nm=String(name||'').toLowerCase(),hits={},flags=[],clog=[];let cut=N;
+  list.forEach((x,i)=>{if(cut===N&&i>3&&ONEPCT.test(x))cut=i});
+  list.forEach((x,i)=>{const w=i<3?1:i<8?.85:i<cut?.65:.35;
+    for(const [re,k,lab] of IRULES)if(re.test(x)){if(!hits[k]||hits[k].w<w)hits[k]={k,lab,w,pos:i+1,name:x}}
+    for(const [re,lab,pen,maxPos] of FLAGS)if(re.test(x)&&(!maxPos||i<maxPos)&&!flags.some(f=>f.lab===lab))flags.push({lab,pen:pen*(i<cut?1:.6),pos:i+1});
+    if(CLOG.test(x))clog.push(x)});
+  // from the name too (e.g. "Niacinamide 10% Serum"); weaker if there is a list
+  for(const [re,k,lab] of IRULES)if(re.test(nm)&&!hits[k])hits[k]={k,lab,w:N?.5:.8,pos:0,name:'(from the product name)'};
+  const pctN=nm.match(/(\d+(?:\.\d+)?)\s?%/);
+  return{list,N,cut,hits,flags,clog,pct:pctN?+pctN[1]:null};
+}
+// guess the routine step from the product name (and ingredients)
+function guessStep(name,R){const n=' '+String(name||'').toLowerCase()+' ';
+  if(/cleans|face wash|facial wash|\bwash\b|micellar|cleansing|makeup remover/.test(n))return'cleanser';
+  if(/mascara|eyeliner|eye liner|\bkohl\b|lash/.test(n)&&!/lash serum|lip/.test(n))return'mascara';
+  if(/\blip|gloss|lipstick|balm dotcom/.test(n))return'lips';
+  if(/colou?r[- ]correct|corrector(?! stick)|correcting/.test(n)&&!/concealer/.test(n))return'correct';
+  if(/concealer|eraser|shape tape|touche|illuminating pen/.test(n))return'conceal';
+  if(/foundation|skin tint|tinted moisturi|\bbb\b|\bcc\b|cushion|glow filter|flawless filter|skin veil|fresh tint|lumi glotion|skin perfector/.test(n))return'base';
+  if(/primer|prep \+ prime|power grip/.test(n))return'prime';
+  if(/setting powder|loose powder|pressed powder|finishing powder|setting spray|setting mist|translucent|baking/.test(n))return'set';
+  if(/blush|cheek|blusher|benetint/.test(n))return'blush';
+  if(/bronzer|contour|sculpt/.test(n))return'sculpt';
+  if(/eyeshadow|eye shadow|palette|shadow stick|eye colou?r|\bquad\b/.test(n))return'eyes';
+  if(/\bspf|sunscreen|sun cream|sunblock|\buv\b|sun protect|anthelios|sun fluid|sun milk|sun stick|sun essence/.test(n)||(R&&R.hits.spfc&&R.hits.spfc.pos&&R.hits.spfc.pos<=6))return'spf';
+  if(/eye (cream|serum|gel|balm|treatment|repair|complex|contour)|under[- ]?eye|eye care/.test(n))return'eye';
+  if(/moistur|cream|lotion|hydrator|emulsion/.test(n)&&!/serum|essence|ampoule|toner|exfoliant|\bpeel|eye/.test(n))return'moist';
+  if(/serum|essence|ampoule|toner|exfoliant|exfoliat|treatment|booster|\bpeel|solution|retinol|retinal|drops|spot |liquid gold|\bacid\b|patch|\boil\b(?!.*(free|control))|tonic|mist/.test(n))return'treat';
+  if(/moistur|cream|lotion|gel-cream|gel cream|hydrator|emulsion|balm|baume|creme|crème|night|day /.test(n))return'moist';
+  return null;
+}
+const MUSTEPS=new Set(MSTEPS);
+const STEPNAME=k=>FSTEP[k]||(k==='eye'?'Eye care':MSTEP[k]);
+// rate a product we only know from its name and/or ingredient list, the same way as catalogue products
+function rateUnknown({name,ing,price,step,src}){
+  const R=readIng(ing||'',name),a=answers(),pr=profile(scores,a),nm=String(name||'').toLowerCase();
+  step=step||guessStep(name,R)||'treat';
+  const known=R.N>0,hits=R.hits,fl=R.flags;
+  let t=1;const ci=CI[ctry()];
+  if(MUSTEPS.has(step))return rateUnknownMu({name,R,price,step,src,a});
+  // helps
+  const h={};for(const k in hits){const H=HELPK[k];if(!H)continue;const w=ACTIVE.has(k)?hits[k].w:hits[k].w*.8;for(const c in H)h[c]=Math.max(h[c]||0,H[c]*w)}
+  if(step==='eye')h.eye=Math.max(h.eye||0,.6);
+  if(/oil[- ]free|mattif|matte|oil control|pore/.test(nm))h.oil=Math.max(h.oil||0,.5);
+  if(/hydrat|moistur|plump/.test(nm))h.dehy=Math.max(h.dehy||0,.5);
+  if(/calm|sooth|redness|sensitive|cica/.test(nm))h.red=Math.max(h.red||0,.5);
+  if(/bright|dark spot|radiance|glow/.test(nm))h.tone=Math.max(h.tone||0,.4);
+  // skin-type fit from texture
+  const top=R.list.slice(0,10).join(' ');let fit=null,why='';
+  const heavy=(R.list.slice(0,10).filter(x=>/petrolatum|paraffinum|mineral oil|shea|butyrospermum|lanolin|cocoa butter|beeswax|cera alba|(seed|kernel|nut) oil|coconut oil/.test(x)).length)+(/rich|balm|baume|night|ultra|nourish|creme|crème|butter|intensive/.test(nm)?1.2:0);
+  const light=/gel(?!-?cream)|oil[- ]free|water|fluid|matte|mattif|aqua|light|sheer/.test(nm);
+  if(step==='cleanser'){const foam=/sodium laureth sulfate|sodium lauryl sulfate|cocamidopropyl betaine|sodium cocoyl|glucoside|sarcosinate|isethionate|glutamate|cocoate/.test(top)||/foam|gel|purif|clarif|acne|oil control/.test(nm);
+    const rich=/balm|milk|cream|lotion|oil|micellar|hydrat/.test(nm);
+    fit=rich&&!/foam/.test(nm)?['normal','dry']:foam?(/glucoside|isethionate|glutamate|gentle|mild/.test(top+nm)?['oily','combo','normal']:['oily','combo']):(known||/gentle/.test(nm)?['combo','normal']:null);
+    why=fit?(rich&&!/foam/.test(nm)?'a non-foaming, cushiony texture':'a foaming or gel texture'):''}
+  else if(step==='moist'||step==='spf'){if(heavy>=1.2)fit=['dry','normal'];else if(light)fit=['oily','combo','normal'];else if(known||/cream|lotion/.test(nm))fit=['normal','combo','dry'];
+    why=heavy>=1.2?'a rich texture with oils or butters near the top':light?'a light, oil-free texture':fit?'a medium texture':''}
+  const sensOK=known&&!fl.length&&R.N<=30&&!Object.keys(hits).some(k=>/^(bha|aha|ret|vitc)$/.test(k)&&hits[k].w>=.65);
+  if(fit&&sensOK)fit=[...fit,'sens'];
+  if(fit&&R.clog.length&&(pr.type==='oily'||pr.type==='combo'))fit=fit.filter(f=>f!=='oily'&&f!=='combo');
+  const isT=step==='treat'||step==='eye';
+  const mainAct=Object.values(hits).filter(x=>ACTIVE.has(x.k)).sort((x,y)=>y.w-x.w)[0];
+  const type=isT?((pr.type==='dry'||pr.type==='sens')&&mainAct&&/^(bha|aha|ret)$/.test(mainAct.k)?.6:1):fit?(fit.includes(pr.type)?1:fit.some(f=>(NEAR[pr.type]||[]).includes(f))?.6:.25):.7;
+  const mx=Math.max(.15,...Object.values(pr.c));let cs=0;for(const k in h)cs+=h[k]*(pr.c[k]||0);
+  const concern=Math.min(1,.25+cs/mx*.75);
+  let g=1;for(const x of Object.values(hits))if(ACTIVE.has(x.k)&&x.w>=.5)g=Math.min(g,GENTLE[x.k]??.8);
+  for(const f of fl)g-=f.pen;if(!known)g=Math.min(g,.8);g=Math.max(.1,g);
+  const gentle=a.sens?g:.55+.45*g;
+  const c=isT?(Object.entries(h).sort((x,y)=>y[1]-x[1])[0]||['dehy'])[0]:null;
+  // budget from price
+  const refList=isT?TREAT:BASE.filter(q=>q.step===step);
+  if(price>0){const m=medFor(refList,ci);let bd=1e9;m.forEach((v,i)=>{if(v==null)return;const d=Math.abs(Math.log(price/v));if(d<bd){bd=d;t=i}})}else t=tier;
+  let value=null;if(price>0){const pool=(isT?TREAT.filter(q=>q.t===t&&has(q)):BASE.filter(q=>q.step===step&&q.t===t&&has(q))).map(pr$);const lo=Math.min(price,...pool),hi=Math.max(price,...pool);value=1-.6*(hi>lo?(price-lo)/(hi-lo):0)}
+  const wt=[.35,.3,.15+.1*a.sens,.15],parts={type,concern,gentle,value},ks=Object.keys(parts);let s=0,ws=0;ks.forEach((k,i)=>{if(parts[k]==null)return;s+=parts[k]*wt[i];ws+=wt[i]});
+  const preg=a.preg&&Object.values(hits).some(x=>x.k==='ret'||((x.k==='aha'||x.k==='bha')&&x.w>=.85));
+  return{kind:'sk',step,t,c,score:Math.round(s/ws*100)/10,parts,h,R,fit,fitWhy:why,preg,name,price,src,pr,a};
+}
+function rateUnknownMu({name,R,price,step,src,a}){
+  const nm=String(name||'').toLowerCase(),cx=muCtx(),known=R.N>0;
+  const f=/matte|matt\b|mattif|velvet|poreless|blur|soft matte|powder/.test(nm)?'m':/dewy|glow|luminous|radiant|hydrat|lumi|gloss|shine|balm|oil/.test(nm)?'d':'n';
+  const cov=/sheer|tint|veil|bb\b|skin tint|glow filter|serum foundation/.test(nm)?0:/full|coverage|cover|camo|double wear|longwear|long[- ]wear|24h|shape tape|eraser/.test(nm)?2:1;
+  let hh='';if(f==='m'||/oil|pore|shine/.test(nm))hh+='o';if(f==='d'||R.hits.ha||/hydrat/.test(nm))hh+='d';if(/green|redness|calm/.test(nm))hh+='r';if(/bright|peach|salmon|under[- ]?eye|illuminat/.test(nm))hh+='e';
+  const form=(nm.match(/stick|cream|gel|balm|oil|gloss|tint|cushion|powder|liquid|mascara|lipstick|palette|mist|lotion/)||[step==='mascara'?'mascara':step==='set'?'powder':'liquid'])[0];
+  const ff=known?(R.flags.some(x=>/Fragrance|Essential/.test(x.lab))?0:1):0;
+  const ci=CI[ctry()];let t=tier;const ref=MBASE.filter(q=>q.step===step);
+  if(price>0){const m=medFor(ref,ci);let bd=1e9;m.forEach((v,i)=>{if(v==null)return;const d=Math.abs(Math.log(price/v));if(d<bd){bd=d;t=i}})}
+  const pool=muPool(step,t),pv=price>0?price:(pool.length?pool.map(pr$).sort((x,y)=>x-y)[pool.length>>1]:20);
+  const p={step,t,n:name,p:[pv,pv,pv],f,cov,ff,h:hh,form,why:''};
+  const r=mrate(p,cx.m,cx.nd,cx.a,[...pool,p]);
+  if(!(price>0)){r.parts.value=null;const wt=r.w,ks=Object.keys(r.parts);let s=0,ws=0;ks.forEach((k,i)=>{if(r.parts[k]==null)return;s+=r.parts[k]*wt[i];ws+=wt[i]});r.score=Math.round(s/ws*100)/10}
+  if(!known&&r.parts.gentle!=null){}
+  return{kind:'mu',step,t,score:r.score,parts:r.parts,R,f,cov,ff,known,name,price,src,mp:p};
+}
+// ---- live lookup: Open Beauty Facts (open community database; allows requests from web pages) ----
+const OBF='https://world.openbeautyfacts.org';
+async function obf(path){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),9000);try{const r=await fetch(OBF+path,{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(tm)}}
+const NOTFACE=/shampoo|conditioner|\bhair|body (wash|lotion|cream|butter|oil|scrub|spray)|\bbody\b|hand (cream|wash)|\bfoot|feet|deodorant|anti-?perspirant|toothpaste|shower|\bbath\b|nail|perfume|eau de (toilette|parfum)|cologne|\bbaby|after[- ]sun|self[- ]tan|tanning|shaving|razor|lip scrub|intimate|sanitis|sanitiz|soap bar|wipes/i;
+const FIELDS='code,product_name,product_name_en,brands,ingredients_text,ingredients_text_en,categories_tags';
+function obfClean(ps){const seen=new Set(),out=[];for(const p of ps||[]){const n=(p.product_name_en||p.product_name||'').trim(),ing=(p.ingredients_text_en||p.ingredients_text||'').trim();
+  if(!n||nrm(n)===nrm((p.brands||'').split(',')[0])||NOTFACE.test(n)||NOTFACE.test((p.categories_tags||[]).join(' ')))continue;const k=nrm(n);if(seen.has(k))continue;seen.add(k);
+  const b=(p.brands||'').split(',')[0].trim();out.push({name:/^[a-z]/i.test(n)&&b&&!nrm(n).includes(nrm(b))?b+' '+n:n,brand:b,ing,code:p.code})}return out}
+async function obfBrand(brand){const slug=brand.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/&/g,'-').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  let d=await obf(`/api/v2/search?brands_tags=${encodeURIComponent(slug)}&fields=${FIELDS}&page_size=100`);let l=obfClean(d.products);
+  if(!l.length){d=await obf(`/cgi/search.pl?search_terms=${encodeURIComponent(brand)}&search_simple=1&json=1&page_size=60&fields=${FIELDS}`);l=obfClean(d.products).filter(p=>nrm(p.brand).includes(nrm(brand))||nrm(brand).includes(nrm(p.brand)))}
+  return l}
+async function obfSearch(q){const d=await obf(`/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&json=1&page_size=24&fields=${FIELDS}`);return obfClean(d.products)}
+// ---- product name or link -> words ----
+const LSTOP=new Set('www com au uk us co net org en gb shop store products product p prd buy item items dp ref html htm php aspx skincare skin care makeup beauty face collections collection catalog category c s i id sku pid by the and for with of in on new sale ml g oz fl pack size'.split(' '));
+function linkWords(s){let u;try{u=new URL(/^https?:/i.test(s)?s:'https://'+s)}catch(e){return null}
+  const host=u.hostname.replace(/^www\d?\./,''),hk=nrm(host.split('.')[0]),words=[];
+  const seg=decodeURIComponent(u.pathname).split('/').filter(Boolean);
+  for(const g of seg){for(const w of g.toLowerCase().replace(/\.(html?|aspx|php)$/,'').split(/[-_+.\s]+/)){if(!w||w.length<2||LSTOP.has(w)||/^\d+$/.test(w)||/^\d+(ml|g|oz|mg)$/.test(w)||/\d{4,}/.test(w)||(/[a-z]\d|\d[a-z]/.test(w)&&w.length>6))continue;words.push(w)}}
+  for(const k of ['q','query','search','keyword','text'])if(u.searchParams.get(k))words.push(...u.searchParams.get(k).toLowerCase().split(/\s+/));
+  const shop=SHOPS_RE.test(hk);const brand=shop?null:brandFromKey(hk,true);
+  return{host,shop,brand,words:[...new Set(words)]}}
+const toks=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9%+ ]/g,' ').split(/\s+/).filter(w=>w&&!LSTOP.has(w));
+function matchCat(words,brand){const all=[...SKALL().map(p=>({p,kind:'sk'})),...MUALL().map(p=>({p,kind:'mu'}))];const W=new Set(words.flatMap(toks)),bn=brand&&nrm(brand);
+  if(!W.size)return[];
+  return all.map(o=>{const b=brandOf(o.p.n);if(bn&&nrm(b)!==bn)return null;const nt=toks(o.p.n.slice(b.length));const bt=toks(b);
+    const bHit=bn||bt.every(w=>W.has(w))||[...W].some(w=>nrm(b)===w||nrm(b).startsWith(w)&&w.length>=4);
+    const hit=nt.filter(w=>W.has(w)).length,sc=nt.length?hit/nt.length:0,extra=[...W].filter(w=>!bt.includes(w)&&!nt.includes(w)).length;
+    return hit?{...o,sc:sc*(bHit?1:.55)-extra*.04,hit}:null}).filter(Boolean).sort((x,y)=>y.sc-x.sc)}
+// ---- Finder UI ----
+const FST={mode:'brand',last:null,cands:[],live:{}};
+const fBar=s=>`<div class="sbar"><i style="width:${s*10}%"></i><b>${s.toFixed(1)}</b></div>`;
+const fParts=parts=>`<div class="parts">${Object.entries(parts).map(([k,v])=>v==null?`<span>${PARTN[k]} <b>not scored</b></span>`:`<span>${PARTN[k]} <b>${Math.round(v*10)}</b></span>`).join('')}</div>`;
+function verdict(score,ref,isPick){if(!ref)return'';if(isPick)return`<span class="fv good">This is already the pick in your ${esc(ref.label.split("'")[0])}</span>`;
+  const d=score-ref.score,nm=`${esc(ref.label)}, ${esc(ref.p.n)} (${ref.score.toFixed(1)})`;
+  let bk=null,bd=.05;for(const k in ref.parts){const x=ref.parts[k],y=FST.curParts&&FST.curParts[k];if(x==null||y==null)continue;if(x-y>bd){bd=x-y;bk=k}}
+  return d>=.3?`<span class="fv good">Rates higher than your ${nm}: a good swap</span>`
+   :d>-.3?`<span class="fv ok">About as good as your ${nm}</span>`
+   :`<span class="fv low">Your ${nm} suits you better${bk?`, mostly on ${PARTN[bk].toLowerCase()}`:''}</span>`}
+function fRow(r,step,opts={}){const p=r.p,c=p.c;const ref=planRef(step==='eye'?'treat':step,p.t,c);FST.curParts=r.parts;
+  const sold=has(p);return `<div class="orow"><div class="ph"><span><b>${esc(p.n)}</b>${opts.tag?` <span class="stag">${opts.tag}</span>`:''}${r.preg?' <span class="stag off">Not for pregnancy</span>':''}<br><span class="small mute">${esc(TIERS[p.t])} · ${isTreat(p)?esc('For '+(CONC_T[c]||c)):esc(STEPNAME(step))}${p.why?' · '+esc(p.why):''}</span></span><span class="p">${sold?money(pr$(p)):''}</span></div>
+  ${fBar(r.score)}${fParts(r.parts)}${opts.nocmp?'':`<div class="small" style="margin-top:4px">${verdict(r.score,ref,ref&&ref.p===p)}</div>`}</div>`}
+function brandHTML(brand){
+  const a=answers(),pr=profile(scores,a),C=CUR[ctry()][1],cx=muCtx();
+  const sk=SKALL().filter(p=>brandOf(p.n)===brand),mu=MUALL().filter(p=>brandOf(p.n)===brand);
+  const skR=sk.filter(has).map(p=>{const r=rateSk(p);r.step=skStep(p);return r}),muR=mu.filter(has).map(p=>{const r=rateMu(p,cx);r.step=p.step;return r});
+  const gone=[...sk,...mu].filter(p=>!has(p));
+  let h=`<h3 class="fh">${esc(brand)}, rated for you</h3>`;
+  if(!skR.length&&!muR.length)h+=`<p>We know ${sk.length+mu.length} ${esc(brand)} product${sk.length+mu.length>1?'s':''}, but none are sold in ${C}.</p>`;
+  if(skR.length){
+    const best=st=>skR.filter(r=>r.step===st&&!r.preg).sort((x,y)=>y.score-x.score)[0];
+    const pick=[];const cl=best('cleanser');if(cl)pick.push(cl);
+    const used=new Set();for(const c of pr.ranked){if(used.size>=2)break;const r=skR.filter(r=>isTreat(r.p)&&r.p.c===c&&!r.preg).sort((x,y)=>y.score-x.score)[0];if(r&&r.score>=6){pick.push(r);used.add(c)}}
+    const mo=best('moist');if(mo)pick.push(mo);const sp=best('spf');if(sp)pick.push(sp);
+    const tot=pick.reduce((s,r)=>s+pr$(r.p),0);
+    h+=`<div class="fbest"><p class="small" style="margin:0 0 4px"><b>Your best ${esc(brand)} skincare routine</b> · ${money(tot)} total</p>
+    <p class="small mute" style="margin:0">The top-rated ${esc(brand)} product for each step of your routine, and treatments for your main concerns (${pr.focus.slice(0,2).map(k=>CONCERN[k]).join(', ')}) where ${esc(brand)} has one that scores 6 or more. Each is compared with your own plan at the same budget.</p>
+    ${pick.map(r=>fRow(r,r.step)).join('')}
+    ${['cleanser','moist','spf'].filter(s=>!best(s)).length?`<p class="small mute" style="margin:6px 0 0">${esc(brand)} has no ${['cleanser','moist','spf'].filter(s=>!best(s)).map(s=>FSTEP[s].toLowerCase()).join(' or ')} in our list for ${C}.</p>`:''}</div>`;
+    const groups=[['cleanser','Cleansers'],['treat','Treatments'],['eye','Eye care'],['moist','Moisturisers'],['spf','Sunscreens']];
+    h+=`<details class="cmp fall"><summary><span>All ${skR.length} ${esc(brand)} skincare products, rated</span></summary>${groups.map(([s,n])=>{const l=skR.filter(r=>r.step===s).sort((x,y)=>y.score-x.score);return l.length?`<p class="fgh">${n}</p>${l.map(r=>fRow(r,s)).join('')}`:''}).join('')}</details>`;
+  }
+  if(muR.length){
+    const steps=MSTEPS.filter(s=>muR.some(r=>r.step===s));
+    h+=`<div class="fbest"><p class="small" style="margin:0 0 4px"><b>Best ${esc(brand)} makeup for you</b> · ${LOOKS[LOOK][0]} look</p>
+    <p class="small mute" style="margin:0">Rated on your skin, colouring and chosen look, the same way as your makeup kits.</p>
+    ${steps.map(s=>{const r=muR.filter(r=>r.step===s).sort((x,y)=>y.score-x.score)[0];return fRow(r,s)}).join('')}</div>`;
+    if(muR.length>steps.length)h+=`<details class="cmp fall"><summary><span>All ${muR.length} ${esc(brand)} makeup products, rated</span></summary>${steps.map(s=>`<p class="fgh">${MSTEP[s]}</p>${muR.filter(r=>r.step===s).sort((x,y)=>y.score-x.score).map(r=>fRow(r,s)).join('')}`).join('')}</details>`;
+  }
+  if(gone.length)h+=`<p class="small mute">Not sold in ${C}: ${gone.map(p=>esc(p.n)).join(', ')}.</p>`;
+  h+=liveBlock(brand,true);
+  return h;
+}
+function liveBlock(brand,known){const L=FST.live[brand];
+  if(!L)return `<div class="flive"><p class="small mute" style="margin:0 0 6px">${known?`Our list has the best-known ${esc(brand)} products. For the rest of the range, look them up in Open Beauty Facts, a free community database of ingredient lists.`:''}</p><button type="button" class="btn alt" data-flive="${esc(brand)}">Find more ${esc(brand)} products online</button></div>`;
+  if(L.busy)return `<p class="small mute flive">Searching Open Beauty Facts for ${esc(brand)}…</p>`;
+  if(L.err)return `<p class="small flive err" style="text-align:left">Couldn't reach Open Beauty Facts (${esc(L.err)}). Check your connection and try again.</p>`;
+  const rs=L.list.map(x=>({x,r:rateUnknown({name:x.name,ing:x.ing,price:0,src:'obf'})})).filter(o=>guessStep(o.x.name,o.r.R));
+  if(!rs.length)return `<p class="small mute flive">Open Beauty Facts has no ${esc(brand)} face products${L.list.length?' we could place in a routine':''}. You can still rate any product with “Rate one product” and paste its ingredient list.</p>`;
+  const withI=rs.filter(o=>o.r.R.N),order=['cleanser','treat','eye','moist','spf',...MSTEPS];
+  return `<div class="flive"><p class="small" style="margin:0"><b>${rs.length} more ${esc(brand)} products from Open Beauty Facts</b></p>
+  <p class="small mute" style="margin:2px 0 6px">Rated from each product's ingredient list (${withI.length} of ${rs.length} have one; the rest are rated from the name only and marked). Volunteers add these, so names can be in other languages and lists can be out of date. No prices, so price isn't scored.</p>
+  ${order.filter(s=>rs.some(o=>o.r.step===s)).map(s=>`<p class="fgh">${STEPNAME(s)}</p>${rs.filter(o=>o.r.step===s).sort((x,y)=>(y.r.R.N?1:0)-(x.r.R.N?1:0)||y.r.score-x.r.score).slice(0,8).map(o=>uRow(o.r)).join('')}`).join('')}</div>`}
+function uRow(r){const ref=planRef(r.step==='eye'?'treat':r.step,r.t,r.c);FST.curParts=r.parts;const R=r.R;
+  const acts=Object.values(R.hits).filter(x=>ACTIVE.has(x.k)&&x.pos).sort((a,b)=>a.pos-b.pos).slice(0,4);
+  return `<div class="orow"><div class="ph"><span><b>${esc(r.name)}</b>${R.N?'':' <span class="stag off">Name only</span>'}${r.preg?' <span class="stag off">Not for pregnancy</span>':''}<br><span class="small mute">${esc(STEPNAME(r.step))}${r.c&&(r.step==='treat')?' · mainly for '+esc(CONC_T[r.c]):''}${acts.length?' · '+acts.map(x=>esc(x.lab)).join(', '):''}${R.flags.length?' · <span class="fwarn">'+R.flags.map(f=>esc(f.lab.toLowerCase())).join(', ')+'</span>':''}</span></span></div>
+  ${fBar(r.score)}${fParts(r.parts)}<div class="small" style="margin-top:4px">${verdict(r.score,ref,false)}</div></div>`}
+// one product
+function prodCardCat(o){const p=o.p,sk=o.kind==='sk',r=sk?rateSk(p):rateMu(p),step=sk?skStep(p):p.step,a=answers(),pr=profile(scores,a);
+  const ref=planRef(step==='eye'?'treat':step,p.t,p.c);FST.curParts=r.parts;
+  let why=[];if(sk){if(p.fit)why.push(`Made for ${p.fit.map(f=>TYPENAME[f].toLowerCase()).join(', ')} skin; yours reads as ${TYPENAME[pr.type].toLowerCase()}.`);
+    const hp=helpsOf(p),hit=pr.focus.filter(k=>(hp[k]||0)>=.3);why.push(hit.length?`Helps with ${hit.map(k=>CONCERN[k]).join(' and ')}, which ${hit.length>1?'are':'is'} on your list.`:`Doesn't target your main concerns (${pr.focus.slice(0,2).map(k=>CONCERN[k]).join(', ')}).`)}
+  return `<div class="fcard"><p class="small mute" style="margin:0">From our product list · ${esc(STEPNAME(step))} · ${TIERS[p.t]}</p>
+  <div class="ph"><h3 style="margin:2px 0 0">${esc(p.n)}</h3><span class="p">${has(p)?money(pr$(p)):'Not sold in '+CUR[ctry()][1]}</span></div>
+  <div class="fbig">${r.score.toFixed(1)}<small>/10</small></div>${fBar(r.score)}${fParts(r.parts)}
+  ${r.preg?'<p class="small fwarn">Not recommended in pregnancy or while breastfeeding.</p>':''}
+  <p class="small" style="margin:8px 0 4px">${esc(p.why||'')} ${why.map(esc).join(' ')}</p>
+  ${p.ing?`<div class="ing">${p.ing.map(i=>`<span>${esc(i)}</span>`).join('')}</div>`:''}
+  <p class="small" style="margin:6px 0 0">${verdict(r.score,ref,ref&&ref.p===p)}</p></div>`}
+function prodCardU(r){const R=r.R,pr=r.pr||profile(scores,answers());const ref=planRef(r.step==='eye'?'treat':r.step,r.t,r.c);FST.curParts=r.parts;
+  const acts=Object.values(R.hits).filter(x=>ACTIVE.has(x.k)).sort((a,b)=>(a.pos||99)-(b.pos||99));
+  const sup=Object.values(R.hits).filter(x=>!ACTIVE.has(x.k)).sort((a,b)=>(a.pos||99)-(b.pos||99));
+  const src=R.N?(r.src==='obf'?`ingredient list from Open Beauty Facts (${R.N} ingredients)`:`the ingredient list you pasted (${R.N} ingredients)`):'the product name only';
+  const why=[];
+  if(r.kind==='sk'){if(r.fit)why.push(`Texture: ${r.fitWhy||'from the name'}, which suits ${r.fit.map(f=>TYPENAME[f].toLowerCase()).join(', ')} skin. Yours reads as ${TYPENAME[pr.type].toLowerCase()}.`);
+    const hit=pr.focus.filter(k=>(r.h[k]||0)>=.3);why.push(hit.length?`Helps with ${hit.map(k=>CONCERN[k]).join(' and ')}, on your list.`:`Doesn't clearly target your main concerns (${pr.focus.slice(0,2).map(k=>CONCERN[k]).join(', ')}).`);
+    if(R.clog.length)why.push(`Contains ${R.clog.slice(0,2).join(', ')}, which can clog pores in oily or breakout-prone skin.`)}
+  else{why.push(`Read as ${({m:'matte',n:'natural',d:'dewy'})[r.f]} finish, ${['sheer','medium','full'][r.cov]} coverage, from the name.`)}
+  why.push(R.flags.length?`Possible irritants: ${R.flags.map(f=>f.lab.toLowerCase()+(f.pos?` (#${f.pos})`:'')).join(', ')}.`:R.N?'No fragrance or common irritants found.':'Gentleness is a guess without the ingredient list.');
+  if(!(r.price>0))why.push('No price given, so price is not part of this score.');
+  return `<div class="fcard"><p class="small mute" style="margin:0">Rated from ${src} · ${esc(STEPNAME(r.step))}${r.c&&r.step==='treat'?' for '+esc(CONC_T[r.c]):''} · ${TIERS[r.t]}</p>
+  <div class="ph"><h3 style="margin:2px 0 0">${esc(r.name)}</h3><span class="p">${r.price>0?money(r.price):''}</span></div>
+  <div class="fbig">${r.score.toFixed(1)}<small>/10</small></div>${fBar(r.score)}${fParts(r.parts)}
+  ${r.preg?'<p class="small fwarn">Contains a retinoid or a strong acid: not recommended in pregnancy or while breastfeeding.</p>':''}
+  <p class="small" style="margin:8px 0 4px">${why.map(esc).join(' ')}</p>
+  ${acts.length?`<p class="small" style="margin:6px 0 2px"><b>Active ingredients</b></p><div class="ing">${acts.map(x=>`<span>${esc(x.lab)}${x.pos?` <i class="mute">#${x.pos}${R.cut<R.N&&x.pos>R.cut?', small amount':''}</i>`:''}</span>`).join('')}</div>`:''}
+  ${sup.length?`<p class="small" style="margin:6px 0 2px"><b>Supporting</b></p><div class="ing">${sup.map(x=>`<span>${esc(x.lab)}</span>`).join('')}</div>`:''}
+  ${R.N?'':`<p class="small fwarn" style="margin:8px 0 0">This is a rough guide. Paste the ingredient list (under “Add the ingredient list or price”) for a proper rating.</p>`}
+  <p class="small" style="margin:6px 0 0">${verdict(r.score,ref,false)}</p></div>`}
+async function runProd(){
+  const q=$('#fpq').value.trim(),ing=$('#fpi').value.trim(),price=parseFloat($('#fpp').value)||0,stepO=$('#fps').value||null;
+  if(!q&&!ing){$('#fout').innerHTML='<p class="small err">Type a product name, paste a link, or paste an ingredient list.</p>';return}
+  let words,brand=null,name=q;
+  if(q&&isLink(q)){const L=linkWords(q);if(!L){$('#fout').innerHTML='<p class="small err">That link doesn\'t look right.</p>';return}
+    words=L.words;brand=L.brand;if(!brand)for(let i=0;i<words.length&&!brand;i++)for(let j=3;j>=1&&!brand;j--)brand=brandFromKey(nrm(words.slice(i,i+j).join('')),false);
+    name=(brand?brand+' ':'')+words.filter(w=>!brand||!toks(brand).includes(w)).join(' ').replace(/\b\w/g,c=>c.toUpperCase());
+    FST.linkNote=`Read from the link: <b>${esc(name||L.host)}</b>. Shop pages can't be opened from this page (browsers block it), so the rating uses the product's name${ing?' and the ingredients you pasted':''}.`}
+  else{words=toks(q);brand=BRANDS.find(b=>nrm(q).startsWith(nrm(b)))||null;FST.linkNote=''}
+  const ms=q?matchCat(words,brand):[],top=ms[0];
+  const note=()=>FST.linkNote?`<p class="small mute">${FST.linkNote}</p>`:'';
+  if(top&&top.sc>=.6&&!ing){FST.cands=ms.slice(0,4);FST.last=()=>note()+prodCardCat(top)+altHTML(ms.slice(1,4),q);$('#fout').innerHTML=FST.last();return}
+  if(ing||!q){const base=top&&top.sc>=.6?top.p:null;const r=()=>rateUnknown({name:name||'Your product',ing,price:price||(base&&has(base)?pr$(base):0),step:stepO||(base?(base.step&&!isTreat(base)?base.step:(base.c==='eye'?'eye':'treat')):null),src:'paste'});
+    FST.last=()=>note()+prodCardU(r());$('#fout').innerHTML=FST.last();return}
+  $('#fout').innerHTML=note()+`<p class="small mute">Not in our product list. Looking it up in Open Beauty Facts…</p>`;
+  let res=[];try{res=await obfSearch(words.join(' '))}catch(e){res=null}
+  const want=new Set(words.flatMap(toks));
+  const scored=(res||[]).map(x=>{const t=toks(x.name);const hit=t.filter(w=>want.has(w)).length;return{x,sc:hit/Math.max(want.size,1)+(x.ing?.15:0)}}).filter(o=>o.sc>.25).sort((a,b)=>b.sc-a.sc).slice(0,5);
+  FST.cands=scored.map(o=>o.x);
+  if(scored.length&&scored[0].sc>=.75&&scored[0].x.ing){const x=scored[0].x;FST.last=()=>note()+prodCardU(rateUnknown({name:x.name,ing:x.ing,price,step:stepO,src:'obf'}))+obfAlt(1);$('#fout').innerHTML=FST.last();return}
+  FST.last=()=>note()+(res===null?'<p class="small err" style="text-align:left">Couldn\'t reach Open Beauty Facts, so this is rated from the name only.</p>':'')+prodCardU(rateUnknown({name:name||q,ing:'',price,step:stepO,src:'name'}))+obfAlt(0);
+  $('#fout').innerHTML=FST.last();
+}
+function altHTML(l,q){return (l.length?`<p class="small mute" style="margin:10px 0 4px">Not the right one?</p><div class="mchips">${l.map((o,i)=>`<button type="button" class="chip" data-fcat="${i+1}">${esc(o.p.n)}</button>`).join('')}</div>`:'')+`<p class="small mute" style="margin:8px 0 0">Different size or version? Paste its ingredient list below the box for a rating of that exact formula.</p>`}
+function obfAlt(from){const l=FST.cands.slice(from);return l.length?`<p class="small mute" style="margin:10px 0 4px">${from?'Not the right one? ':''}Possible matches in Open Beauty Facts:</p><div class="mchips">${l.map((x,i)=>`<button type="button" class="chip" data-fobf="${i+from}">${esc(x.name)}${x.ing?'':' (no ingredients)'}</button>`).join('')}</div>`:''}
+async function runBrand(q){const f=findBrand(q);
+  if(f.list.length===1){FST.brand=f.list[0];FST.last=()=>brandHTML(FST.brand);$('#fout').innerHTML=FST.last();return}
+  if(f.list.length>1){$('#fout').innerHTML=`<p class="small">Which brand?</p><div class="mchips">${f.list.slice(0,8).map(b=>`<button type="button" class="chip" data-fbr="${esc(b)}">${esc(b)}</button>`).join('')}</div>`;return}
+  if(f.shop){$('#fout').innerHTML=`<p class="small">${esc(f.shop)} is a shop that sells many brands. Type the brand name instead, or paste a link to one product under “Rate one product”.</p>`;return}
+  const b=String(f.guess||q).replace(/\b\w/g,c=>c.toUpperCase());FST.brand=b;FST.last=()=>`<h3 class="fh">${esc(b)}</h3><p class="small mute">${esc(b)} isn't in our product list yet, so these come from Open Beauty Facts.</p>`+liveBlock(b,false);
+  liveGo(b);
+}
+async function liveGo(b){FST.live[b]={busy:1};if(FST.last)$('#fout').innerHTML=FST.last();
+  try{FST.live[b]={list:await obfBrand(b)}}catch(e){FST.live[b]={err:e.name==='AbortError'?'it took too long':e.message}}
+  if(FST.brand===b&&FST.last)$('#fout').innerHTML=FST.last()}
+function finderInit(){
+  $('#fbl').innerHTML=[...new Set([...SKALL(),...MUALL()].map(p=>brandOf(p.n)))].sort((a,b)=>a.localeCompare(b)).map(b=>`<option value="${esc(b)}">`).join('');
+  $('#fps').innerHTML='<option value="">Work it out</option>'+[['cleanser','Cleanser'],['treat','Serum or treatment'],['eye','Eye care'],['moist','Moisturiser'],['spf','Sunscreen'],...MSTEPS.map(k=>[k,'Makeup: '+MSTEP[k]])].map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
+  $('#fmode').addEventListener('click',e=>{const b=e.target.closest('[data-fm]');if(!b)return;FST.mode=b.dataset.fm;for(const x of $('#fmode').children)x.setAttribute('aria-pressed',x===b);$('#fbrand').hidden=FST.mode!=='brand';$('#fprod').hidden=FST.mode!=='prod';FST.last=null;$('#fout').innerHTML=''});
+  $('#fbrand').addEventListener('submit',e=>{e.preventDefault();runBrand($('#fbq').value)});
+  $('#fprod').addEventListener('submit',e=>{e.preventDefault();runProd()});
+  $('#fout').addEventListener('click',e=>{const b=e.target.closest('[data-flive],[data-fbr],[data-fcat],[data-fobf]');if(!b)return;
+    if(b.dataset.flive){liveGo(b.dataset.flive);return}
+    if(b.dataset.fbr){$('#fbq').value=b.dataset.fbr;runBrand(b.dataset.fbr);return}
+    if(b.dataset.fcat){const o=FST.cands[+b.dataset.fcat];const rest=FST.cands.filter(x=>x!==o);FST.cands=[o,...rest];FST.last=()=>prodCardCat(o)+altHTML(rest.slice(0,3));$('#fout').innerHTML=FST.last();return}
+    if(b.dataset.fobf){const x=FST.cands[+b.dataset.fobf],price=parseFloat($('#fpp').value)||0,st=$('#fps').value||null;FST.cands=[x,...FST.cands.filter(y=>y!==x)];FST.last=()=>prodCardU(rateUnknown({name:x.name,ing:x.ing,price,step:st,src:x.ing?'obf':'name'}))+obfAlt(1);$('#fout').innerHTML=FST.last()}});
+}
+function finderRefresh(){if(FST.last&&$('#fout'))$('#fout').innerHTML=FST.last()}
+finderInit();
 }
 </script>
 </body></html>
