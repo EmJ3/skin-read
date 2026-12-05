@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skin Read</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, kind, a little clinical, like a good dermatology nurse.
+   IDEA: a compact mirror that reads your skin, then a pharmacist's prescription slip.
+   PICTURE: the photo inside an oval mirror frame; results as measured meters.
+   COLOUR and TYPE: blush ground, deep plum ink, rose accent; Fraunces titles, Figtree text.
+   LAYOUT: one column on phones; mirror then questions then plans with tier tabs. */
+:root{color-scheme:light dark;--bg:light-dark(#f8ebe6,#1c1317);--card:light-dark(#fffaf8,#291d22);--ink:light-dark(#2b1a22,#f5e6e2);--mute:light-dark(#76606a,#bfa9b1);--line:light-dark(#ead3cb,#3d2b33);--rose:light-dark(#b8324f,#ef7d95);--blush:light-dark(#efcfc5,#4a2f39)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 60px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,7vw,46px)}h2{font-size:26px;margin-top:1.4em}h3{font-size:19px}
+p{margin:0 0 .8em}.mute{color:var(--mute)}.small{font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,26px);margin:16px 0}
+.mirror{position:relative;aspect-ratio:3/4;max-width:340px;margin:8px auto 14px;border-radius:50%/42%;background:radial-gradient(ellipse at 35% 25%,var(--card),var(--blush));box-shadow:0 0 0 10px var(--blush),0 0 0 12px var(--line),0 24px 40px -18px rgba(80,20,40,.45);overflow:hidden;display:grid;place-items:center;text-align:center}
+.mirror img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mirror .hint{padding:30px;color:var(--mute);font-size:15px}
+.mirror::after{content:"";position:absolute;inset:0;background:linear-gradient(130deg,rgba(255,255,255,.35),transparent 35%);pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{appearance:none;border:0;border-radius:999px;min-height:46px;padding:0 22px;font:600 16px Figtree,sans-serif;background:var(--rose);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible,.opt input:focus-visible+span,.tab:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:700;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt input{position:absolute;opacity:0}
+.opt span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);cursor:pointer;background:var(--bg)}
+.opt input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.meter{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin:10px 0}
+.meter input{width:100%;accent-color:var(--rose);height:30px}
+.meter b{text-align:right;font-variant-numeric:tabular-nums}
+.type{font-family:Fraunces,serif;font-size:clamp(28px,6vw,38px);color:var(--rose);line-height:1.1}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--blush);padding:5px;border-radius:999px;position:sticky;top:8px;z-index:2}
+.tab{border:0;background:transparent;border-radius:999px;min-height:48px;font:600 15px Figtree,sans-serif;color:var(--ink);cursor:pointer;line-height:1.15}
+.tab small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.tab[aria-selected=true]{background:var(--card);box-shadow:0 2px 8px rgba(80,20,40,.15)}
+.total{font-family:Fraunces,serif;font-size:40px;line-height:1}
+.prod{border-top:1px solid var(--line);padding:14px 0}
+.prod:first-of-type{border-top:0}
+.ph{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.ph .p{white-space:nowrap;font-weight:700;flex:none}
+.step{font-size:13px;color:var(--rose);font-weight:700}
+.ing{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.ing span{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--blush)}
+.routine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.routine ol{margin:0;padding-left:1.2em}.routine li{margin:4px 0}
+@media(max-width:560px){.routine{grid-template-columns:minmax(0,1fr)}.meter{grid-template-columns:7em minmax(0,1fr) 2.8em}}
+.note{border-left:4px solid var(--rose);padding:10px 14px;background:var(--card);border-radius:0 14px 14px 0;font-size:14.5px}
+.err{color:var(--rose);font-weight:600;text-align:center}
+details{border-top:1px solid var(--line);padding:4px 0}details:first-of-type{border-top:0}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";font:400 24px Figtree,sans-serif;color:var(--rose)}details[open] summary::after{content:"–"}
+.lm dt{font-weight:700;font-size:14px;color:var(--rose);margin-top:10px}.lm dd{margin:2px 0 0;font-size:15px}
+#map{cursor:pointer}#map canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}#map::after{z-index:2}
+.chip{appearance:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:40px;padding:0 14px;font:600 14px Figtree,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+#layers,.phase{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
+.howp{background:var(--bg);border-radius:16px;padding:14px 16px;margin-top:6px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th{text-align:left;font-size:13px;color:var(--mute);font-weight:600}td,th{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}td.num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.sched .on{color:var(--rose);font-weight:700}
+.apply{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;border-top:1px solid var(--line);padding:14px 0}.apply:first-of-type{border-top:0}
+.facepic{width:120px;height:140px}:root{--skin:light-dark(#f6dccf,#6b4a3e)}
+.apply dl{margin:0;font-size:14.5px}.apply dt{font-weight:700;color:var(--rose);font-size:13px;margin-top:6px}.apply dd{margin:0}
+.freq{font-size:13.5px;background:var(--blush);border-radius:10px;padding:6px 10px;margin-top:8px}
+a.ref{color:var(--rose);font-weight:700;font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:0 4px;margin-right:2px}
+.refs{font-size:13.5px;padding-left:1.4em}.refs li{margin:6px 0;scroll-margin-top:20px}.refs a{color:var(--rose);overflow-wrap:anywhere}
+@media(max-width:600px){.apply{grid-template-columns:104px minmax(0,1fr);gap:10px}.facepic{width:104px;height:121px}}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.slot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 6px;border:1.5px dashed var(--line);border-radius:18px;line-height:1.3}
+.slot.ok{border-style:solid;border-color:var(--rose)}.slot .th{width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--blush);display:grid;place-items:center;color:var(--mute)}.slot .th img{width:100%;height:100%;object-fit:cover}.slot svg{width:40px;height:40px}
+.viewer{position:relative;aspect-ratio:3/4;max-width:360px;margin:12px auto 0;border-radius:28px;background:radial-gradient(ellipse at 50% 40%,var(--card),var(--blush));touch-action:none}
+.viewer canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.live{margin:14px 0}.lv{position:relative;aspect-ratio:3/4;max-width:360px;margin:0 auto;border-radius:24px;overflow:hidden;background:#000}
+.lv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.lv svg{position:absolute;inset:0;width:100%;height:100%}
+#lring.good{stroke:#7be495;stroke-dasharray:none}.lprompt{text-align:center;font:600 19px Figtree,sans-serif;margin:12px 0 6px}
+.ldots{display:flex;gap:8px;justify-content:center;margin-bottom:10px}.ldots span{padding:3px 10px;border-radius:999px;background:var(--blush);font-size:13px}.ldots span.on{background:var(--rose);color:#fff}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){#results{animation:up .5s ease}@keyframes up{from{opacity:0;transform:translateY(12px)}}}
+</style></head><body>
+<div class="wrap">
+<h1>Read your skin, get a routine</h1>
+<p class="mute">Take a selfie in daylight, answer four quick questions, and get three routines at three budgets, with the reasoning behind every product.</p>
+
+<section class="card" aria-labelledby="s1">
+<h2 id="s1" style="margin-top:0">1. Your photos</h2>
+<p>Take a <b>front photo</b> in daylight with no makeup and hair pulled back. For a better read of each cheek, add one photo with your head <b>turned left</b> and one <b>turned right</b>, or record a short video slowly turning your head from side to side.</p>
+<div class="slots" id="slots"></div>
+<div class="row">
+<button type="button" class="btn" id="livebtn">Live camera</button>
+<label class="btn alt" for="cam">Take a selfie</label><input id="cam" type="file" accept="image/*" capture="user">
+<label class="btn alt" for="vid">Record a video</label><input id="vid" type="file" accept="video/*" capture="user">
+<label class="btn alt" for="lib">Choose photos</label><input id="lib" type="file" accept="image/*,video/*" multiple>
+</div>
+<div id="live" class="live" hidden><div class="lv"><video id="lvid" playsinline muted autoplay></video><svg viewBox="0 0 300 400" aria-hidden="true"><path d="M0 0H300V400H0Z M52 190a98 132 0 1 0 196 0a98 132 0 1 0 -196 0Z" fill-rule="evenodd" fill="rgba(20,8,14,.5)"/><ellipse id="lring" cx="150" cy="190" rx="98" ry="132" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/></svg></div>
+<p id="lprompt" class="lprompt" aria-live="assertive"></p><div class="ldots" id="ldots"></div>
+<div class="row"><button type="button" class="btn alt" id="lskip">Skip side photos</button><button type="button" class="btn alt" id="lclose">Close camera</button></div></div>
+<p id="pstat" class="small mute" style="text-align:center;margin-top:12px" aria-live="polite"></p>
+<p class="small mute" style="text-align:center">Your photos stay on your phone. Face tracking runs inside this page; nothing is uploaded or saved.</p>
+<p class="small mute" style="text-align:center">If Take a selfie opens your photo library instead of the camera, open this page in Safari or Chrome: some in-app browsers don't allow the camera.</p>
+</section>
+
+<section class="card" aria-labelledby="s2">
+<h2 id="s2" style="margin-top:0">2. Four quick questions</h2>
+<form id="quiz">
+<fieldset><legend>Where do you shop?</legend><div class="opts">
+<label class="opt"><input type="radio" name="ctry" value="AU"><span>Australia</span></label>
+<label class="opt"><input type="radio" name="ctry" value="US"><span>United States</span></label>
+<label class="opt"><input type="radio" name="ctry" value="UK"><span>United Kingdom</span></label></div>
+<p class="small mute" style="margin-top:6px">Products, prices and currency change to what you can buy locally.</p></fieldset>
+<fieldset><legend>By midday, your skin feels…</legend><div class="opts" data-q="feel">
+<label class="opt"><input type="radio" name="feel" value="oily"><span>Shiny all over</span></label>
+<label class="opt"><input type="radio" name="feel" value="tzone"><span>Shiny on forehead and nose</span></label>
+<label class="opt"><input type="radio" name="feel" value="ok" checked><span>Comfortable</span></label>
+<label class="opt"><input type="radio" name="feel" value="tight"><span>Tight or flaky</span></label></div></fieldset>
+<fieldset><legend>New products sting or make you red…</legend><div class="opts">
+<label class="opt"><input type="radio" name="sens" value="0" checked><span>Rarely</span></label>
+<label class="opt"><input type="radio" name="sens" value="1"><span>Sometimes</span></label>
+<label class="opt"><input type="radio" name="sens" value="2"><span>Often</span></label></div></fieldset>
+<fieldset><legend>What would you most like to improve? <span class="mute small">(pick any)</span></legend><div class="opts">
+<label class="opt"><input type="checkbox" name="goal" value="blem"><span>Breakouts</span></label>
+<label class="opt"><input type="checkbox" name="goal" value="red"><span>Redness</span></label>
+<label class="opt"><input type="checkbox" name="goal" value="tone"><span>Dark spots, uneven tone</span></label>
+<label class="opt"><input type="checkbox" name="goal" value="age"><span>Fine lines</span></label>
+<label class="opt"><input type="checkbox" name="goal" value="dehy"><span>Dullness, dehydration</span></label>
+<label class="opt"><input type="checkbox" name="goal" value="oil"><span>Shine, pores</span></label></div></fieldset>
+<fieldset><legend>Pregnant, trying, or breastfeeding?</legend><div class="opts">
+<label class="opt"><input type="radio" name="preg" value="0" checked><span>No</span></label>
+<label class="opt"><input type="radio" name="preg" value="1"><span>Yes</span></label></div>
+<p class="small mute" style="margin-top:6px">If yes, retinoids and strong acids are left out of every plan.</p></fieldset>
+<div class="row"><button class="btn" type="submit" id="go">See my routines</button></div>
+<p class="small mute" style="text-align:center;margin-top:10px" id="nophoto">No photo? You can still go: plans will use your answers only.</p>
+</form>
+</section>
+
+<section id="results" hidden aria-live="polite">
+<div class="card">
+<p class="mute small" style="margin:0">Your skin reads as</p>
+<div class="type" id="stype"></div>
+<p id="ssum" style="margin-top:8px"></p>
+<h3 style="margin-top:18px">What we measured</h3>
+<div id="mapwrap" hidden><p class="small mute">Your face in 3D, with the background removed. Drag to turn it, tap an area to see its numbers.</p>
+<div class="viewer"><canvas id="v3d" aria-label="3D view of your face with problem areas shaded"></canvas></div>
+<div class="row" id="views" style="margin-top:10px"><button type="button" class="chip" data-y="-0.7">Left side</button><button type="button" class="chip" data-y="0">Front</button><button type="button" class="chip" data-y="0.7">Right side</button></div>
+<div id="layers"></div><div id="how" class="howp" aria-live="polite"></div></div>
+<p class="small mute">Photo reads are estimates that shift with lighting and camera. If one looks wrong, drag it and the plans update.</p>
+<div id="meters"></div>
+</div>
+<h2>3. Your three routines</h2>
+<p class="small" id="shopline" style="margin:-4px 0 12px"></p>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="plan"></div>
+<div class="note"><b>Not medical advice.</b> This tool reads surface colour and shine from one photo, so it can be wrong, and it can't diagnose conditions like rosacea, eczema or acne that needs treatment. See a dermatologist or doctor for painful, spreading or persistent skin problems. Patch test each new product on your jaw for 2 to 3 days first. Prices are approximate local list prices and change often, so check before you buy.</div>
+<div class="card" id="sources"><h2 style="margin-top:0">Sources</h2><p class="small mute">Studies and guidelines behind the ingredient explanations, schedules and application steps. Study links open a PubMed search for the title. Product descriptions come from each brand's own information.</p><ol class="refs" id="reflist"></ol></div>
+</section>
+</div>
+<canvas id="cv" hidden></canvas>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=v=>Math.max(0,Math.min(1,v));
+let photo=null,scores=null,tier=1,phase=0;
+const ctry=()=>new FormData(document.querySelector('#quiz')).get('ctry')||'AU';
+const LABEL={oil:'Shine',red:'Redness',tone:'Uneven tone',blem:'Spots',dry:'Dryness'};
+const CONCERN={blem:'breakouts',red:'redness',tone:'uneven tone and dark spots',dehy:'dehydration and dullness',age:'fine lines',oil:'shine and visible pores'};
+const TIERS=['Budget','Mid-range','Premium'];
+
+// Prices: [US $, AU A$, UK £]; null = not sold there. Approximate list prices.
+// Fields: step, tier, name, prices, skin types, key ingredients, short why, key ingredient id, formula note
+const BASE=[
+['cleanser',0,'CeraVe Foaming Facial Cleanser',[16,19,13],['oily','combo'],['Ceramides','Niacinamide','Hyaluronic acid'],'Removes oil without stripping, because ceramides help keep the skin barrier intact.','cer','Most foaming cleansers leave oily skin tight, which can trigger more oil. This one uses mild surfactants and puts barrier lipids back as it cleans, at a pharmacy price.'],
+['cleanser',0,'CeraVe Hydrating Facial Cleanser',[16,19,13],['normal','dry'],['Ceramides','Hyaluronic acid','Glycerin'],'A lotion cleanser that leaves water in the skin rather than pulling it out.','cer','A non-foaming lotion lifts dirt and sunscreen without the high-lather surfactants that strip dry skin.'],
+['cleanser',0,'Vanicream Gentle Facial Cleanser',[10,null,null],['sens'],['Glycerin','Free of fragrance and dyes'],'Made with almost no common irritants, so it suits skin that reacts easily.','gentle','Formulated without fragrance, dyes, parabens, lanolin or formaldehyde releasers, the most common triggers for reactive skin.'],
+['cleanser',0,'Cetaphil Gentle Skin Cleanser',[null,16,11],['sens'],['Glycerin','Niacinamide','Panthenol'],'A soap-free classic that cleans without disturbing reactive skin.','gentle','Soap-free and low-foaming, so it keeps skin pH close to normal. A dermatologist staple for decades because so few people react to it.'],
+['cleanser',1,'La Roche-Posay Effaclar Purifying Foaming Gel',[17,30,15],['oily','combo'],['Zinc pidolate','Thermal spring water'],'A gel that clears excess oil and is gentle enough for twice daily use.','zinc','Cleans as thoroughly as a budget foam, with zinc for oil control and a softer feel that makes twice-daily use comfortable.'],
+['cleanser',1,'La Roche-Posay Toleriane Hydrating Gentle Cleanser',[17,30,15],['normal','dry','sens'],['Ceramide-3','Niacinamide','Glycerin'],'Cream cleanser that keeps the barrier calm; tested on sensitive skin.','cer','Clinically tested on sensitive skin, with a minimal formula and calming niacinamide. Worth the step up if budget cleansers still leave you tight.'],
+['cleanser',2,'Tatcha The Rice Wash',[40,68,38],['oily','combo','normal'],['Rice bran','Hyaluronic acid'],'A soft cream-to-foam that cleans thoroughly but leaves skin supple, not squeaky.','gentle','You pay for the texture: a cream that turns into a fine foam, cleaning well without the squeaky feel. Functionally similar to the budget pick, but nicer to use.'],
+['cleanser',2,'Drunk Elephant Beste No. 9 Jelly Cleanser',[34,55,30],['dry','sens'],['Glycerin','Mild coconut-derived surfactants'],'Fragrance-free jelly with very mild cleansers, a good fit for dry or reactive skin.','gentle','A pH-balanced jelly with very gentle cleansers and no essential oils or fragrance, so it suits dry and reactive skin.'],
+['moist',0,'CeraVe PM Facial Moisturizing Lotion',[17,22,14],['oily','combo','normal'],['Niacinamide','Ceramides','Hyaluronic acid'],'Light, oil-free lotion that hydrates without feeling greasy.','cer','Despite the name it works morning and night. Niacinamide adds a mild oil-balancing and calming effect, and it sits well under sunscreen.'],
+['moist',0,'CeraVe Moisturizing Cream',[19,25,14],['dry'],['Ceramides','Hyaluronic acid','Petrolatum'],'Rich cream that seals water in, which dry skin struggles to hold.','occ','Combines all three kinds of moisturiser: humectants pull water in, ceramides repair, petrolatum seals. One tub can do face and body.'],
+['moist',0,'Vanicream Daily Facial Moisturizer',[15,null,null],['sens'],['Squalane','Ceramides','Hyaluronic acid'],'Short ingredient list with nothing fragranced, to soothe rather than provoke.','cer','Free of common irritants, with squalane and ceramides to repair a barrier that reacts easily.'],
+['moist',0,'Cetaphil Moisturising Cream',[null,17,12],['sens'],['Glycerin','Sweet almond oil','Vitamin E'],'A fragrance-free, rich cream long used on sensitive skin.','occ','A simple, fragrance-free cream that has been used on sensitive skin for decades. Use a little: it is rich.'],
+['moist',1,'Belif The True Cream Aqua Bomb',[38,null,null],['oily','combo'],['Glycerin','Herbal extracts','Gel texture'],'Water-light gel cream that hydrates oily skin without adding shine.','hum','A gel-cream that is almost all water and humectants, so oily skin gets hydration without a film.'],
+['moist',1,'La Roche-Posay Effaclar Mat',[null,37,20],['oily','combo'],['Sebulyse technology','Glycerin','Perlite'],'Mattifying moisturiser that hydrates and keeps shine down for hours.','zinc','Oil-absorbing minerals give a matte finish while it hydrates, so oily skin gets moisture without midday shine.'],
+['moist',1,'La Roche-Posay Toleriane Double Repair Face Moisturizer',[24,33,18],['normal','sens'],['Ceramide-3','Niacinamide','Glycerin'],'Barrier-repair moisturiser that calms and holds hydration all day.','cer','Tested to restore the skin barrier within an hour of application, and light enough for normal skin.'],
+['moist',1,'First Aid Beauty Ultra Repair Cream',[38,52,30],['dry'],['Colloidal oatmeal','Shea butter','Ceramides'],'Thick, soothing cream for tight or flaky patches.','occ','Colloidal oatmeal is an approved skin protectant that eases itch and tightness. Good for dry patches and winter flare-ups.'],
+['moist',2,'Tatcha The Water Cream',[72,115,66],['oily','combo'],['Japanese wild rose','Leopard lily','Hadasei-3 ferment complex'],'Oil-free cream that bursts into water on skin and gives a smooth, matte finish.','hum','An oil-free water cream that leaves a smooth, matte finish. A premium texture for oily skin rather than a stronger effect.'],
+['moist',2,'SkinCeuticals Triple Lipid Restore 2:4:2',[155,215,120],['dry','normal'],['Ceramides 2%','Cholesterol 4%','Fatty acids 2%'],'Rebuilds the barrier with lipids in the ratio skin naturally uses, which matters more as skin ages.','cer','Barrier lipids at a set ratio that research links to faster repair in mature skin. The most scientific choice for dry skin at this price.'],
+['moist',2,'SkinCeuticals Epidermal Repair',[95,130,80],['sens'],['Beta-glucan','Centella asiatica'],'Calming serum-cream designed for compromised, easily irritated skin.','soothe','Made for skin that is irritated or recovering from treatments, with soothing beta-glucan and centella.'],
+['spf',0,'Beauty of Joseon Relief Sun: Rice + Probiotics SPF 50+',[18,null,16],['oily','combo','normal','dry'],['Modern UV filters','Rice extract','Niacinamide'],'High protection in a light cream with no white cast, so it is easy to wear daily.','spfc','Uses newer UV filters with strong UVA cover, in a texture so light people actually reapply it.'],
+['spf',0,'Cancer Council Face Day Wear SPF 50+',[null,15,null],['oily','combo','normal','dry'],['Broad-spectrum filters','Lightweight lotion'],'An Australian-made SPF 50+ that is affordable enough to use generously every day.','spfc','Tested to Australian standards, some of the strictest in the world. The low price means you can use the full amount (about half a teaspoon for face and neck).'],
+['spf',0,'Vanicream Facial Moisturizer with Sunscreen SPF 30',[15,null,null],['sens'],['Zinc oxide','Mineral filters only'],'Mineral filters are the least likely to sting reactive skin.','spfm','A mineral sunscreen and moisturiser in one, with no fragrance, for skin that reacts to chemical filters.'],
+['spf',0,'Invisible Zinc Face Day Wear SPF 30',[null,22,null],['sens'],['Zinc oxide'],'A zinc-only Australian sunscreen that is gentle on reactive skin.','spfm','Zinc oxide on its own covers UVA and UVB and rarely irritates. A long-standing Australian favourite for sensitive skin.'],
+['spf',0,'Garnier Ambre Solaire Sensitive Advanced Face Fluid SPF 50+',[null,null,10],['sens'],['UV filters for sensitive skin','Fragrance-free'],'A cheap, fragrance-free high SPF made for sensitive skin.','spfc','Fragrance-free and tested on sensitive skin, with high UVA protection at a low price.'],
+['spf',1,'EltaMD UV Clear SPF 46',[43,null,null],['oily','combo','sens'],['Zinc oxide 9%','Niacinamide','Hyaluronic acid'],'Dermatologists often pick it for acne-prone and red skin; niacinamide calms while it protects.','spfm','Zinc plus niacinamide in an oil-free fluid; a US dermatologist favourite for acne-prone and rosacea-prone skin.'],
+['spf',1,'La Roche-Posay Anthelios UVMune 400 Invisible Fluid SPF 50+',[null,35,20],['oily','combo','sens'],['Mexoryl 400 (long-UVA filter)','Fluid texture'],'Very high protection including the longest UVA rays, in a light fluid.','spfc','Includes a filter that blocks the longest UVA rays, which drive pigmentation and ageing. Light enough for oily skin.'],
+['spf',1,'La Roche-Posay Anthelios Melt-in Milk SPF 60',[38,null,null],['normal','dry'],['Broad-spectrum filters','Antioxidants'],'Very high, water-resistant protection in a hydrating milk.','spfc','High, water-resistant protection in a hydrating milk, a good fit for normal to dry skin.'],
+['spf',1,'Ultra Violette Queen Screen SPF 50+',[38,49,36],['normal','dry'],['Broad-spectrum filters','Hydrating serum base'],'A glowy serum sunscreen from Australia that feels like skincare.','spfc','An Australian brand built around making SPF 50+ feel like a serum, so you want to wear it daily.'],
+['spf',2,'Supergoop! Unseen Sunscreen',[38,54,32],['oily','combo','normal','dry'],['Clear chemical filters','Red algae'],'Invisible, velvety gel that doubles as a makeup primer. The best SPF is the one you will wear every day.','spfc','A clear, primer-like gel that works under makeup and on all skin tones. Proof that the priciest SPF is not always the best.'],
+['spf',2,'ISDIN Eryfotona Actinica SPF 50+',[65,null,null],['sens'],['Zinc oxide','DNA repairsomes'],'Lightweight mineral fluid with very high protection, gentle on reactive skin.','spfm','Mineral protection with enzymes designed to help repair sun damage, in a light fluid.'],
+['spf',2,'Ultra Violette Lean Screen SPF 50+ Mattifying Zinc',[null,52,36],['sens'],['Zinc oxide','Mattifying finish'],'A zinc sunscreen with a soft matte finish, gentle on reactive skin.','spfm','Zinc-only protection in an elegant matte finish, avoiding the chemical filters that sting some sensitive skin.']
+].map(([step,t,n,p,fit,ing,why,k,x])=>({step,t,n,p,fit,ing,why,k,x}));
+const TREAT=[
+['blem',0,'The Ordinary Salicylic Acid 2% Solution',[7,12,6],'PM',0,['Salicylic acid (BHA) 2%'],'BHA is oil-soluble, so it gets inside pores and clears the build-up that turns into spots.','bha','A simple 2% BHA at the maximum over-the-counter strength. The watery base can sting a little at first.'],
+['oil',0,'The Ordinary Niacinamide 10% + Zinc 1%',[6,12,6],'AM',1,['Niacinamide 10%','Zinc PCA'],'Niacinamide helps regulate oil and makes pores look smaller; zinc adds oil control.','nia','The best-selling serum for shine because it is cheap and effective. Use 2 to 3 drops: more can pill under sunscreen.'],
+['red',0,'The Ordinary Azelaic Acid Suspension 10%',[13,20,8],'AM',1,['Azelaic acid 10%'],'Azelaic acid calms redness, fades marks and helps with spots, and is gentle enough for most skin.','aza','A cream-gel with 10% azelaic acid. Slightly chalky; it can tingle for the first week.'],
+['tone',0,'The Ordinary Alpha Arbutin 2% + HA',[11,18,8],'AM',0,['Alpha arbutin 2%','Hyaluronic acid'],'Arbutin slows the pigment production behind dark spots.','arb','A targeted brightening serum at a very low price. Combine with daily SPF or it can not keep up with new pigment.'],
+['dehy',0,'The Ordinary Hyaluronic Acid 2% + B5',[10,17,8],'AM',1,['Hyaluronic acid','Vitamin B5'],'Draws water into the upper skin so it looks plumper and less dull.','ha','Several sizes of hyaluronic acid hydrate at different depths. Apply to damp skin and seal with moisturiser.'],
+['age',0,'The Ordinary Granactive Retinoid 2% Emulsion',[13,22,10],'PM',0,['Hydroxypinacolone retinoate 2%'],'A gentle retinoid: speeds cell turnover to soften fine lines with less irritation than retinol.','ret','A newer retinoid ester that is gentler than retinol. A good first retinoid.'],
+['blem',1,"Paula's Choice Skin Perfecting 2% BHA Liquid Exfoliant",[35,58,35],'PM',0,['Salicylic acid 2%','Green tea'],'A well-tested leave-on BHA that unclogs pores and smooths texture.','bha','A cult product with a pH tuned for BHA to work well, plus soothing green tea. Feels gentler than budget BHAs for many people.'],
+['oil',1,'Naturium Niacinamide Serum 12% + Zinc 2%',[20,null,null],'AM',1,['Niacinamide 12%','Zinc PCA 2%'],'Higher-strength niacinamide in a silkier base for oil and pore control.','nia','A silkier, higher-strength take on the budget pick that layers more easily.'],
+['oil',1,"Paula's Choice 10% Niacinamide Booster",[null,72,46],'AM',1,['Niacinamide 10%','Vitamin C','Licorice'],'Concentrated niacinamide for oil, pores and uneven tone.','nia','Adds vitamin C and licorice so it also helps with dullness and tone, in a lightweight serum.'],
+['red',1,"Paula's Choice 10% Azelaic Acid Booster",[40,62,35],'AM',1,['Azelaic acid 10%','Salicylic acid 0.5%','Licorice'],'Azelaic acid in a smooth cream with calming licorice, for redness and marks.','aza','A smoother texture than the budget pick, with licorice for extra calming and a little BHA for pores.'],
+['tone',1,"Paula's Choice C15 Super Booster",[55,85,53],'AM',1,['Vitamin C 15%','Vitamin E','Ferulic acid'],'Vitamin C brightens dark spots and protects against daylight damage when worn under SPF.','vitc','15% vitamin C with vitamin E and ferulic acid, the pairing research shows makes vitamin C more stable and protective.'],
+['dehy',1,'La Roche-Posay Hyalu B5 Serum',[40,65,38],'AM',1,['Two types of hyaluronic acid','Vitamin B5','Madecassoside'],'Hydrates at two depths and soothes, so skin looks fresher and bouncier.','ha','Two sizes of hyaluronic acid plus soothing madecassoside (from centella).'],
+['age',1,"Paula's Choice Clinical 1% Retinol Treatment",[65,95,56],'PM',0,['Retinol 1%','Bakuchiol','Peptides'],'Strong retinol for visible results on lines and texture, buffered with soothing ingredients.','ret','A high-strength retinol. Start twice a week; if it is too much, use it over moisturiser.'],
+['blem',2,'SkinCeuticals Blemish + Age Defense',[102,150,90],'PM',0,['Salicylic acid 1.5%','Glycolic acid','LHA','Dioic acid'],'Several acids at once to clear pores and regulate oil, while also smoothing early lines.','bha','Combines several acids at lower strengths, so it treats spots and early lines with less irritation than one strong acid.'],
+['oil',2,'Dr. Dennis Gross Alpha Beta Universal Daily Peel (30 uses)',[95,140,82],'PM',0,['Glycolic acid','Salicylic acid','Lactic acid'],'Two-step peel pads that refine pores and texture with almost no downtime.','aha','Step one exfoliates, step two neutralises, so you get a peel effect at home with little irritation.'],
+['red',2,'SkinCeuticals Phyto Corrective Gel',[100,145,85],'AM',1,['Cucumber','Thyme','Olive leaf','Hyaluronic acid'],'Botanical gel designed to visibly reduce redness in reactive skin.','soothe','A cooling, fragrance-free gel built to calm visible redness, often used in clinics after treatments.'],
+['tone',2,'SkinCeuticals C E Ferulic',[182,259,165],'AM',1,['Vitamin C 15%','Vitamin E 1%','Ferulic acid 0.5%'],'A benchmark vitamin C serum, well studied for brightening and daylight protection.','vitc','The original patented vitamin C, E and ferulic formula, with published studies showing it boosts sun protection.'],
+['dehy',2,'SkinCeuticals Hydrating B5 Gel',[100,145,83],'AM',1,['Hyaluronic acid','Vitamin B5'],'Oil-free hydration that layers under anything.','ha','Oil-free hydration that layers under any other step, a good fit for dehydrated but oily skin.'],
+['age',2,'Medik8 Crystal Retinal 6',[79,105,53],'PM',0,['Retinaldehyde 0.06%','Hyaluronic acid'],'Retinal works up to 11 times faster than retinol, in a gentle time-released formula.','ret','Retinaldehyde is one step closer to the active form skin uses, so it works faster than retinol at lower strength.']
+].map(([c,t,n,p,w,preg,ing,why,k,x])=>({c,t,n,p,w,preg,ing,why,k,x}));
+// In-depth ingredient notes for Learn more
+const INGR={
+cer:['Ceramides','Ceramides are fats that make up about half of the skin barrier, the mortar between skin cells. Topping them up reduces water loss and makes skin less reactive.','Well supported by studies on dry skin and eczema.','Very low risk.'],
+gentle:['Gentle surfactants','Cleansers use surfactants to lift oil and dirt. Gentler ones lift sunscreen and grime without dissolving the barrier lipids that keep skin comfortable.','A gentle cleanser is one of the most consistent recommendations from dermatologists.','Very low risk.'],
+zinc:['Zinc and oil-absorbers','Zinc compounds and mineral absorbers soak up surface oil and have mild antibacterial and calming effects.','Modest evidence for oil control; mainly a feel and finish benefit.','Very low risk.'],
+occ:['Occlusives','Occlusives like petrolatum, shea and oils form a light seal over skin, stopping water from evaporating. They are the most effective way to help dry skin hold moisture.','Strong evidence for reducing water loss.','Can feel heavy on oily skin.'],
+hum:['Humectants','Humectants like glycerin pull water into the upper skin. Light gel textures give oily skin hydration without heaviness.','Glycerin is one of the best-studied moisturising ingredients.','Very low risk.'],
+soothe:['Soothing botanicals','Ingredients like centella, beta-glucan and cucumber calm visible redness and support skin recovering from irritation.','Evidence is moderate and mostly from manufacturer studies.','Rare reactions to plant extracts: patch test.'],
+spfc:['Modern UV filters','Chemical filters absorb UV before it reaches deeper skin. Daily broad-spectrum SPF is the single most effective step for preventing dark spots, redness flare-ups and lines.','Very strong evidence: the most studied step in skincare.','Some filters can sting sensitive eyes or skin.'],
+spfm:['Zinc oxide (mineral filter)','Zinc oxide sits on skin and blocks both UVA and UVB. It is the gentlest filter type and suits sensitive and red skin.','Very strong evidence for protection.','Can leave a slight white cast on deeper skin tones.'],
+bha:['Salicylic acid (BHA)','BHA dissolves in oil, so it travels into pores and loosens the dead cells and sebum that form blackheads and spots. It is also mildly anti-inflammatory.','Well supported for mild acne and blackheads.','Can dry or sting; start every other night.'],
+aha:['AHAs (glycolic and lactic acid)','AHAs dissolve the bonds between dead surface cells, smoothing texture and making pores look smaller and skin brighter.','Well supported for texture and tone.','Increases sun sensitivity; always use SPF.'],
+nia:['Niacinamide (vitamin B3)','Niacinamide helps regulate oil, strengthens the barrier, calms redness and reduces the transfer of pigment to surface cells.','Good evidence from multiple trials for oil, tone and barrier.','Very low risk; high strengths can flush some people.'],
+aza:['Azelaic acid','Azelaic acid calms inflammation, kills acne bacteria and slows pigment production, so it helps redness, spots and marks at once. It is one of the few actives considered safe in pregnancy.','Prescription-strength versions are first-line for rosacea; good evidence at 10% too.','Mild tingling for the first one to two weeks.'],
+arb:['Alpha arbutin','Alpha arbutin blocks tyrosinase, the enzyme that makes pigment, so dark spots fade gradually.','Moderate evidence; works best with daily SPF.','Low risk.'],
+ha:['Hyaluronic acid','Hyaluronic acid holds many times its weight in water, plumping the upper skin so it looks smoother and less dull.','Good evidence for short-term hydration.','In very dry air, always seal it in with moisturiser.'],
+vitc:['Vitamin C (ascorbic acid)','Vitamin C neutralises free radicals from UV and pollution, slows pigment production and supports collagen. Under SPF, it adds extra protection.','Good evidence, especially with vitamin E and ferulic acid.','Can tingle; keep it away from heat and light.'],
+ret:['Retinoids','Retinoids switch on faster cell turnover and collagen production, softening fine lines, refining texture and fading marks over months.','The strongest evidence of any anti-ageing ingredient you can buy without a prescription.','Dryness and peeling at first; not for pregnancy.']
+};
+const CUR={US:['$','United States'],AU:['A$','Australia'],UK:['£','United Kingdom']};
+const CI={US:0,AU:1,UK:2};
+const REFS=[
+['zaen','Zaenglein AL, et al. Guidelines of care for the management of acne vulgaris. Journal of the American Academy of Dermatology. 2016;74(5):945–973.','Guidelines of care for the management of acne vulgaris Zaenglein 2016'],
+['arif','Arif T. Salicylic acid as a peeling agent: a comprehensive review. Clinical, Cosmetic and Investigational Dermatology. 2015;8:455–461.','Salicylic acid as a peeling agent: a comprehensive review'],
+['drae','Draelos ZD, et al. The effect of 2% niacinamide on facial sebum production. Journal of Cosmetic and Laser Therapy. 2006;8(2):96–101.','The effect of 2% niacinamide on facial sebum production'],
+['biss','Bissett DL, et al. Niacinamide: a B vitamin that improves aging facial skin appearance. Dermatologic Surgery. 2005;31(7):860–865.','Niacinamide: A B vitamin that improves aging facial skin appearance'],
+['schu','Schulte BC, et al. Azelaic acid: evidence-based update on mechanism of action and clinical application. Journal of Drugs in Dermatology. 2015;14(9):964–968.','Azelaic acid: evidence-based update on mechanism of action and clinical application'],
+['boo','Boo YC. Arbutin as a skin depigmenting agent with antimelanogenic and antioxidant properties. Antioxidants. 2021;10(7):1129.','Arbutin as a skin depigmenting agent with antimelanogenic and antioxidant properties'],
+['lin','Lin FH, et al. Ferulic acid stabilizes a solution of vitamins C and E and doubles its photoprotection of skin. Journal of Investigative Dermatology. 2005;125(4):826–832.','Ferulic acid stabilizes a solution of vitamins C and E and doubles its photoprotection of skin'],
+['kafi','Kafi R, et al. Improvement of naturally aged skin with vitamin A (retinol). Archives of Dermatology. 2007;143(5):606–612.','Improvement of naturally aged skin with vitamin A (retinol)'],
+['leyd','Leyden J, et al. Why topical retinoids are mainstay of therapy for acne. Dermatology and Therapy. 2017;7(3):293–304.','Why topical retinoids are mainstay of therapy for acne'],
+['tang','Tang SC, Yang JH. Dual effects of alpha-hydroxy acids on the skin. Molecules. 2018;23(4):863.','Dual effects of alpha-hydroxy acids on the skin'],
+['code','Coderch L, et al. Ceramides and skin function. American Journal of Clinical Dermatology. 2003;4(2):107–129.','Ceramides and skin function Coderch'],
+['fluh','Fluhr JW, et al. Glycerol and the skin: holistic approach to its origin and functions. British Journal of Dermatology. 2008;159(1):23–34.','Glycerol and the skin: holistic approach to its origin and functions'],
+['bukh','Bukhari SNA, et al. Hyaluronic acid, a promising skin rejuvenating biomedicine: a review of recent updates and pre-clinical and clinical investigations on cosmetic and nutricosmetic effects. International Journal of Biological Macromolecules. 2018;120:1682–1695.','Hyaluronic acid, a promising skin rejuvenating biomedicine'],
+['kurt','Kurtz ES, Wallo W. Colloidal oatmeal: history, chemistry and clinical properties. Journal of Drugs in Dermatology. 2007;6(2):167–170.','Colloidal oatmeal: history, chemistry and clinical properties'],
+['hugh','Hughes MCB, et al. Sunscreen and prevention of skin aging: a randomized trial. Annals of Internal Medicine. 2013;158(11):781–790. (A Queensland, Australia trial.)','Sunscreen and prevention of skin aging: a randomized trial'],
+['bozz','Bozzo P, et al. Safety of skin care products during pregnancy. Canadian Family Physician. 2011;57(6):665–667.','Safety of skin care products during pregnancy Bozzo'],
+['cca','Cancer Council Australia. How to apply sunscreen.','https://www.cancer.org.au/cancer-information/causes-and-prevention/sun-safety/preventing-skin-cancer/how-to-apply-sunscreen'],
+['aadw','American Academy of Dermatology. Face washing 101.','https://www.aad.org/public/everyday-care/skin-care-basics/care/face-washing-101'],
+['aads','American Academy of Dermatology. How to apply sunscreen.','https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen'],
+['kart','Kartynnik Y, et al. Real-time facial surface geometry from monocular video on mobile GPUs. CVPR Workshop on Computer Vision for Augmented and Virtual Reality. 2019. arXiv:1907.06724.','https://arxiv.org/abs/1907.06724'],
+['mpfl','Google AI Edge. MediaPipe Face Landmarker guide.','https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker'],
+['chai','Chai D, Ngan KN. Face segmentation using skin-color map in videophone applications. IEEE Transactions on Circuits and Systems for Video Technology. 1999;9(4):551–564.','Face segmentation using skin-color map in videophone applications'],
+['bt601','International Telecommunication Union. Recommendation ITU-R BT.601: Studio encoding parameters of digital television.','https://www.itu.int/rec/R-REC-BT.601']
+];
+const refN=id=>{const i=REFS.findIndex(r=>r[0]===id)+1;return `<a href="#ref${i}" class="ref">${i}</a>`};
+const refUrl=r=>/^https:/.test(r[2])?r[2]:'https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(r[2]);
+const INGREF={cer:['code'],gentle:['aadw'],zinc:[],occ:['kurt'],hum:['fluh'],soothe:[],spfc:['hugh','cca'],spfm:['hugh','aads'],bha:['arif','zaen'],aha:['tang'],nia:['drae','biss'],aza:['schu','bozz'],arb:['boo'],ha:['bukh'],vitc:['lin'],ret:['kafi','leyd','bozz']};
+// How often: [time of day, start, gap at first, build-up, sources]
+const FREQ={
+ ret:['Night only','2 nights a week (for example Monday and Thursday)','Leave 2 to 3 days between uses','Every other night from week 3. Nightly from about week 8, only if there is no peeling or stinging.',['leyd','kafi']],
+ bha:['Night','3 nights a week (for example Monday, Wednesday, Friday)','Leave 1 day between uses','Every other night from week 3, up to nightly if your skin stays comfortable.',['arif','zaen']],
+ aha:['Night','2 to 3 nights a week','Leave 1 to 2 days between uses','Every other night from week 3. Daily only if your skin is fully used to it.',['tang']],
+ aza:['Morning (or night)','Every day. If it stings, every other day for the first week','No gap needed once your skin is used to it','Once a day, or twice a day if your skin is happy.',['schu']]
+};
+const freqOf=p=>FREQ[p.k]||null;
+// Application guides by kind
+const APPLY={
+ cleanse:['Fingertips; a soft, clean face cloth is optional','A hazelnut-size squeeze','Wet your face with lukewarm water. Massage the cleanser with fingertips in small circles for 30 to 60 seconds, including the hairline, jaw and sides of the nose. Rinse and pat dry with a clean towel; do not rub. Skip scrubs and spinning brushes: they irritate.',['aadw']],
+ drops:['Clean fingertips','2 to 3 drops, or a pea-size for a cream','On dry skin after cleansing, dot onto forehead, both cheeks, nose and chin, then press and smooth outwards. Let it sink in for a minute before the next step.',[]],
+ ha:['Clean fingertips','2 to 3 drops','Apply to slightly damp skin (straight after cleansing, or after a spritz of water), dot over the face and press in. Seal in with moisturiser straight away so it does not pull water out of your skin.',['bukh']],
+ red:['Clean fingertips','A pea-size amount','Smooth a thin layer over the whole face, focusing on red areas such as cheeks, nose and chin. Keep away from eyes and lips. A little tingling in the first week is normal.',['schu']],
+ bha:['A cotton pad (liquids) or fingertips','Enough to dampen a cotton pad, or 3 to 4 drops','After cleansing, on dry skin, sweep the pad over the face, focusing on the forehead, nose and chin where pores clog most. Avoid eyes, lips and nostril creases. Do not rinse off; wait a few minutes before moisturiser.',['arif']],
+ pads:['The pads in the pack','One pad per use','Swipe step 1 over the face (and neck if you like), avoiding the eye area and lips. Wait 2 minutes, then swipe step 2. Do not rinse. Follow with moisturiser.',['tang']],
+ ret:['Clean fingertips','One pea-size amount for the whole face','On fully dry skin, 10 to 20 minutes after cleansing, dot on forehead, cheeks and chin and spread thinly. Keep away from the corners of the eyes, the creases beside the nose and the corners of the mouth, where it irritates most. If it stings, apply moisturiser first and the retinoid on top.',['leyd']],
+ moist:['Clean fingertips','A hazelnut-size amount (a little more for dry skin)','Warm it between your fingertips, then press and smooth upwards and outwards over the face and down the neck. Use it last at night and before sunscreen in the morning.',[]],
+ spf:['Clean fingertips','Half a teaspoon for face, neck and ears (about two finger-lengths)','Apply as the last morning step, about 20 minutes before going outside. Cover the hairline, ears, sides and back of the neck. Reapply every 2 hours outdoors, and after swimming or sweating.',['cca','aads']]
+};
+function kindOf(st,p){if(st==='Cleanse')return'cleanse';if(st==='Moisturise')return'moist';if(st==='Protect')return'spf';
+ return {bha:'bha',aha:'pads',ret:'ret',aza:'red',soothe:'red',ha:'ha'}[p.k]||'drops'}
+function face(kind){
+ const sk='var(--skin)',hl='rgba(184,50,79,.35)',A=(d)=>`<path d="${d}" fill="none" stroke="var(--rose)" stroke-width="2.2" stroke-linecap="round" marker-end="url(#ah)"/>`;
+ const dots=pts=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="var(--rose)" stroke="#fff" stroke-width="1.2"/>`).join('');
+ const avoid=`<g fill="none" stroke="var(--mute)" stroke-width="1.3" stroke-dasharray="2.5 2"><ellipse cx="44" cy="62" rx="11" ry="7"/><ellipse cx="76" cy="62" rx="11" ry="7"/><ellipse cx="60" cy="97" rx="14" ry="7"/><circle cx="51" cy="84" r="3.5"/><circle cx="69" cy="84" r="3.5"/></g>`;
+ let z='';const five=[[60,38],[38,82],[82,82],[60,74],[60,112]];
+ if(kind==='cleanse')z=`<ellipse cx="60" cy="72" rx="40" ry="52" fill="${hl}" opacity=".6"/>${A('M52 36 a8 6 0 1 1 6 6')}${A('M30 84 a7 7 0 1 1 7 7')}${A('M83 91 a7 7 0 1 1 7 -7')}${A('M54 112 a6 5 0 1 0 6 5')}`;
+ if(kind==='drops'||kind==='ha')z=`${dots(five)}${A('M60 38 h16')}${A('M38 82 l-10 -6')}${A('M82 82 l10 -6')}`;
+ if(kind==='red')z=`<ellipse cx="38" cy="84" rx="13" ry="11" fill="${hl}"/><ellipse cx="82" cy="84" rx="13" ry="11" fill="${hl}"/><ellipse cx="60" cy="78" rx="7" ry="12" fill="${hl}"/>${dots(five)}${avoid}`;
+ if(kind==='bha')z=`<ellipse cx="60" cy="38" rx="27" ry="10" fill="${hl}"/><ellipse cx="60" cy="76" rx="8" ry="16" fill="${hl}"/><ellipse cx="60" cy="112" rx="13" ry="7" fill="${hl}"/><rect x="88" y="26" width="18" height="18" rx="9" fill="#fff" stroke="var(--mute)"/>${A('M86 36 C74 30 50 30 38 38')}${avoid}`;
+ if(kind==='pads')z=`<ellipse cx="60" cy="72" rx="40" ry="52" fill="${hl}" opacity=".5"/><rect x="90" y="70" width="18" height="18" rx="9" fill="#fff" stroke="var(--mute)"/>${A('M90 80 C80 90 74 96 70 104')}${A('M40 34 C52 28 68 28 80 34')}${avoid}`;
+ if(kind==='ret')z=`${dots([[60,40],[40,80],[80,80],[60,112]])}<text x="60" y="20" text-anchor="middle" font-size="9" fill="var(--ink)">1 pea</text>${avoid}`;
+ if(kind==='moist')z=`${A('M60 100 C50 92 42 86 30 80')}${A('M60 100 C70 92 78 86 90 80')}${A('M60 52 C56 44 52 38 44 32')}${A('M60 52 C64 44 68 38 76 32')}${A('M60 132 V122')}`;
+ if(kind==='spf')z=`<ellipse cx="60" cy="72" rx="40" ry="52" fill="${hl}"/><ellipse cx="19" cy="72" rx="5" ry="10" fill="${hl}"/><ellipse cx="101" cy="72" rx="5" ry="10" fill="${hl}"/><rect x="44" y="120" width="32" height="20" fill="${hl}"/>`;
+ return `<svg viewBox="0 0 120 140" class="facepic" role="img" aria-label="Where to apply"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--rose)"/></marker></defs>
+ <rect x="46" y="112" width="28" height="30" fill="${sk}" stroke="var(--line)"/><ellipse cx="19" cy="72" rx="5" ry="10" fill="${sk}" stroke="var(--line)"/><ellipse cx="101" cy="72" rx="5" ry="10" fill="${sk}" stroke="var(--line)"/>
+ <ellipse cx="60" cy="72" rx="40" ry="52" fill="${sk}" stroke="var(--line)" stroke-width="1.5"/>
+ <g fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round" opacity=".7"><path d="M36 54 q8 -5 16 0M68 54 q8 -5 16 0"/><path d="M38 63 q6 4 12 0M70 63 q6 4 12 0"/><path d="M60 66 q-5 14 -2 18 q2 2 6 0"/><path d="M50 98 q10 6 20 0"/></g>${z}</svg>`;
+}
+function schedule(pl){
+ const pm=pl.treats.filter(x=>x.p.w==='PM').map(x=>x.p).sort((x,y)=>(y.k==='ret')-(x.k==='ret')),am=pl.treats.filter(x=>x.p.w==='AM').map(x=>x.p);
+ if(!pm.length)return'';
+ const D=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],ph=[['Weeks 1 and 2'],['Weeks 3 and 4'],['Week 5 on']];
+ const one=p=>p.k==='ret'?[[0,3],[0,2,4],[0,2,4,6]]:[[0,2,4],[0,2,4,6],[0,2,4,6]];
+ const plan=pm.length===3?[[[0,3],[1],[5]],[[0,2,4],[1],[5]],[[0,2,4,6],[1],[5]]]:pm.length===2?[[[0,3],[5]],[[0,2,4],[1,5]],[[0,2,4,6],[1,5]]]:pm.length===1?one(pm[0]).map(d=>[d]):[];
+ const amTxt=am.length?am.map(p=>p.n).join(', '):'Cleanser, moisturiser, SPF';
+ return `<div class="card"><h3>Your weekly schedule</h3><p class="small">${pm.map(p=>`<b>${esc(p.n)}</b>`).join(pm.length>2?', ':' and ').replace(/, (?=[^,]*$)/,' and ')} ${pm.length>1?'are not every-night products':'is not an every-night product'} to start with. Your skin needs time to adjust, so night treatments start on a few nights a week and build up. Never use two night treatments on the same night. On rest nights, just cleanse and moisturise.</p>
+ <div class="phase" role="tablist" id="phase">${ph.map((p,i)=>`<button type="button" class="chip" data-ph="${i}" aria-pressed="${i===phase}">${p[0]}</button>`).join('')}</div>
+ <table class="sched"><thead><tr><th>Day</th><th>Morning</th><th>Night</th></tr></thead><tbody>${D.map((d,i)=>{const n=pm.find((p,j)=>plan[phase]&&plan[phase][j]&&plan[phase][j].includes(i));
+  return `<tr><td><b>${d}</b></td><td>${esc(amTxt)}</td><td>${n?`<span class="on">${esc(n.n)}</span>`:'<span class="mute">Rest night</span>'}</td></tr>`}).join('')}</tbody></table>
+ ${pm.length?`<p class="small mute" style="margin-top:8px">If your skin peels, stings or turns red, drop back to the previous stage for a week. Sources: ${[...new Set(pm.flatMap(p=>FREQ[p.k]?FREQ[p.k][4]:[]))].map(refN).join(' ')}</p>`:''}</div>`;
+}
+
+const SHOPS={US:'Target, Ulta, Sephora, Amazon',AU:'Chemist Warehouse, Priceline, Adore Beauty, Mecca, Sephora',UK:'Boots, Superdrug, LookFantastic, Cult Beauty'};
+
+// --- photos and face tracking ---
+let DET=null,detErr=null,RES=null;
+const SHOTS={front:null,left:null,right:null};
+const lib=p=>new URL(p,document.baseURI).href;
+function status(t,err){const s=$('#pstat');s.textContent=t;s.className=err?'err':'small mute';s.hidden=!t}
+function getDet(){
+  if(!DET)DET=(async()=>{
+    const {FilesetResolver,FaceLandmarker}=await import(lib('lib/vision_bundle.mjs'));
+    const fs=await FilesetResolver.forVisionTasks(lib('lib/wasm'));
+    const b64=(await import(lib('lib/face_model.mjs'))).default,bin=atob(b64),buf=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+    const d=await FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetBuffer:buf,delegate:'CPU'},runningMode:'IMAGE',numFaces:1});
+    d.FL=FaceLandmarker;return d})().catch(e=>{detErr=e;DET=null;throw e});
+  return DET;
+}
+getDet().then(()=>status('Face tracking is ready.')).catch(()=>status('Face tracking could not load on this device. You can still get plans from your answers.',1));
+status('Loading face tracking (about 18 MB, only the first time)…');
+function toCanvas(src,w,h,max=1280){const k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c}
+function poseOf(lm){const a=lm[234].x,b=lm[454].x;return (lm[1].x-a)/(b-a)}
+function slotFor(r){return Math.abs(r-.5)<.13?'front':r<.5?'left':'right'}
+function loadImg(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u})}
+async function addCanvas(c,best){
+  const d=await getDet(),r=d.detect(c);
+  if(!r.faceLandmarks||!r.faceLandmarks.length)return false;
+  const lm=r.faceLandmarks[0],pose=poseOf(lm),slot=slotFor(pose);
+  const cur=SHOTS[slot];
+  const q=p=>slot==='front'?Math.abs(p-.5):Math.abs(Math.abs(p-.5)-.25);
+  if(!best||!cur||q(pose)<q(cur.pose))SHOTS[slot]={c,lm,pose};
+  return slot;
+}
+async function addFiles(files){
+  for(const f of files){
+    try{
+      if(f.type.startsWith('video/')){await addVideo(f);continue}
+      status('Finding your face…');
+      let i;try{i=await loadImg(f)}catch(e){status('That file could not be opened. Try a JPEG or PNG photo.',1);continue}
+      const c=toCanvas(i,i.naturalWidth,i.naturalHeight),s=await addCanvas(c);
+      status(s?`Found your face (${{front:'front',left:'turned left',right:'turned right'}[s]}).`:"We couldn't find a face in that photo. Hold the phone at eye level, fit your whole face in the frame, face the light, and take off sunglasses or hats.",!s);
+    }catch(e){status("Face tracking couldn't run on this device or browser (it needs WebGL). Try Safari or Chrome, or continue with your answers only.",1)}
+  }
+  slots();
+}
+function seek(v,t){return new Promise(ok=>{v.onseeked=()=>ok();v.currentTime=t})}
+async function addVideo(f){
+  status('Reading your video…');
+  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.src=URL.createObjectURL(f);
+  await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=no});
+  const n=14,dur=v.duration||3;let got=0;
+  for(let k=0;k<n;k++){await seek(v,dur*(k+.5)/n);status(`Reading your video… ${Math.round((k+1)/n*100)}%`);
+    if(await addCanvas(toCanvas(v,v.videoWidth,v.videoHeight),1))got++}
+  status(got?`Found your face in ${got} frames and picked the clearest front and side views.`:"We couldn't find a face in that video. Try again in brighter light, turning your head slowly.",!got);
+}
+function slots(){
+  const L={front:['Front','Needed. Look straight at the camera.'],left:['Turned left','Optional. Turn your head about 30° left: a clearer view of one cheek.'],right:['Turned right','Optional. Turn your head about 30° right: a clearer view of the other cheek.']};
+  $('#slots').innerHTML=Object.keys(L).map(k=>{const s=SHOTS[k];let th='';
+    if(s){const lm=s.lm,xs=lm.map(p=>p.x*s.c.width),ys=lm.map(p=>p.y*s.c.height),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),t=document.createElement('canvas');t.width=t.height=120;
+      const sz=Math.max(x1-x0,y1-y0)*1.15;t.getContext('2d').drawImage(s.c,(x0+x1-sz)/2,(y0+y1-sz)/2,sz,sz,0,0,120,120);th=t.toDataURL('image/jpeg',.8)}
+    return `<div class="slot${s?' ok':''}"><div class="th">${th?`<img src="${th}" alt="">`:`<svg viewBox="0 0 40 40"><ellipse cx="${k==='left'?17:k==='right'?23:20}" cy="20" rx="11" ry="14" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="${k==='left'?12:k==='right'?28:20}" cy="22" r="2" fill="currentColor"/></svg>`}</div><b>${L[k][0]}</b><span class="small mute">${s?'Face found':L[k][1]}</span></div>`}).join('');
+}
+slots();
+for(const id of ['cam','lib','vid'])$('#'+id).addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
+// Live camera with a face guide: captures front, then each side, automatically
+let LV=null;
+function stopLive(){if(LV){LV.stop=true;LV.stream.getTracks().forEach(t=>t.stop());LV=null}$('#live').hidden=true;slots()}
+async function startLive(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){status("This browser doesn't allow a live camera here. Use Take a selfie or Choose photos.",1);return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false})}
+  catch(e){status(e&&e.name==='NotAllowedError'?'Camera access was blocked. Allow the camera for this site in your browser settings, or use Take a selfie.':"The live camera can't open here. Use Take a selfie or Choose photos instead.",1);return}
+  const v=$('#lvid');v.srcObject=stream;$('#live').hidden=false;try{await v.play()}catch(e){}
+  LV={stream,stop:false,step:0,hold:0,first:null};status('');
+  const steps=['Look straight at the camera','Slowly turn your head to one side','Now turn to the other side'];
+  const dots=()=>$('#ldots').innerHTML=['Front','Side 1','Side 2'].map((t,i)=>`<span class="${i<LV.step?'on':''}">${i<LV.step?'✓ ':''}${t}</span>`).join('');
+  let d;try{d=await getDet()}catch(e){stopLive();status('Face tracking could not load on this device.',1);return}
+  dots();
+  const tick=async()=>{
+    if(!LV||LV.stop)return;
+    if(v.videoWidth){
+      const c=toCanvas(v,v.videoWidth,v.videoHeight,960);let r;try{r=d.detect(c)}catch(e){stopLive();status("Face tracking couldn't run on this device (it needs WebGL).",1);return}
+      const lm=r.faceLandmarks&&r.faceLandmarks[0];let msg=steps[LV.step],good=false;
+      if(!lm){msg='Fit your face inside the oval';LV.hold=0}
+      else{const vis=Math.min(1,v.videoHeight*.75/v.videoWidth),xs=lm.map(p=>p.x),ys=lm.map(p=>p.y),fw=(Math.max(...xs)-Math.min(...xs))/vis,cx=.5+((Math.max(...xs)+Math.min(...xs))/2-.5)/vis,cy=(Math.max(...ys)+Math.min(...ys))/2,pose=poseOf(lm),off=pose-.5;
+        if(fw<.22)msg='Move a little closer';else if(fw>.8)msg='Move back a little';
+        else if(Math.abs(cx-.5)>.15||Math.abs(cy-.48)>.18)msg='Centre your face in the oval';
+        else if(LV.step===0)good=Math.abs(off)<.07;
+        else if(LV.step===1)good=Math.abs(off)>.15&&Math.abs(off)<.38;
+        else good=Math.abs(off)>.15&&Math.abs(off)<.38&&Math.sign(off)!==Math.sign(LV.first);
+        if(LV.step===0&&!good&&fw>=.22&&fw<=.8&&Math.abs(cx-.5)<=.15)msg='Look straight at the camera';
+        if(good){LV.hold++;msg='Hold still…'}else LV.hold=0;
+        if(LV.hold>=3){SHOTS[slotFor(pose)]={c,lm,pose};if(LV.step===1)LV.first=off;LV.step++;LV.hold=0;dots();slots();
+          if(LV.step>2){stopLive();status('Got your front and both side photos.');return}}}
+      $('#lprompt').textContent=msg;$('#lring').classList.toggle('good',good);
+    }
+    setTimeout(tick,160);
+  };
+  tick();
+}
+$('#livebtn').addEventListener('click',startLive);
+$('#lclose').addEventListener('click',()=>{stopLive();if(SHOTS.front)status('Camera closed. Your photos are saved.')});
+$('#lskip').addEventListener('click',()=>{if(!LV)return;if(!SHOTS.front){status('Take the front photo first.',1);return}stopLive();status('Front photo saved. Side photos skipped.')});
+
+// Analyse one shot: crop to the face, keep only skin the mesh says is skin
+const ZN=['Forehead','Nose','Cheek (left in photo)','Cheek (right in photo)','Chin'];
+function analyseShot(s,FL){
+  const lm=s.lm,iw=s.c.width,ih=s.c.height;
+  const xs=lm.map(p=>p.x*iw),ys=lm.map(p=>p.y*ih);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),pad=.06*(x1-x0);
+  const W=360,k=W/(x1-x0+2*pad),H=Math.round((y1-y0+2*pad)*k);
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});
+  x.drawImage(s.c,x0-pad,y0-pad,W/k,H/k,0,0,W,H);
+  const P=lm.map(p=>[(p.x*iw-x0+pad)*k,(p.y*ih-y0+pad)*k,p.z*iw*k]);
+  const set=a=>new Set(a.flatMap(c=>[c.start,c.end]));
+  const eye=set([...FL.FACE_LANDMARKS_LEFT_EYE,...FL.FACE_LANDMARKS_RIGHT_EYE]);for(let i=468;i<478;i++)eye.add(i);
+  const brow=set([...FL.FACE_LANDMARKS_LEFT_EYEBROW,...FL.FACE_LANDMARKS_RIGHT_EYEBROW]),lip=set(FL.FACE_LANDMARKS_LIPS);
+  // face frame for zones
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1],len=a=>Math.hypot(a[0],a[1]);
+  const ex0=sub(P[454],P[234]),fw=len(ex0),ex=[ex0[0]/fw,ex0[1]/fw],ey=[-ex[1],ex[0]],fh=Math.abs(dot(sub(P[152],P[10]),ey));
+  const uv=p=>[dot(sub(p,P[168]),ex)/fw,dot(sub(p,P[10]),ey)/fh];
+  const V=i=>uv(P[i])[1],U=i=>uv(P[i])[0];
+  const browV=(V(105)+V(334))/2,eyeV=(V(145)+V(374))/2,mouthV=(V(61)+V(291))/2,nu=U(1);
+  const T=FL.FACE_LANDMARKS_TESSELATION,tris=[];
+  for(let i=0;i<T.length;i+=3){const a=T[i].start,b=T[i+1].start,c=T[i+2].start,v=[a,b,c];
+    const inn=s=>v.filter(q=>s.has(q)).length;
+    const skin=!(inn(eye)===3||inn(brow)>=2||inn(lip)===3);
+    const [u,w]=uv([(P[a][0]+P[b][0]+P[c][0])/3,(P[a][1]+P[b][1]+P[c][1])/3]);
+    let z=-1;
+    if(w<browV-.01)z=0;
+    else if(Math.abs(u-nu)<.075&&w>V(168)&&w<V(2)+.01)z=1;
+    else if(w>eyeV+.03&&w<mouthV+.04&&Math.abs(u-nu)>.1)z=u<nu?2:3;
+    else if(w>V(17)+.015)z=4;
+    tris.push({v,skin,z})}
+  {const cnt=new Map(),key=(a,b)=>a<b?a+'_'+b:b+'_'+a;for(const t of tris)for(let j=0;j<3;j++){const k=key(t.v[j],t.v[(j+1)%3]);cnt.set(k,(cnt.get(k)||0)+1)}
+   const adj=new Map();for(const [k,c] of cnt)if(c===1){const [a,b]=k.split('_').map(Number);(adj.get(a)||adj.set(a,[]).get(a)).push(b);(adj.get(b)||adj.set(b,[]).get(b)).push(a)}
+   const seen=new Set(),loops=[];for(const st of adj.keys()){if(seen.has(st))continue;const lp=[st];seen.add(st);let prev=-1,cur=st;
+     for(;;){const nx=(adj.get(cur)||[]).find(q=>q!==prev&&!seen.has(q));if(nx===undefined)break;lp.push(nx);seen.add(nx);prev=cur;cur=nx}loops.push(lp)}
+   loops.sort((a,b)=>b.length-a.length);
+   for(const lp of loops.slice(1)){if(lp.length<5)continue;const ci=P.length;P.push([0,1,2].map(j=>lp.reduce((a,q)=>a+P[q][j],0)/lp.length));
+     for(let j=0;j<lp.length;j++)tris.push({v:[lp[j],lp[(j+1)%lp.length],ci],skin:false,z:-1,fill:1})}}
+  // rasterise: mesh mask and zone ids
+  const mk=document.createElement('canvas');mk.width=W;mk.height=H;const m=mk.getContext('2d');
+  for(const t of tris){if(!t.skin)continue;m.fillStyle=`rgb(${(t.z+2)*40},0,0)`;m.beginPath();m.moveTo(...P[t.v[0]].slice(0,2));m.lineTo(...P[t.v[1]].slice(0,2));m.lineTo(...P[t.v[2]].slice(0,2));m.closePath();m.fill();m.strokeStyle=m.fillStyle;m.lineWidth=.6;m.stroke()}
+  const md=m.getImageData(0,0,W,H).data,d=x.getImageData(0,0,W,H).data,N=W*H;
+  const L=new Float32Array(N),R=new Float32Array(N),M=new Uint8Array(N),Z=new Int8Array(N).fill(-1),C=new Uint8Array(N);
+  let mesh=0,col=0;
+  for(let i=0;i<N;i++){if(md[i*4+3]<128)continue;mesh++;const r=d[i*4],g=d[i*4+1],b=d[i*4+2];
+    const y=.299*r+.587*g+.114*b,cb=128-.1687*r-.3313*g+.5*b,cr=128+.5*r-.4187*g-.0813*b;L[i]=y;R[i]=r/(r+g+b+1);
+    Z[i]=Math.round(md[i*4]/40)-2;M[i]=1;if((cb>=72&&cb<=135&&cr>=128&&cr<=180&&y>35)||y>235){C[i]=1;col++}}
+  if(mesh&&col/mesh>.4)for(let i=0;i<N;i++)if(M[i]&&!C[i])M[i]=0; // drop hair, glasses, beard if colour check is usable
+  {const ls=[];for(let i=0;i<N;i+=3)if(M[i])ls.push(L[i]);ls.sort((a,b)=>a-b);const med=ls[ls.length>>1]||0;for(let i=0;i<N;i++)if(M[i]&&L[i]<med*.62)M[i]=0} // drop dark hair strands and deep shadow
+  for(let it=0;it<3;it++){const M2=M.slice();for(let yy=1;yy<H-1;yy++)for(let xx=1;xx<W-1;xx++){const i=yy*W+xx;if(M[i]&&!(M[i-1]&&M[i+1]&&M[i-W]&&M[i+W]))M2[i]=0}M.set(M2)} // stay away from edges (hairline, brows, eye rims)
+  let n=0,sL=0,sR=0;for(let i=0;i<N;i++)if(M[i]){n++;sL+=L[i];sR+=R[i]}
+  if(n<500)return null;
+  // remove the broad lighting gradient (plane fit) so side light is not read as uneven tone
+  let Sx=0,Sy=0,Sxx=0,Syy=0,Sxy=0,Sl=0,Sxl=0,Syl=0;for(let i=0;i<N;i++){if(!M[i])continue;const xx=i%W/W,yy=(i/W|0)/H;Sx+=xx;Sy+=yy;Sxx+=xx*xx;Syy+=yy*yy;Sxy+=xx*yy;Sl+=L[i];Sxl+=xx*L[i];Syl+=yy*L[i]}
+  const A3=[[n,Sx,Sy],[Sx,Sxx,Sxy],[Sy,Sxy,Syy]],b3=[Sl,Sxl,Syl],det3=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+  const dA=det3(A3),pl=[0,1,2].map(j=>dA?det3(A3.map((r,i)=>r.map((v,c)=>c===j?b3[i]:v)))/dA:0);
+  const LF=new Float32Array(N);for(let i=0;i<N;i++)LF[i]=M[i]?L[i]-(pl[1]*(i%W/W)+pl[2]*((i/W|0)/H)):0;
+  const mL=sL/n,mR=sR/n;let vv=0;for(let i=0;i<N;i++)if(M[i])vv+=(L[i]-mL)**2;
+  const sd=Math.sqrt(vv/n),hiT=Math.max(mL+2*sd,200);
+  const HI=new Uint8Array(N),SP=new Uint8Array(N),TX=new Float32Array(N),DV=new Float32Array(N).fill(-9);
+  let hi=0,tex=0,tn=0;
+  for(let i=0;i<N;i++)if(M[i]&&L[i]>hiT){HI[i]=1;hi++}
+  for(let yy=1;yy<H-1;yy++)for(let xx=1;xx<W-1;xx++){const i=yy*W+xx;if(!M[i])continue;TX[i]=Math.abs(L[i]-(L[i-1]+L[i+1]+L[i-W]+L[i+W])/4);tex+=TX[i];tn++}
+  const B=14,bl=[];let spots=0,sn=0;
+  for(let by=0;by+B<=H;by+=B)for(let bx=0;bx+B<=W;bx+=B){let c=0,s1=0,sr=0;
+    let s2=0;for(let yy=by;yy<by+B;yy++)for(let xx=bx;xx<bx+B;xx++){const i=yy*W+xx;if(M[i]){c++;s1+=L[i];s2+=LF[i];sr+=R[i]}}
+    if(c<B*B*.6)continue;const l=s1/c,r=sr/c;bl.push([bx,by,s2/c]);
+    for(let yy=by;yy<by+B;yy++)for(let xx=bx;xx<bx+B;xx++){const i=yy*W+xx;if(!M[i])continue;sn++;const rr=(R[i]+R[i-1]+R[i+1]+R[i-W]+R[i+W])/5,ll=(L[i]+L[i-1]+L[i+1]+L[i-W]+L[i+W])/5;if(rr-r>.03&&ll<l-8){SP[i]=1;spots++}}}
+  const bm=bl.reduce((a,b)=>a+b[2],0)/(bl.length||1),cvT=bl.length?Math.sqrt(bl.reduce((a,b)=>a+(b[2]-bm)**2,0)/bl.length)/bm:0;
+  for(const [bx,by,l] of bl)for(let yy=by;yy<by+B;yy++)for(let xx=bx;xx<bx+B;xx++)DV[yy*W+xx]=(l-bm)/bm;
+  const zr=ZN.map((_,q)=>{let c=0,h=0,sp=0,r=0,t=0,dv=0,dn=0;for(let i=0;i<N;i++){if(!M[i]||Z[i]!==q)continue;c++;h+=HI[i];sp+=SP[i];r+=R[i];t+=TX[i];if(DV[i]>-9){dv+=Math.abs(DV[i]);dn++}}
+    return c<150?null:{hi:h/c,mR:r/c,cvTone:dn?dv/dn*1.25:0,sp:sp/c,tex:t/c,n:c}});
+  return{W,H,cv,P,tris,M,Z,L,R,HI,SP,TX,DV,mR,raw:{hi:hi/n,mR,cvTone:cvT,sp:spots/(sn||1),tex:tex/(tn||1),n},zr};
+}
+const scOf=r=>({oil:clamp(r.hi/.035),red:clamp((r.mR-.40)/.08),tone:clamp((r.cvTone-.08)/.17),blem:clamp(r.sp/.025),dry:clamp((r.tex-1.5)/5)});
+async function analyseAll(){
+  if(!SHOTS.front)return null;const d=await getDet(),f=analyseShot(SHOTS.front,d.FL);if(!f)return null;
+  const sides=['left','right'].map(k=>SHOTS[k]&&analyseShot(SHOTS[k],d.FL)).filter(Boolean);
+  f.zones=ZN.map((_,q)=>{const parts=[f.zr[q],...sides.map(s=>s.zr[q])].filter(Boolean);if(!parts.length)return null;
+    const n=parts.reduce((a,b)=>a+b.n,0),raw={n};for(const key of ['hi','mR','cvTone','sp','tex'])raw[key]=parts.reduce((a,b)=>a+b[key]*b.n,0)/n;
+    return{raw,sc:scOf(raw),views:parts.length}});
+  f.sides=sides.length;RES=f;return scOf(f.raw);
+}
+const METHOD={
+ oil:['Shine','Every pixel is turned into a brightness value (0.299×red + 0.587×green + 0.114×blue, the standard video formula). Skin pixels much brighter than your average skin (more than 2 standard deviations above it, and at least 200 out of 255) count as shine highlights.',r=>`${(r.hi*100).toFixed(1)}% of skin pixels are highlights. 3.5% or more scores 100.`,'Flash, sweat and moisturiser also make highlights.'],
+ red:['Redness','For each skin pixel we work out red\'s share of the colour (red ÷ (red + green + blue)). Neutral skin sits near 0.40; the redder the average, the higher the score.',r=>`Average red share is ${r.mR.toFixed(3)}. 0.40 scores 0 and 0.48 scores 100.`,'Warm indoor lights and deeper skin tones shift this, so compare photos taken in the same light.'],
+ tone:['Uneven tone','The skin is split into small squares (12 × 12 pixels) and each square\'s average brightness is compared with the face average. Broad lighting differences across the face are removed first, then a bigger spread between squares means patchier tone, such as dark spots or uneven colour.',r=>`Brightness varies by ${(r.cvTone*100).toFixed(1)}% between squares. 8% scores 0 and 25% scores 100.`,'Shadows from side lighting look like uneven tone, so face a window.'],
+ blem:['Spots','A pixel counts as a possible spot when it is both redder (by 3 points of red share) and darker (by 8 brightness levels, averaged over the pixel and its neighbours) than the square of skin around it, which is how a red bump or mark differs from its surroundings.',r=>`${(r.sp*100).toFixed(2)}% of skin pixels look like spots. 2.5% or more scores 100.`,'Freckles, moles and stubble can be counted as spots.'],
+ dry:['Dryness','Each pixel is compared with the average of its four neighbours. Flaky or rough skin makes lots of small brightness jumps; smooth skin has few. The average jump is the texture score.',r=>`Average jump is ${r.tex.toFixed(2)} brightness levels. 1.5 scores 0 and 6.5 scores 100.`,'Camera noise, sharpening filters and low light raise this.']};
+const LAYCOL={oil:[255,224,122],red:[255,59,92],tone:[155,107,255],blem:[255,47,208],dry:[79,180,255]};
+let layer='all',zsel=-1,yaw=0,pitch=0,sway=true,TEX=null,DRAWN=[];
+function makeTex(){
+  const f=RES,W=f.W,H=f.H,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(f.cv,0,0);
+  const im=x.getImageData(0,0,W,H),p=im.data,G=12,gw=Math.ceil(W/G),gh=Math.ceil(H/G);
+  // smooth heat map: score each 12x12 cell, then blend between cells
+  const acc=[...Array(gw*gh)].map(()=>({n:0,hi:0,r:0,dv:0,dn:0,sp:0,t:0}));
+  for(let i=0;i<W*H;i++){if(!f.M[i])continue;const a=acc[((i/W|0)/G|0)*gw+((i%W)/G|0)];a.n++;a.hi+=f.HI[i];a.r+=f.R[i];a.sp+=f.SP[i];a.t+=f.TX[i];if(f.DV[i]>-9){a.dv+=Math.abs(f.DV[i]);a.dn++}}
+  const cell=acc.map(a=>{if(a.n<20)return 0;const sc=scOf({hi:a.hi/a.n,mR:a.r/a.n,cvTone:a.dn?a.dv/a.dn*1.25:0,sp:a.sp/a.n,tex:a.t/a.n});return layer==='all'?Math.max(...Object.values(sc)):sc[layer]});
+  const col=layer==='all'?[200,30,70]:LAYCOL[layer],gv=(gx,gy)=>cell[Math.min(gh-1,Math.max(0,gy))*gw+Math.min(gw-1,Math.max(0,gx))];
+  const mix=(i,cl,a)=>{a=Math.min(1,a);p[i*4]+=(cl[0]-p[i*4])*a;p[i*4+1]+=(cl[1]-p[i*4+1])*a;p[i*4+2]+=(cl[2]-p[i*4+2])*a};
+  for(let i=0;i<W*H;i++){if(!f.M[i])continue;const px=(i%W)/G-.5,py=(i/W|0)/G-.5,gx=Math.floor(px),gy=Math.floor(py),fx=px-gx,fy=py-gy;
+    const v=gv(gx,gy)*(1-fx)*(1-fy)+gv(gx+1,gy)*fx*(1-fy)+gv(gx,gy+1)*(1-fx)*fy+gv(gx+1,gy+1)*fx*fy;
+    if(v>.3)mix(i,col,(v-.3)/.7*.65);
+    if(zsel>=0&&f.Z[i]===zsel)mix(i,[255,255,255],.22);
+    if(layer==='oil'&&f.HI[i])mix(i,LAYCOL.oil,.8);
+    if(layer==='blem'&&f.SP[i])mix(i,LAYCOL.blem,.9);}
+  x.putImageData(im,0,0);TEX=c;
+}
+function render3d(){
+  const cv=$('#v3d');if(!RES||!cv)return;const f=RES,dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;
+  if(!w)return;cv.width=w*dpr;cv.height=h*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+  const P=f.P;let cx=0,cy=0,cz=0;for(const p of P){cx+=p[0];cy+=p[1];cz+=p[2]}cx/=P.length;cy/=P.length;cz/=P.length;
+  const fh=Math.max(...P.map(p=>p[1]))-Math.min(...P.map(p=>p[1])),sc=Math.min(w,h)*.82/Math.max(fh,f.W*.9),D=fh*4;
+  const cyw=Math.cos(yaw),syw=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const Q=P.map(([px,py,pz])=>{let X=px-cx,Y=py-cy,Zz=(pz-cz)*1.1;let x1=X*cyw+Zz*syw,z1=-X*syw+Zz*cyw;let y2=Y*cp-z1*sp,z2=Y*sp+z1*cp;const k=D/(D+z2);return[w/2+x1*k*sc,h/2+y2*k*sc,z2]});
+  if(f.sgn===undefined){let t0=0;for(const t of f.tris){const [a,b,c]=t.v.map(i=>P[i]);t0+=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])}f.sgn=Math.sign(t0)||1}
+  const list=[];
+  for(const t of f.tris){const [a,b,c]=t.v.map(i=>Q[i]);const area=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(area*f.sgn<=0&&!t.fill)continue;list.push([t,a,b,c,(a[2]+b[2]+c[2])/3,area])}
+  list.sort((p,q)=>q[4]-p[4]);DRAWN=list;
+  for(const [t,a,b,c] of list){const [u0,v0]=P[t.v[0]],[u1,v1]=P[t.v[1]],[u2,v2]=P[t.v[2]];
+    const mx=(a[0]+b[0]+c[0])/3,my=(a[1]+b[1]+c[1])/3,g=p=>[p[0]+(p[0]-mx)*.06+(p[0]>mx?.4:-.4),p[1]+(p[1]-my)*.06+(p[1]>my?.4:-.4)];
+    const A=g(a),Bp=g(b),Cp=g(c);x.save();x.beginPath();x.moveTo(...A);x.lineTo(...Bp);x.lineTo(...Cp);x.closePath();x.clip();
+    const du1=u1-u0,dv1=v1-v0,du2=u2-u0,dv2=v2-v0,det=du1*dv2-du2*dv1;
+    if(det){const dx1=b[0]-a[0],dy1=b[1]-a[1],dx2=c[0]-a[0],dy2=c[1]-a[1];
+      const m1=(dx1*dv2-dx2*dv1)/det,m2=(dy1*dv2-dy2*dv1)/det,m3=(dx2*du1-dx1*du2)/det,m4=(dy2*du1-dy1*du2)/det;
+      x.transform(m1,m2,m3,m4,a[0]-m1*u0-m3*v0,a[1]-m2*u0-m4*v0);x.drawImage(TEX,0,0)}
+    x.restore();
+    // simple lighting from the camera's upper left
+    const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const nl=Math.hypot(nx,ny,nz)||1;
+    const lit=Math.abs(-.3*nx/nl-.4*ny/nl+.87*nz/nl);if(lit<.95){x.fillStyle=`rgba(30,10,20,${((.95-lit)*.22).toFixed(3)})`;x.beginPath();x.moveTo(...A);x.lineTo(...Bp);x.lineTo(...Cp);x.closePath();x.fill()}}
+}
+function pick(px,py){for(let i=DRAWN.length-1;i>=0;i--){const [t,a,b,c]=DRAWN[i];const s=(p,q,r)=>(q[0]-p[0])*(py-p[1])-(q[1]-p[1])*(px-p[0]);
+  const s1=s(a,b),s2=s(b,c),s3=s(c,a);if((s1>=0&&s2>=0&&s3>=0)||(s1<=0&&s2<=0&&s3<=0))return t}return null}
+let anim=0;
+function loop(ts){if(!sway){anim=0;return}yaw=.45*Math.sin(ts/1400);render3d();anim=requestAnimationFrame(loop)}
+function howText(){
+  if(!RES)return'';
+  if(zsel>=0){const z=RES.zones[zsel];if(!z)return`<h3 style="margin:0 0 6px">${ZN[zsel]}</h3><p>Not enough skin was visible here to measure it. A photo turned towards this side helps.</p>`;
+    return `<h3 style="margin:0 0 6px">${esc(ZN[zsel])}</h3>${z.views>1?`<p class="small mute">Combines ${z.views} photos.</p>`:''}<table class="ztab"><thead><tr><th>Measure</th><th>Score</th><th>What was counted</th></tr></thead><tbody>${Object.keys(METHOD).map(k=>`<tr><td>${METHOD[k][0]}</td><td class="num">${Math.round(z.sc[k]*100)}</td><td>${esc(METHOD[k][2](z.raw))}</td></tr>`).join('')}</tbody></table><p class="small mute" style="margin-top:8px">Tap a measure above to see how it is worked out, or tap another part of the face.</p>`}
+  if(layer==='all')return`<p><b>Shaded areas</b> are where at least one measure scores above 30; the stronger the colour, the higher the score. <b>Drag</b> to turn the face, <b>tap</b> the forehead, nose, a cheek or the chin to see its numbers.</p><p class="small mute">A face-tracking model finds 478 points on your face [${refN('kart')}] [${refN('mpfl')}]. Only skin inside that face mesh is measured: eyes, brows, lips, hair and background are left out, and a standard skin-colour range [${refN('chai')}] removes hair or glasses that fall over the skin. The scoring thresholds were set for this tool and are not a clinically validated method. ${RES.sides?`Side photos used: ${RES.sides}.`:'Add photos turned to each side for better cheek readings.'}</p>`;
+  const m=METHOD[layer];return`<h3 style="margin:0 0 6px">How ${m[0].toLowerCase()} is measured</h3><p>${esc(m[1])}</p><p><b>Your photo:</b> ${esc(m[2](RES.raw))}</p><p class="small mute">Watch out: ${esc(m[3])} Brightness formula from ITU-R BT.601 [${refN('bt601')}].</p>`;
+}
+function showMap(){
+  $('#mapwrap').hidden=!RES;if(!RES)return;
+  $('#layers').innerHTML=[['all','All'],...Object.keys(METHOD).map(k=>[k,METHOD[k][0]])].map(([k,n])=>`<button type="button" class="chip" data-l="${k}" aria-pressed="${k===layer}">${k!=='all'?`<i style="background:rgb(${LAYCOL[k]})"></i>`:''}${n}</button>`).join('');
+  makeTex();render3d();$('#how').innerHTML=howText();
+}
+{const cv=$('#v3d');let down=null,moved=0;
+ cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,yaw,pitch];moved=0;sway=false;cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down[0],dy=e.clientY-down[1];moved=Math.max(moved,Math.hypot(dx,dy));
+   yaw=Math.max(-1.1,Math.min(1.1,down[2]+dx/120));pitch=Math.max(-.5,Math.min(.5,down[3]-dy/160));render3d()});
+ cv.addEventListener('pointerup',e=>{if(down&&moved<6){const r=cv.getBoundingClientRect(),t=pick(e.clientX-r.left,e.clientY-r.top);zsel=t&&t.z>=0?t.z:-1;showMap()}down=null});
+ $('#views').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(!b)return;sway=false;yaw=+b.dataset.y;pitch=0;render3d()});
+ new ResizeObserver(()=>render3d()).observe(cv);}
+{const reg=(navigator.language||'').split('-')[1];const v=['US','UK','AU'].includes(reg)?reg:reg==='GB'?'UK':'AU';document.querySelector(`[name=ctry][value=${v}]`).checked=true}
+const pr$=p=>p.p[CI[ctry()]],has=p=>pr$(p)!=null,money=n=>CUR[ctry()][0]+n;
+const STEPWHY={cleanser:{oily:'oily skin needs a cleanser that properly removes excess sebum, but stripping it bare makes skin produce more, so this is a balanced foaming gel.',combo:'combination skin needs enough cleansing for an oily T-zone without drying out the cheeks, so this is a mild foaming formula.',normal:'balanced skin does best with a cleanser that removes sunscreen and grime and nothing more.',dry:'dry skin loses water every time it is washed, so this is a non-foaming formula that leaves moisture behind.',sens:'reactive skin flares with fragrance and harsh surfactants, so this is a minimal, soap-free formula.'},
+moist:{oily:'oily skin still needs water, just not more oil, so this is an oil-free, light texture.',combo:'combination skin needs hydration that will not add shine to the T-zone, so this is a light gel or lotion.',normal:'balanced skin needs a moisturiser that keeps the barrier healthy without changing much else.',dry:'dry skin struggles to hold water, so this cream combines water-attracting and sealing ingredients.',sens:'a reactive barrier needs repair and nothing that could provoke it, so this is fragrance-free and minimal.'},
+spf:{oily:'a fluid or gel SPF will not add shine or clog pores.',combo:'a light, non-greasy SPF that suits an oily T-zone.',normal:'the SPF most comfortable to wear every day, because daily use matters more than anything else.',dry:'a hydrating SPF that adds moisture as it protects.',sens:'a mineral or sensitive-skin SPF, because chemical filters are a common cause of stinging.'}};
+const METRIC={blem:'blem',red:'red',tone:'tone',oil:'oil',dehy:'dry'};
+const TIERWHY=['the cheapest proven option for this job','a step up in texture or supporting ingredients for a moderate price','a premium formula, where the extra cost buys elegance, stability or extra research rather than a different result'];
+// --- recommendation ---
+function answers(){const f=new FormData($('#quiz'));return{feel:f.get('feel'),sens:+f.get('sens'),goals:f.getAll('goal'),preg:f.get('preg')==='1'}}
+function profile(s,a){
+  const feelOil={oily:.85,tzone:.55,ok:.25,tight:.05}[a.feel],feelDry={oily:0,tzone:.1,ok:.2,tight:.85}[a.feel];
+  const oil=s?(feelOil*.6+s.oil*.4):feelOil,dry=s?(feelDry*.7+s.dry*.3):feelDry;
+  let type=a.sens===2?'sens':oil>.65?'oily':(a.feel==='tzone'||oil>.42)?'combo':dry>.5?'dry':'normal';
+  const c={blem:(s?s.blem*.7:0),red:(s?s.red*.7:0)+a.sens*.15,tone:(s?s.tone*.7:0),dehy:dry*.6,age:0,oil:oil*.6};
+  for(const g of a.goals)c[g]+=.6;
+  const all=Object.entries(c).filter(([k,v])=>k!=='age'||v>0).sort((x,y)=>y[1]-x[1]).map(([k])=>k);
+  const focus=all.filter(k=>c[k]>.3);if(!focus.length)focus.push(all[0]);
+  return{type,oil,dry,ranked:all,focus};
+}
+const TYPENAME={oily:'Oily',combo:'Combination',normal:'Balanced',dry:'Dry',sens:'Sensitive'};
+const TYPEWHY={oily:'shine shows across your face and it feels oily by midday, so textures are light and oil-free.',combo:'shine sits mainly on the T-zone while cheeks stay calmer, so products balance oil without drying the rest.',normal:'your skin is fairly balanced, so the focus is on protection and your specific goals rather than fixing oil or dryness.',dry:'your skin feels tight and shows texture, so cleansers are non-foaming and moisturisers are richer.',sens:'new products often sting, so every plan favours short, fragrance-free formulas and mineral sunscreen.'};
+function pickBase(step,t,type){const l=BASE.filter(p=>p.step===step&&p.t===t&&has(p));return l.find(p=>p.fit.includes(type))||l[0]}
+function pickTreat(c,t,preg){let p=TREAT.find(x=>x.c===c&&x.t===t&&has(x));if(preg&&!p.preg)p=TREAT.find(x=>x.c==='red'&&x.t===t&&has(x));return p}
+function build(t,pr,a){
+  const want=[1,2,3][t],treats=[];
+  for(const c of pr.ranked){const p=pickTreat(c,t,a.preg);if(!treats.some(x=>x.p===p))treats.push({p,c});if(treats.length>=want)break}
+  return{cl:pickBase('cleanser',t,pr.type),mo:pickBase('moist',t,pr.type),sp:pickBase('spf',t,pr.type),treats};
+}
+const PLANWHY=[
+  (pr,top)=>`Four steps from pharmacy shelves. Most of the budget goes on one targeted active for ${CONCERN[top]}, because a single well-chosen active used every day does more than five products used on and off. Cleanser, moisturiser and SPF are proven basics matched to your skin type.`,
+  (pr,top,sec)=>`Adds a second active${sec?` for ${CONCERN[sec]}`:''} on top of ${CONCERN[top]}, and moves to formulas with nicer textures and supporting ingredients that make daily use more pleasant. Actives are split between morning and night so they don't irritate each other.`,
+  (pr,top)=>`Three targeted treatments with higher, stabilised concentrations and well-researched formulas, led by ${CONCERN[top]}. You pay for elegance and stability, not magic, so the sunscreen is chosen for wearability rather than price.`
+];
+function plan(t){
+  const a=answers(),pr=profile(scores,a),pl=build(t,pr,a);
+  const items=[['Cleanse',pl.cl,null],...pl.treats.map(x=>['Treat',x.p,x.c]),['Moisturise',pl.mo,null],['Protect',pl.sp,null]];
+  const total=items.reduce((s,[,p])=>s+pr$(p),0),pmN=pl.treats.filter(x=>x.p.w==='PM').length;
+  const fit=(st,c,p)=>st==='Treat'?(c===p.c?`Chosen for your ${CONCERN[c]}.`:`Chosen for your ${CONCERN[c]}: a pregnancy-friendly swap that also helps with it.`):`Picked for ${TYPENAME[pr.type].toLowerCase()} skin.`;
+  const am=[pl.cl.n,...pl.treats.filter(x=>x.p.w==='AM').map(x=>x.p.n),pl.mo.n,pl.sp.n];
+  const pm=pl.treats.filter(x=>x.p.w==='PM').map(x=>x.p.n);
+  const pmSteps=[pl.cl.n,...(pm.length>1?[`${pm[0]} on odd nights, ${pm[1]} on even nights`]:pm),pl.mo.n];
+  const retin=pl.treats.some(x=>/retin/i.test(x.p.n)),acid=pl.treats.some(x=>/acid|peel|blemish/i.test(x.p.ing.join(' ')+x.p.n)&&x.p.w==='PM');
+  const tips=[pm.length?'Start night actives 2 to 3 times a week and build up over a month.':'',retin?'Retinoids make skin more sun-sensitive: daily SPF is not optional.':'',acid&&retin?'Never use the acid and the retinoid on the same night.':'','Apply thinnest to thickest: watery serums before creams, SPF last in the morning.','Give it 8 to 12 weeks before judging results.'].filter(Boolean);
+  return `<div class="card">
+  <div class="ph"><h3 style="margin:0">${TIERS[t]} plan</h3><span class="total">${money(total)}</span></div>
+  <p class="small mute">Approximate total for one of each product, usually 2 to 3 months of use.</p>
+  <p><b>Why this plan:</b> ${esc(PLANWHY[t](pr,pl.treats[0].c,pl.treats[1]&&pl.treats[1].c))} For your skin: ${esc(TYPEWHY[pr.type])}</p>
+  ${items.map(([st,p,c])=>`<div class="prod"><div class="step">${st}${p.w?` · ${p.w==='AM'?'morning':'night'}`:''}</div><div class="ph"><b>${esc(p.n)}</b><span class="p">${money(pr$(p))}</span></div>
+   <div class="ing">${p.ing.map(i=>`<span>${esc(i)}</span>`).join('')}</div><p class="small" style="margin:0">${esc(p.why)} ${esc(fit(st,c,p))}</p>${freqOf(p)?`<div class="freq"><b>How often:</b> ${pmN>1&&p.w==='PM'?'Follow your weekly schedule below, which spaces your night treatments apart':esc(freqOf(p)[1]+'. '+freqOf(p)[2])}. Best: ${esc(freqOf(p)[0].toLowerCase())}.</div>`:''}</div>`).join('')}
+  </div><div class="card"><h3>How to use it</h3><div class="routine">
+  <div><b>Morning</b><ol>${am.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
+  <div><b>Night</b><ol>${pmSteps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div></div>
+  <ul class="small" style="margin-top:14px;padding-left:1.2em">${tips.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
+  ${schedule(pl)}
+  <div class="card"><h3>How and where to apply</h3><p class="small">Shaded areas show where each product goes; dashed outlines are areas to avoid. <b>Tools:</b> clean fingertips do almost everything${items.some(([st,p])=>kindOf(st,p)==='bha')?', plus cotton pads for the liquid exfoliant':''}. A headband and a clean towel help. Not needed: facial brushes, jade rollers or gua sha, which have little evidence and brushes can irritate.</p>
+  ${items.map(([st,p])=>{const k=kindOf(st,p),g=APPLY[k],f=freqOf(p);return `<div class="apply">${face(k)}<div><div class="step">${st}</div><b>${esc(p.n)}</b><dl>
+  <dt>When</dt><dd>${f?esc(f[0]+'. '+(pmN>1&&p.w==='PM'?'See your weekly schedule.':f[1]+'.')):st==='Treat'?(p.w==='AM'?'Every morning':'Every night'):st==='Protect'?'Every morning, rain or shine':'Morning and night'}</dd>
+  <dt>How much</dt><dd>${esc(g[1])}</dd><dt>How</dt><dd>${esc(g[2])} ${g[3].map(refN).join(' ')}</dd><dt>Tool</dt><dd>${esc(g[0])}</dd></dl></div></div>`}).join('')}</div>
+  <div class="card"><h3>Learn more: why each product was chosen</h3><p class="small mute">Tap a product for the full reasoning: how it matches your results, how its key ingredient works, the evidence, and what to watch for.</p>
+  ${items.map(([st,p,c],i)=>learn(st,p,c,i,t,pr,a)).join('')}</div>`;
+}
+function learn(st,p,c,i,t,pr,a){
+  const g=INGR[p.k],o=[0,1,2].filter(x=>x!==t).map(x=>{const b=build(x,pr,a);
+    const q=st==='Cleanse'?b.cl:st==='Moisturise'?b.mo:st==='Protect'?b.sp:(b.treats.find(y=>y.c===c)||{}).p;
+    return q?`${TIERS[x]}: ${q.n} (${money(pr$(q))})`:`${TIERS[x]}: no product for this step`});
+  let fit;
+  if(st==='Treat'){const m=METRIC[c],rank=pr.ranked.indexOf(c)+1,parts=[];
+    if(scores&&m&&scores[m]>=.3)parts.push(`your photo scored ${Math.round(scores[m]*100)} out of 100 for ${LABEL[m].toLowerCase()}`);
+    if(a.goals.includes(c))parts.push(`you picked ${CONCERN[c]} as a goal`);
+    if(c==='red'&&a.sens)parts.push('you said products sometimes sting');
+    if(c==='oil'&&(a.feel==='oily'||a.feel==='tzone'))parts.push('you said your skin gets shiny by midday');
+    if(c==='dehy'&&a.feel==='tight')parts.push('you said your skin feels tight');
+    fit=`${CONCERN[c][0].toUpperCase()+CONCERN[c].slice(1)} is priority ${rank} for you${parts.length?' because '+parts.join(' and '):''}.${c!==p.c?' You said you are pregnant or breastfeeding, so this replaces the usual pick, which is not recommended in pregnancy, with a gentler option that is generally considered safe and still helps with '+CONCERN[c]+'. Check with your doctor or midwife.':''} It goes on ${p.w==='AM'?'in the morning, under sunscreen':'at night, when skin repairs and sun is not a factor'}.`;}
+  else{const key={Cleanse:'cleanser',Moisturise:'moist',Protect:'spf'}[st];
+    fit=`Your skin reads as ${TYPENAME[pr.type].toLowerCase()}${scores?` (shine ${Math.round(scores.oil*100)}, dryness ${Math.round(scores.dry*100)} out of 100, plus your answers)`:''}. ${STEPWHY[key][pr.type][0].toUpperCase()+STEPWHY[key][pr.type].slice(1)}`;}
+  return `<details${i===0?' open':''}><summary><span><span class="step">${st}</span><br>${esc(p.n)}</span></summary><dl class="lm">
+  <dt>Why it fits you</dt><dd>${esc(fit)}</dd>
+  <dt>How it works: ${esc(g[0])}</dt><dd>${esc(g[1])}</dd>
+  <dt>Evidence</dt><dd>${esc(g[2])} ${(INGREF[p.k]||[]).map(refN).join(' ')||'<span class="small mute">Based on manufacturer information.</span>'}</dd>${freqOf(p)?`<dt>How often and when</dt><dd>${esc(freqOf(p).slice(0,4).join('. '))}.</dd>`:''}
+  <dt>Why this formula</dt><dd>${esc(p.x)} In this plan it is ${esc(TIERWHY[t])}.</dd>
+  <dt>Watch out for</dt><dd>${esc(g[3])}</dd>
+  <dt>Same step in the other plans</dt><dd>${esc(o.join('. '))}.</dd>
+  <dt>Where to buy in ${esc(CUR[ctry()][1])}</dt><dd>${esc(SHOPS[ctry()])}, or the brand's own site.</dd></dl></details>`;
+}
+function render(){
+  const a=answers(),pr=profile(scores,a);
+  $('#stype').textContent=TYPENAME[pr.type]+' skin';
+  $('#ssum').textContent=`Main focus: ${pr.focus.slice(0,3).map(k=>CONCERN[k]).join(', ')}. ${scores?'Based on your photo and answers.':'Based on your answers only; add a photo for a closer read.'}`;
+  $('#tabs').innerHTML=TIERS.map((n,i)=>{const tot=(()=>{const pl=build(i,pr,a);return pr$(pl.cl)+pr$(pl.mo)+pr$(pl.sp)+pl.treats.reduce((s,x)=>s+pr$(x.p),0)})();
+    return `<button class="tab" role="tab" id="tab${i}" aria-selected="${i===tier}">${n}<small>${money(tot)}</small></button>`}).join('');
+  $('#shopline').innerHTML=`Showing products sold in <b>${CUR[ctry()][1]}</b>. <a href="#s2" style="color:var(--rose)">Change country</a>`;
+  $('#plan').innerHTML=plan(tier);
+}
+function meters(){
+  if(!scores){$('#meters').innerHTML='<p class="small mute">No photo was used.</p>';return}
+  $('#meters').innerHTML=Object.keys(LABEL).map(k=>`<label class="meter"><span>${LABEL[k]}</span><input type="range" min="0" max="100" value="${Math.round(scores[k]*100)}" data-k="${k}" aria-label="${LABEL[k]}"><b>${Math.round(scores[k]*100)}</b></label>`).join('');
+}
+$('#meters').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;scores[k]=e.target.value/100;e.target.nextElementSibling.textContent=e.target.value;render()});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tier=+b.id.slice(3);render()});
+$('#tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;tier=(tier+(e.key==='ArrowRight'?1:2))%3;render();$('#tab'+tier).focus()});
+$('#quiz').addEventListener('change',()=>{if(!$('#results').hidden)render()});
+$('#layers').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;layer=b.dataset.l;zsel=-1;showMap()});
+$('#plan').addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!b)return;phase=+b.dataset.ph;render()});
+$('#reflist').innerHTML=REFS.map((r,i)=>`<li id="ref${i+1}">${esc(r[1])} <a href="${esc(refUrl(r))}">${/^https:/.test(r[2])?'Read it':'Find on PubMed'}</a></li>`).join('');
+$('#quiz').addEventListener('submit',async e=>{e.preventDefault();
+  RES=null;layer='all';zsel=-1;scores=null;yaw=0;pitch=0;
+  const go=$('#go');go.disabled=true;go.textContent='Reading your skin…';
+  try{if(SHOTS.front)scores=await analyseAll();
+    if(!SHOTS.front&&(SHOTS.left||SHOTS.right))status('Add a front photo to include your photos. Showing plans from your answers for now.',1);
+    else if(SHOTS.front&&!scores)status('Not enough skin was visible to measure. Try brighter, even light. Showing plans from your answers for now.',1);
+  }catch(err){status('Face tracking could not run on this device. Showing plans from your answers.',1)}
+  go.disabled=false;go.textContent='See my routines';
+  $('#results').hidden=false;showMap();meters();render();$('#results').scrollIntoView({behavior:'smooth'});
+  if(RES&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sway=true;cancelAnimationFrame(anim);anim=requestAnimationFrame(loop)}
+});
+}
+</script>
+</body></html>
