@@ -61,7 +61,7 @@ summary::-webkit-details-marker{display:none}summary::after{content:"+";font:400
 #map{cursor:pointer}#map canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}#map::after{z-index:2}
 .chip{appearance:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:40px;padding:0 14px;font:600 14px Figtree,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .chip i{width:10px;height:10px;border-radius:50%;display:inline-block}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
-#layers,.phase{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
+#layers,#areas,.phase{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
 .howp{background:var(--bg);border-radius:16px;padding:14px 16px;margin-top:6px}
 table{border-collapse:collapse;width:100%;font-size:14.5px}th{text-align:left;font-size:13px;color:var(--mute);font-weight:600}td,th{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}td.num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .sched .on{color:var(--rose);font-weight:700}
@@ -156,7 +156,8 @@ a.ref{color:var(--rose);font-weight:700;font-size:12px;text-decoration:none;bord
 <div id="mapwrap" hidden><p class="small mute">Your face in 3D, with the background removed. Drag to turn it, tap an area to see its numbers.</p>
 <div class="viewer"><canvas id="v3d" aria-label="3D view of your face with problem areas shaded"></canvas></div>
 <div class="row" id="views" style="margin-top:10px"><button type="button" class="chip" data-y="-0.7">Left side</button><button type="button" class="chip" data-y="0">Front</button><button type="button" class="chip" data-y="0.7">Right side</button></div>
-<div id="layers"></div><div id="how" class="howp" aria-live="polite"></div></div>
+<div class="small mute" style="text-align:center;margin-top:12px">Pick an area to see its numbers</div><div id="areas" class="areas"></div>
+<div class="small mute" style="text-align:center">Or show one measure across the face</div><div id="layers"></div><div id="how" class="howp" aria-live="polite"></div></div>
 <p class="small mute">Photo reads are estimates that shift with lighting and camera. If one looks wrong, drag it and the plans update.</p>
 <div id="meters"></div>
 </div>
@@ -176,7 +177,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const clamp=v=>Math.max(0,Math.min(1,v));
 let photo=null,scores=null,tier=1,phase=0;
 const ctry=()=>new FormData(document.querySelector('#quiz')).get('ctry')||'AU';
-const LABEL={oil:'Shine',red:'Redness',tone:'Uneven tone',blem:'Spots',dry:'Dryness'};
+const LABEL={oil:'Shine',red:'Redness',tone:'Uneven tone',eye:'Dark circles',blem:'Spots',dry:'Dryness'};
 const CONCERN={blem:'breakouts',red:'redness',tone:'uneven tone and dark spots',dehy:'dehydration and dullness',age:'fine lines',oil:'shine and visible pores'};
 const TIERS=['Budget','Mid-range','Premium'];
 
@@ -458,7 +459,7 @@ $('#lclose').addEventListener('click',()=>{stopLive();if(SHOTS.front)status('Cam
 $('#lskip').addEventListener('click',()=>{if(!LV)return;if(!SHOTS.front){status('Take the front photo first.',1);return}stopLive();status('Front photo saved. Side photos skipped.')});
 
 // Analyse one shot: crop to the face, keep only skin the mesh says is skin
-const ZN=['Forehead','Nose','Cheek (left in photo)','Cheek (right in photo)','Chin'];
+const ZN=['Forehead','Nose','Cheek (left in photo)','Cheek (right in photo)','Chin','Under eyes'];
 function analyseShot(s,FL){
   const lm=s.lm,iw=s.c.width,ih=s.c.height;
   const xs=lm.map(p=>p.x*iw),ys=lm.map(p=>p.y*ih);
@@ -484,7 +485,8 @@ function analyseShot(s,FL){
     let z=-1;
     if(w<browV-.01)z=0;
     else if(Math.abs(u-nu)<.075&&w>V(168)&&w<V(2)+.01)z=1;
-    else if(w>eyeV+.03&&w<mouthV+.04&&Math.abs(u-nu)>.1)z=u<nu?2:3;
+    else if(w>eyeV-.01&&w<eyeV+.085&&Math.abs(u-nu)>.07&&Math.abs(u-nu)<.34)z=5;
+    else if(w>=eyeV+.085&&w<mouthV+.04&&Math.abs(u-nu)>.1)z=u<nu?2:3;
     else if(w>V(17)+.015)z=4;
     tris.push({v,skin,z})}
   {const cnt=new Map(),key=(a,b)=>a<b?a+'_'+b:b+'_'+a;for(const t of tris)for(let j=0;j<3;j++){const k=key(t.v[j],t.v[(j+1)%3]);cnt.set(k,(cnt.get(k)||0)+1)}
@@ -496,7 +498,7 @@ function analyseShot(s,FL){
      for(let j=0;j<lp.length;j++)tris.push({v:[lp[j],lp[(j+1)%lp.length],ci],skin:false,z:-1,fill:1})}}
   // rasterise: mesh mask and zone ids
   const mk=document.createElement('canvas');mk.width=W;mk.height=H;const m=mk.getContext('2d');
-  for(const t of tris){if(!t.skin)continue;m.fillStyle=`rgb(${(t.z+2)*40},0,0)`;m.beginPath();m.moveTo(...P[t.v[0]].slice(0,2));m.lineTo(...P[t.v[1]].slice(0,2));m.lineTo(...P[t.v[2]].slice(0,2));m.closePath();m.fill();m.strokeStyle=m.fillStyle;m.lineWidth=.6;m.stroke()}
+  for(const t of tris){if(!t.skin)continue;m.fillStyle=`rgb(${(t.z+2)*30},0,0)`;m.beginPath();m.moveTo(...P[t.v[0]].slice(0,2));m.lineTo(...P[t.v[1]].slice(0,2));m.lineTo(...P[t.v[2]].slice(0,2));m.closePath();m.fill();m.strokeStyle=m.fillStyle;m.lineWidth=.6;m.stroke()}
   const md=m.getImageData(0,0,W,H).data,N=W*H;
   // --- photo corrections: colour cast from the eye whites, then exposure ---
   const Q={facePx:Math.round(x1-x0)},id0=x.getImageData(0,0,W,H),d=id0.data;
@@ -517,7 +519,7 @@ function analyseShot(s,FL){
   let mesh=0,col=0;
   for(let i=0;i<N;i++){if(md[i*4+3]<128)continue;mesh++;const r=d[i*4],g=d[i*4+1],b=d[i*4+2];
     const y=.299*r+.587*g+.114*b,cb=128-.1687*r-.3313*g+.5*b,cr=128+.5*r-.4187*g-.0813*b;L[i]=y;R[i]=r/(r+g+b+1);
-    Z[i]=Math.round(md[i*4]/40)-2;M[i]=1;if((cb>=72&&cb<=135&&cr>=128&&cr<=180&&y>35)||y>235){C[i]=1;col++}}
+    Z[i]=Math.round(md[i*4]/30)-2;M[i]=1;if((cb>=72&&cb<=135&&cr>=128&&cr<=180&&y>35)||y>235){C[i]=1;col++}}
   if(mesh&&col/mesh>.4)for(let i=0;i<N;i++)if(M[i]&&!C[i])M[i]=0; // drop hair, glasses, beard if colour check is usable
   {const ls=[];for(let i=0;i<N;i+=3)if(M[i])ls.push(L[i]);ls.sort((a,b)=>a-b);const med=ls[ls.length>>1]||0;for(let i=0;i<N;i++)if(M[i]&&L[i]<med*.62)M[i]=0} // drop dark hair strands and deep shadow
   for(let it=0;it<3;it++){const M2=M.slice();for(let yy=1;yy<H-1;yy++)for(let xx=1;xx<W-1;xx++){const i=yy*W+xx;if(M[i]&&!(M[i-1]&&M[i+1]&&M[i-W]&&M[i+W]))M2[i]=0}M.set(M2)} // stay away from edges (hairline, brows, eye rims)
@@ -544,7 +546,7 @@ function analyseShot(s,FL){
    Q.parts={res:f(Q.facePx,180,300,.55,.8),sharp:f(Q.sharp,2,6,.6,.85),noise:Q.noise>6?.7:Q.noise>3.5?.88:1,exp:(Q.med0<70||Q.med0>215)?.7:Q.clip>.05?.8:1,light:Q.grad>.5?.75:Q.grad>.3?.9:1,white:Q.whites?1:.9};
    Q.conf=Math.max(.3,Object.values(Q.parts).reduce((a,b)=>a*b,1))}
   // --- spots: find round, small, contrasting blobs against the local skin around them ---
-  const blobs=[];
+  const blobs=[];let darkC=0;
   {const LS=new Float32Array(N),AS=new Float32Array(N),lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4},fL=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
    const LUT=new Float32Array(256);for(let v=0;v<256;v++)LUT[v]=lin(v);
    for(let i=0;i<N;i++){if(!M[i])continue;const r=LUT[d[i*4]],g=LUT[d[i*4+1]],b=LUT[d[i*4+2]];
@@ -555,10 +557,11 @@ function analyseShot(s,FL){
      for(let yy=0;yy<H;yy++){let rs=0,rc=0;for(let xx=0;xx<W;xx++){const i=yy*W+xx;rs+=M[i]?src[i]:0;rc+=M[i];I[(yy+1)*(W+1)+xx+1]=I[yy*(W+1)+xx+1]+rs;C[(yy+1)*(W+1)+xx+1]=C[yy*(W+1)+xx+1]+rc}}
      const o=new Float32Array(N);for(let yy=0;yy<H;yy++)for(let xx=0;xx<W;xx++){const i=yy*W+xx;if(!M[i])continue;const x0=Math.max(0,xx-rad),x1=Math.min(W,xx+rad+1),y0=Math.max(0,yy-rad),y1=Math.min(H,yy+rad+1);
        const s=I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0],c=C[y1*(W+1)+x1]-C[y0*(W+1)+x1]-C[y1*(W+1)+x0]+C[y0*(W+1)+x0];o[i]=c?s/c:src[i]}return o};
+   {let eL=0,en=0,cL=0,cn=0;for(let i=0;i<N;i++){if(!M[i])continue;if(Z[i]===5){eL+=LS[i];en++}else if(Z[i]===2||Z[i]===3){cL+=LS[i];cn++}}darkC=en>60&&cn>200?Math.max(0,cL/cn-eL/en):0}
    const Lb=box(LS),Ab=box(AS),S=new Float32Array(N),S2=new Float32Array(N);
    for(let i=0;i<N;i++)if(M[i])S[i]=Math.max(0,AS[i]-Ab[i])/6+Math.max(0,Lb[i]-LS[i])/9;
    for(let yy=1;yy<H-1;yy++)for(let xx=1;xx<W-1;xx++){const i=yy*W+xx;if(!M[i])continue;let a=0,c=0;for(const j of [i,i-1,i+1,i-W,i+W]){if(M[j]){a+=S[j];c++}}S2[i]=a/c}
-   const taken=new Uint8Array(N),avoid=[2,98,327,61,291,0,17,...[...eye].filter(k=>k<468),...brow].map(k=>P[k]),minD=fw*.05;
+   const taken=new Uint8Array(N),avoid=[2,98,327,61,291,0,17,49,279,64,294,129,358,48,278,203,423,206,426,216,436,212,432,92,322,165,391,...lip,...[...eye].filter(k=>k<468),...brow].map(k=>P[k]),minD=fw*.065;
    const seeds=[];for(let yy=3;yy<H-3;yy++)for(let xx=3;xx<W-3;xx++){const i=yy*W+xx;const v=S2[i];if(!M[i]||v<.9)continue;let mx=true;
      for(let dy=-2;dy<=2&&mx;dy++)for(let dx=-2;dx<=2;dx++)if(S2[i+dy*W+dx]>v){mx=false;break}if(mx)seeds.push([v,i])}
    seeds.sort((a,b)=>b[0]-a[0]);
@@ -581,12 +584,12 @@ function analyseShot(s,FL){
     sn++;}
   const bm=bl.reduce((a,b)=>a+b[2],0)/(bl.length||1),cvT=bl.length?Math.sqrt(bl.reduce((a,b)=>a+(b[2]-bm)**2,0)/bl.length)/bm:0;
   for(const [bx,by,l] of bl)for(let yy=by;yy<by+B;yy++)for(let xx=bx;xx<bx+B;xx++)DV[yy*W+xx]=(l-bm)/bm;
-  const zr=ZN.map((_,q)=>{let c=0,h=0,sp=0,r=0,t=0,dv=0,dn=0;for(let i=0;i<N;i++){if(!M[i]||Z[i]!==q)continue;c++;h+=HI[i];sp+=SP[i];r+=R[i];t+=TX[i];if(DV[i]>-9){dv+=Math.abs(DV[i]);dn++}}
-    return c<150?null:{hi:h/c,mR:r/c,cvTone:dn?dv/dn*1.25:0,sp:blobs.filter(b=>b.z===q).reduce((a,b)=>a+spotW(b),0),spMax:3,tex:t/c,n:c}});
-  return{fw,Q,W,H,cv,P,tris,M,Z,L,R,HI,SP,TX,DV,mR,raw:{hi:hi/n,mR,cvTone:cvT,sp:blobs.reduce((a,b)=>a+spotW(b),0),spMax:10,tex:tex/(tn||1),n},zr,blobs};
+  const zr=ZN.map((_,q)=>{const eyeV2=q===5?darkC:0;let c=0,h=0,sp=0,r=0,t=0,dv=0,dn=0;for(let i=0;i<N;i++){if(!M[i]||Z[i]!==q)continue;c++;h+=HI[i];sp+=SP[i];r+=R[i];t+=TX[i];if(DV[i]>-9){dv+=Math.abs(DV[i]);dn++}}
+    return c<(q===5?60:150)?null:{eye:eyeV2,hi:h/c,mR:r/c,cvTone:dn?dv/dn*1.25:0,sp:blobs.filter(b=>b.z===q).reduce((a,b)=>a+spotW(b),0),spMax:3,tex:t/c,n:c}});
+  return{fw,Q,W,H,cv,P,tris,M,Z,L,R,HI,SP,TX,DV,mR,raw:{eye:darkC,hi:hi/n,mR,cvTone:cvT,sp:blobs.reduce((a,b)=>a+spotW(b),0),spMax:10,tex:tex/(tn||1),n},zr,blobs};
 }
 const spotW=b=>b.user===true?1:b.user===false?0:b.conf>=.6?1:.5;
-const scOf=r=>({oil:clamp(r.hi/.035),red:clamp((r.mR-.40)/.08),tone:clamp((r.cvTone-.08)/.17),blem:clamp(r.sp/(r.spMax||10)),dry:clamp((r.tex-.9)/2.6)});
+const scOf=r=>({eye:clamp(((r.eye||0)-3)/9),oil:clamp(r.hi/.035),red:clamp((r.mR-.40)/.08),tone:clamp((r.cvTone-.08)/.17),blem:clamp(r.sp/(r.spMax||10)),dry:clamp((r.tex-.9)/2.6)});
 function recount(){const f=RES;if(!f)return;f.raw.sp=f.blobs.reduce((a,b)=>a+spotW(b),0);
   f.zones.forEach((z,q)=>{if(!z)return;const fc=f.blobs.filter(b=>b.z===q).reduce((a,b)=>a+spotW(b),0);z.raw.sp=Math.max(fc,...(f.sideZ||[]).map(zr=>zr[q]?zr[q].sp:0));z.sc=scOf(z.raw)});
   if(scores){scores.blem=scOf(f.raw).blem;meters();render()}showMap()}
@@ -594,17 +597,18 @@ async function analyseAll(){
   if(!SHOTS.front)return null;const d=await getDet(),f=analyseShot(SHOTS.front,d.FL);if(!f)return null;
   const sides=['left','right'].map(k=>SHOTS[k]&&analyseShot(SHOTS[k],d.FL)).filter(Boolean);
   f.zones=ZN.map((_,q)=>{const parts=[f.zr[q],...sides.map(s=>s.zr[q])].filter(Boolean);if(!parts.length)return null;
-    const n=parts.reduce((a,b)=>a+b.n,0),raw={n,spMax:3};for(const key of ['hi','mR','cvTone','tex'])raw[key]=parts.reduce((a,b)=>a+b[key]*b.n,0)/n;raw.sp=Math.max(...parts.map(p=>p.sp));
+    const n=parts.reduce((a,b)=>a+b.n,0),raw={n,spMax:3};for(const key of ['hi','mR','cvTone','tex'])raw[key]=parts.reduce((a,b)=>a+b[key]*b.n,0)/n;raw.sp=Math.max(...parts.map(p=>p.sp));raw.eye=Math.max(...parts.map(p=>p.eye||0));
     return{raw,sc:scOf(raw),views:parts.length}});
   f.sideZ=sides.map(s=>s.zr);f.sides=sides.length;f.conf=Math.min(1,f.Q.conf+(sides.length?.05*sides.length:0));RES=f;const out=scOf(f.raw);out.conf=f.conf;return out;
 }
 const METHOD={
+ eye:['Dark circles','The average lightness of the skin under your eyes (CIELAB L*, which matches how eyes see lightness) is compared with the average of your cheeks. Under-eye skin that is clearly darker than your cheeks reads as dark circles or under-eye pigmentation.',r=>`Under your eyes is ${(+(r.eye||0)).toFixed(1)} lightness points darker than your cheeks. 3 scores 0 and 12 scores 100.`,'Overhead light casts shadows under the eyes; face a window at eye level.'],
  oil:['Shine','Every pixel is turned into a brightness value (0.299×red + 0.587×green + 0.114×blue, the standard video formula). Skin pixels much brighter than your average skin (more than 2 standard deviations above it, and at least 200 out of 255) count as shine highlights.',r=>`${(r.hi*100).toFixed(1)}% of skin pixels are highlights. 3.5% or more scores 100.`,'Flash, sweat and moisturiser also make highlights.'],
  red:['Redness','For each skin pixel we work out red\'s share of the colour (red ÷ (red + green + blue)). Neutral skin sits near 0.40; the redder the average, the higher the score.',r=>`Average red share is ${r.mR.toFixed(3)}. 0.40 scores 0 and 0.48 scores 100.`,'Warm indoor lights and deeper skin tones shift this, so compare photos taken in the same light.'],
  tone:['Uneven tone','The skin is split into small squares (12 × 12 pixels) and each square\'s average brightness is compared with the face average. Broad lighting differences across the face are removed first, then a bigger spread between squares means patchier tone, such as dark spots or uneven colour.',r=>`Brightness varies by ${(r.cvTone*100).toFixed(1)}% between squares. 8% scores 0 and 25% scores 100.`,'Shadows from side lighting look like uneven tone, so face a window.'],
  blem:['Spots','Each point of skin is compared with the skin around it (in the CIELAB colour space, which matches how eyes see colour) for extra redness and darkness. Bright patches are grouped into blobs, and a blob only counts as a spot if it is small, roughly round and stands out clearly. Lines such as wrinkles or hairs, large patches and areas beside the nostrils and mouth corners are ignored. Each spot gets a confidence; unsure ones count as half until you confirm or dismiss them.',r=>`${(+r.sp).toFixed(1)} spots counted. ${r.spMax||10} or more ${r.spMax===3?'in this area ':''}scores 100.`,'Freckles and moles can look like spots: dismiss them in the Spots view.'],
  dry:['Dryness','After a light smoothing that removes camera noise, each point is compared with the skin two pixels away on each side. Flaky or rough skin makes lots of small brightness jumps; smooth skin has few. The average jump is the texture score.',r=>`Average jump is ${r.tex.toFixed(2)} brightness levels. 0.9 scores 0 and 3.5 scores 100.`,'Camera noise, sharpening filters and low light raise this.']};
-const LAYCOL={oil:[255,224,122],red:[255,59,92],tone:[155,107,255],blem:[255,47,208],dry:[79,180,255]};
+const LAYCOL={eye:[110,80,210],oil:[255,224,122],red:[255,59,92],tone:[155,107,255],blem:[255,47,208],dry:[79,180,255]};
 let layer='all',zsel=-1,yaw=0,pitch=0,sway=true,TEX=null,DRAWN=[];
 function makeTex(){
   const f=RES,W=f.W,H=f.H,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(f.cv,0,0);
@@ -612,13 +616,16 @@ function makeTex(){
   // smooth heat map: score each 12x12 cell, then blend between cells
   const acc=[...Array(gw*gh)].map(()=>({n:0,hi:0,r:0,dv:0,dn:0,sp:0,t:0}));
   for(let i=0;i<W*H;i++){if(!f.M[i])continue;const a=acc[((i/W|0)/G|0)*gw+((i%W)/G|0)];a.n++;a.hi+=f.HI[i];a.r+=f.R[i];a.sp+=f.SP[i];a.t+=f.TX[i];if(f.DV[i]>-9){a.dv+=Math.abs(f.DV[i]);a.dn++}}
-  const cell=acc.map(a=>{if(a.n<20)return 0;const sc=scOf({hi:a.hi/a.n,mR:a.r/a.n,cvTone:a.dn?a.dv/a.dn*1.25:0,sp:0,tex:a.t/a.n});delete sc.blem;if(layer==='blem')return 0;return layer==='all'?Math.max(...Object.values(sc)):sc[layer]});
+  const cell=acc.map(a=>{if(a.n<20)return 0;const sc=scOf({hi:a.hi/a.n,mR:a.r/a.n,cvTone:a.dn?a.dv/a.dn*1.25:0,sp:0,tex:a.t/a.n});delete sc.blem;delete sc.eye;if(layer==='blem'||layer==='eye')return 0;return layer==='all'?Math.max(...Object.values(sc)):sc[layer]});
+  const zs5=f.zones[5]?f.zones[5].sc.eye:0;
   const col=layer==='all'?[200,30,70]:LAYCOL[layer],gv=(gx,gy)=>cell[Math.min(gh-1,Math.max(0,gy))*gw+Math.min(gw-1,Math.max(0,gx))];
   const mix=(i,cl,a)=>{a=Math.min(1,a);p[i*4]+=(cl[0]-p[i*4])*a;p[i*4+1]+=(cl[1]-p[i*4+1])*a;p[i*4+2]+=(cl[2]-p[i*4+2])*a};
   for(let i=0;i<W*H;i++){if(!f.M[i])continue;const px=(i%W)/G-.5,py=(i/W|0)/G-.5,gx=Math.floor(px),gy=Math.floor(py),fx=px-gx,fy=py-gy;
     const v=gv(gx,gy)*(1-fx)*(1-fy)+gv(gx+1,gy)*fx*(1-fy)+gv(gx,gy+1)*(1-fx)*fy+gv(gx+1,gy+1)*fx*fy;
     if(v>.3)mix(i,col,(v-.3)/.7*.65);
-    if(zsel>=0&&f.Z[i]===zsel)mix(i,[255,255,255],.22);
+    if(layer==='all'&&f.Z[i]===5&&zs5>=.35)mix(i,[200,30,70],(zs5-.3)*.7);
+    if(layer==='eye'&&f.Z[i]===5)mix(i,LAYCOL.eye,.15+.55*zs5);
+    if(zsel>=0&&f.Z[i]===zsel)mix(i,[255,255,255],.35);
     if(layer==='oil'&&f.HI[i])mix(i,LAYCOL.oil,.8);
   }
   x.putImageData(im,0,0);
@@ -674,7 +681,7 @@ function howText(){
   if(RES&&layer==='blem')return spotsHTML();
   if(!RES)return'';
   if(zsel>=0){const z=RES.zones[zsel];if(!z)return`<h3 style="margin:0 0 6px">${ZN[zsel]}</h3><p>Not enough skin was visible here to measure it. A photo turned towards this side helps.</p>`;
-    return `<h3 style="margin:0 0 6px">${esc(ZN[zsel])}</h3>${z.views>1?`<p class="small mute">Combines ${z.views} photos.</p>`:''}<table class="ztab"><thead><tr><th>Measure</th><th>Score</th><th>What was counted</th></tr></thead><tbody>${Object.keys(METHOD).map(k=>`<tr><td>${METHOD[k][0]}</td><td class="num">${Math.round(z.sc[k]*100)}</td><td>${esc(METHOD[k][2](z.raw))}</td></tr>`).join('')}</tbody></table><p class="small mute" style="margin-top:8px">Tap a measure above to see how it is worked out, or tap another part of the face.</p>`}
+    return `<h3 style="margin:0 0 6px">${esc(ZN[zsel])}</h3>${z.views>1?`<p class="small mute">Combines ${z.views} photos.</p>`:''}<table class="ztab"><thead><tr><th>Measure</th><th>Score</th><th>What was counted</th></tr></thead><tbody>${Object.keys(METHOD).filter(k=>zsel===5?['eye','red','tone','blem'].includes(k):k!=='eye').map(k=>`<tr><td>${METHOD[k][0]}</td><td class="num">${Math.round(z.sc[k]*100)}</td><td>${esc(METHOD[k][2](z.raw))}</td></tr>`).join('')}</tbody></table><p class="small mute" style="margin-top:8px">Tap a measure above to see how it is worked out, or tap another part of the face.</p>`}
   if(layer==='all'){const un=RES.blobs.filter(b=>b.user===undefined&&b.conf<.6).length;return`${un?`<p class="howp" style="background:var(--card)"><b>${un} possible spot${un>1?'s need':' needs'} your check.</b> <button type="button" class="chip" id="gospots">Review spots</button></p>`:''}<p><b>Shaded areas</b> are where at least one measure scores above 30; the stronger the colour, the higher the score. Pink rings are spots; yellow dashed rings are unsure spots. <b>Drag</b> to turn the face, <b>tap</b> the forehead, nose, a cheek or the chin to see its numbers.</p><p class="small mute">A face-tracking model finds 478 points on your face [${refN('kart')}] [${refN('mpfl')}]. Only skin inside that face mesh is measured: eyes, brows, lips, hair and background are left out, and a standard skin-colour range [${refN('chai')}] removes hair or glasses that fall over the skin. The scoring thresholds were set for this tool and are not a clinically validated method. ${RES.sides?`Side photos used: ${RES.sides}.`:'Add photos turned to each side for better cheek readings.'}</p>`}
   const m=METHOD[layer];return`<h3 style="margin:0 0 6px">How ${m[0].toLowerCase()} is measured</h3><p>${esc(m[1])}</p><p><b>Your photo:</b> ${esc(m[2](RES.raw))}</p><p class="small mute">Watch out: ${esc(m[3])} Brightness formula from ITU-R BT.601 [${refN('bt601')}].</p>`;
 }
@@ -692,6 +699,7 @@ function qualHTML(){
 function showMap(){
   $('#mapwrap').hidden=!RES;$('#qual').hidden=!RES;if(!RES)return;$('#qual').innerHTML=qualHTML();
   $('#layers').innerHTML=[['all','All'],...Object.keys(METHOD).map(k=>[k,METHOD[k][0]])].map(([k,n])=>`<button type="button" class="chip" data-l="${k}" aria-pressed="${k===layer}">${k!=='all'?`<i style="background:rgb(${LAYCOL[k]})"></i>`:''}${n}</button>`).join('');
+  $('#areas').innerHTML=ZN.map((n,k)=>`<button type="button" class="chip" data-z="${k}" aria-pressed="${k===zsel}">${n.replace(' (left in photo)',' left').replace(' (right in photo)',' right')}</button>`).join('');
   makeTex();render3d();$('#how').innerHTML=howText();
 }
 {const cv=$('#v3d');let down=null,moved=0;
@@ -723,7 +731,7 @@ function profile(s,a){
   const w=s?(s.conf??1):0;
   const oil=s?(feelOil*(1-.4*w)+s.oil*.4*w):feelOil,dry=s?(feelDry*(1-.3*w)+s.dry*.3*w):feelDry;
   let type=a.sens===2?'sens':oil>.65?'oily':(a.feel==='tzone'||oil>.42)?'combo':dry>.5?'dry':'normal';
-  const c={blem:(s?s.blem*.7*w:0),red:(s?s.red*.7*w:0)+a.sens*.15,tone:(s?s.tone*.7*w:0),dehy:dry*.6,age:0,oil:oil*.6};
+  const c={blem:(s?s.blem*.7*w:0),red:(s?s.red*.7*w:0)+a.sens*.15,tone:(s?Math.max(s.tone*.7,(s.eye||0)*.6)*w:0),dehy:dry*.6,age:0,oil:oil*.6};
   for(const g of a.goals)c[g]+=.6;
   const all=Object.entries(c).filter(([k,v])=>k!=='age'||v>0).sort((x,y)=>y[1]-x[1]).map(([k])=>k);
   const focus=all.filter(k=>c[k]>.3);if(!focus.length)focus.push(all[0]);
@@ -752,7 +760,7 @@ function plan(t){
   const pm=pl.treats.filter(x=>x.p.w==='PM').map(x=>x.p.n);
   const pmSteps=[pl.cl.n,...(pm.length>1?[`${pm[0]} on odd nights, ${pm[1]} on even nights`]:pm),pl.mo.n];
   const retin=pl.treats.some(x=>/retin/i.test(x.p.n)),acid=pl.treats.some(x=>/acid|peel|blemish/i.test(x.p.ing.join(' ')+x.p.n)&&x.p.w==='PM');
-  const tips=[pm.length?'Start night actives 2 to 3 times a week and build up over a month.':'',retin?'Retinoids make skin more sun-sensitive: daily SPF is not optional.':'',acid&&retin?'Never use the acid and the retinoid on the same night.':'','Apply thinnest to thickest: watery serums before creams, SPF last in the morning.','Give it 8 to 12 weeks before judging results.'].filter(Boolean);
+  const tips=[pm.length?'Start night actives 2 to 3 times a week and build up over a month.':'',retin?'Retinoids make skin more sun-sensitive: daily SPF is not optional.':'',acid&&retin?'Never use the acid and the retinoid on the same night.':'','Apply thinnest to thickest: watery serums before creams, SPF last in the morning.',(scores&&scores.eye>=.4)?'Dark circles: your tone serum can go gently on the under-eye bone (not the lash line), never a retinoid or acid there at first. Daily SPF, sleep and allergy care help; ask a doctor if they appear suddenly.':'','Give it 8 to 12 weeks before judging results.'].filter(Boolean);
   return `<div class="card">
   <div class="ph"><h3 style="margin:0">${TIERS[t]} plan</h3><span class="total">${money(total)}</span></div>
   <p class="small mute">Approximate total for one of each product, usually 2 to 3 months of use.</p>
@@ -811,6 +819,7 @@ $('#meters').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)retur
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tier=+b.id.slice(3);render()});
 $('#tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;tier=(tier+(e.key==='ArrowRight'?1:2))%3;render();$('#tab'+tier).focus()});
 $('#quiz').addEventListener('change',()=>{if(!$('#results').hidden)render()});
+$('#areas').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;const k=+b.dataset.z;zsel=zsel===k?-1:k;if(layer==='blem')layer='all';sway=false;yaw=k===2?-.55:k===3?.55:0;pitch=k===0?.15:k===4?-.15:0;showMap()});
 $('#layers').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;layer=b.dataset.l;zsel=-1;bsel=-1;pendingMark=null;showMap()});
 $('#plan').addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!b)return;phase=+b.dataset.ph;render()});
 $('#reflist').innerHTML=REFS.map((r,i)=>`<li id="ref${i+1}">${esc(r[1])} <a href="${esc(refUrl(r))}">${/^https:/.test(r[2])?'Read it':'Find on PubMed'}</a></li>`).join('');
