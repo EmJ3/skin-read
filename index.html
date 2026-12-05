@@ -82,6 +82,8 @@ a.ref{color:var(--rose);font-weight:700;font-size:12px;text-decoration:none;bord
 #lring.good{stroke:#7be495;stroke-dasharray:none}.camrow{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px;font-size:14px}.camrow select{font:16px Figtree,sans-serif;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;max-width:240px}
 .lprompt{text-align:center;font:600 19px Figtree,sans-serif;margin:12px 0 6px}
 .ldots{display:flex;gap:8px;justify-content:center;margin-bottom:10px}.ldots span{padding:3px 10px;border-radius:999px;background:var(--blush);font-size:13px}.ldots span.on{background:var(--rose);color:#fff}
+.qok{color:#2f8f4e;font-weight:700}.qmid{color:#b7791f;font-weight:700}.qbad{color:var(--rose);font-weight:700}
+#qual{margin:12px 0}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){#results{animation:up .5s ease}@keyframes up{from{opacity:0;transform:translateY(12px)}}}
 </style></head><body>
@@ -147,6 +149,7 @@ a.ref{color:var(--rose);font-weight:700;font-size:12px;text-decoration:none;bord
 <div class="type" id="stype"></div>
 <p id="ssum" style="margin-top:8px"></p>
 <h3 style="margin-top:18px">What we measured</h3>
+<div id="qual" class="howp" hidden></div>
 <div id="mapwrap" hidden><p class="small mute">Your face in 3D, with the background removed. Drag to turn it, tap an area to see its numbers.</p>
 <div class="viewer"><canvas id="v3d" aria-label="3D view of your face with problem areas shaded"></canvas></div>
 <div class="row" id="views" style="margin-top:10px"><button type="button" class="chip" data-y="-0.7">Left side</button><button type="button" class="chip" data-y="0">Front</button><button type="button" class="chip" data-y="0.7">Right side</button></div>
@@ -491,7 +494,22 @@ function analyseShot(s,FL){
   // rasterise: mesh mask and zone ids
   const mk=document.createElement('canvas');mk.width=W;mk.height=H;const m=mk.getContext('2d');
   for(const t of tris){if(!t.skin)continue;m.fillStyle=`rgb(${(t.z+2)*40},0,0)`;m.beginPath();m.moveTo(...P[t.v[0]].slice(0,2));m.lineTo(...P[t.v[1]].slice(0,2));m.lineTo(...P[t.v[2]].slice(0,2));m.closePath();m.fill();m.strokeStyle=m.fillStyle;m.lineWidth=.6;m.stroke()}
-  const md=m.getImageData(0,0,W,H).data,d=x.getImageData(0,0,W,H).data,N=W*H;
+  const md=m.getImageData(0,0,W,H).data,N=W*H;
+  // --- photo corrections: colour cast from the eye whites, then exposure ---
+  const Q={facePx:Math.round(x1-x0)},id0=x.getImageData(0,0,W,H),d=id0.data;
+  {const ek=document.createElement('canvas');ek.width=W;ek.height=H;const e=ek.getContext('2d');e.fillStyle='#fff';
+   for(const t of tris){if(t.fill&&eye.has(t.v[0])&&eye.has(t.v[1])){e.beginPath();e.moveTo(P[t.v[0]][0],P[t.v[0]][1]);e.lineTo(P[t.v[1]][0],P[t.v[1]][1]);e.lineTo(P[t.v[2]][0],P[t.v[2]][1]);e.closePath();e.fill()}}
+   e.globalCompositeOperation='destination-out';
+   for(const [c0,a] of [[468,469],[473,474]])if(P[a]){const r=Math.hypot(P[a][0]-P[c0][0],P[a][1]-P[c0][1])*1.2;e.beginPath();e.arc(P[c0][0],P[c0][1],r,0,7);e.fill()}
+   const ed=e.getImageData(0,0,W,H).data,px=[];for(let i=0;i<N;i++)if(ed[i*4+3]>200)px.push([d[i*4],d[i*4+1],d[i*4+2]]);
+   px.sort((a,b)=>(b[0]+b[1]+b[2])-(a[0]+a[1]+a[2]));const top=px.slice(0,px.length>>1);let g=[1,1,1];
+   if(top.length>=25){const mm=[0,1,2].map(j=>top.reduce((a,p)=>a+p[j],0)/top.length),gr=(mm[0]+mm[1]+mm[2])/3,tgt=[gr*1.03,gr,gr*.97]; // eye whites are slightly warm in life
+     g=mm.map((v,j)=>Math.max(.75,Math.min(1.35,tgt[j]/(v||1))))}
+   Q.wb=g;Q.whites=top.length>=25;
+   const ls=[];let clip=0,mc=0;for(let i=0;i<N;i++)if(md[i*4+3]>=128){mc++;if(Math.max(d[i*4],d[i*4+1],d[i*4+2])>=250)clip++;if(i%2===0)ls.push(.299*d[i*4]*g[0]+.587*d[i*4+1]*g[1]+.114*d[i*4+2]*g[2])}
+   ls.sort((a,b)=>a-b);const med=ls[ls.length>>1]||128;Q.med0=med;Q.clip=clip/(mc||1);Q.ex=Math.max(.6,Math.min(1.8,150/med));
+   for(let i=0;i<N;i++)for(let j=0;j<3;j++)d[i*4+j]=d[i*4+j]*g[j]*Q.ex;
+   x.putImageData(id0,0,0)}
   const L=new Float32Array(N),R=new Float32Array(N),M=new Uint8Array(N),Z=new Int8Array(N).fill(-1),C=new Uint8Array(N);
   let mesh=0,col=0;
   for(let i=0;i<N;i++){if(md[i*4+3]<128)continue;mesh++;const r=d[i*4],g=d[i*4+1],b=d[i*4+2];
@@ -512,7 +530,16 @@ function analyseShot(s,FL){
   const HI=new Uint8Array(N),SP=new Uint8Array(N),TX=new Float32Array(N),DV=new Float32Array(N).fill(-9);
   let hi=0,tex=0,tn=0;
   for(let i=0;i<N;i++)if(M[i]&&L[i]>hiT){HI[i]=1;hi++}
-  for(let yy=1;yy<H-1;yy++)for(let xx=1;xx<W-1;xx++){const i=yy*W+xx;if(!M[i])continue;TX[i]=Math.abs(L[i]-(L[i-1]+L[i+1]+L[i-W]+L[i+W])/4);tex+=TX[i];tn++}
+  // light blur removes sensor noise and JPEG blocks; texture is then measured at a fixed scale on the face, not per camera pixel
+  const LB=new Float32Array(N);for(let yy=1;yy<H-1;yy++)for(let xx=1;xx<W-1;xx++){const i=yy*W+xx;LB[i]=(L[i]*4+L[i-1]+L[i+1]+L[i-W]+L[i+W]+(L[i-W-1]+L[i-W+1]+L[i+W-1]+L[i+W+1])*.5)/10}
+  const nz=[];let lap=0,lapS=0,ln=0;
+  for(let yy=2;yy<H-2;yy++)for(let xx=2;xx<W-2;xx++){const i=yy*W+xx;if(!M[i])continue;
+    TX[i]=Math.abs(LB[i]-(LB[i-2]+LB[i+2]+LB[i-2*W]+LB[i+2*W])/4);tex+=TX[i];tn++;
+    if((i&3)===0)nz.push(Math.abs(L[i]-LB[i]));const lp=LB[i-1]+LB[i+1]+LB[i-W]+LB[i+W]-4*LB[i];lap+=lp;lapS+=lp*lp;ln++}
+  nz.sort((a,b)=>a-b);Q.noise=(nz[nz.length>>1]||0)*1.48;Q.sharp=ln?lapS/ln-(lap/ln)**2:0;Q.grad=Math.hypot(pl[1],pl[2])/(mL||1);
+  {const f=(v,lo,hi,a,b)=>v<lo?a:v<hi?b:1;
+   Q.parts={res:f(Q.facePx,180,300,.55,.8),sharp:f(Q.sharp,2,6,.6,.85),noise:Q.noise>6?.7:Q.noise>3.5?.88:1,exp:(Q.med0<70||Q.med0>215)?.7:Q.clip>.05?.8:1,light:Q.grad>.5?.75:Q.grad>.3?.9:1,white:Q.whites?1:.9};
+   Q.conf=Math.max(.3,Object.values(Q.parts).reduce((a,b)=>a*b,1))}
   const B=14,bl=[];let spots=0,sn=0;
   for(let by=0;by+B<=H;by+=B)for(let bx=0;bx+B<=W;bx+=B){let c=0,s1=0,sr=0;
     let s2=0;for(let yy=by;yy<by+B;yy++)for(let xx=bx;xx<bx+B;xx++){const i=yy*W+xx;if(M[i]){c++;s1+=L[i];s2+=LF[i];sr+=R[i]}}
@@ -522,23 +549,23 @@ function analyseShot(s,FL){
   for(const [bx,by,l] of bl)for(let yy=by;yy<by+B;yy++)for(let xx=bx;xx<bx+B;xx++)DV[yy*W+xx]=(l-bm)/bm;
   const zr=ZN.map((_,q)=>{let c=0,h=0,sp=0,r=0,t=0,dv=0,dn=0;for(let i=0;i<N;i++){if(!M[i]||Z[i]!==q)continue;c++;h+=HI[i];sp+=SP[i];r+=R[i];t+=TX[i];if(DV[i]>-9){dv+=Math.abs(DV[i]);dn++}}
     return c<150?null:{hi:h/c,mR:r/c,cvTone:dn?dv/dn*1.25:0,sp:sp/c,tex:t/c,n:c}});
-  return{W,H,cv,P,tris,M,Z,L,R,HI,SP,TX,DV,mR,raw:{hi:hi/n,mR,cvTone:cvT,sp:spots/(sn||1),tex:tex/(tn||1),n},zr};
+  return{Q,W,H,cv,P,tris,M,Z,L,R,HI,SP,TX,DV,mR,raw:{hi:hi/n,mR,cvTone:cvT,sp:spots/(sn||1),tex:tex/(tn||1),n},zr};
 }
-const scOf=r=>({oil:clamp(r.hi/.035),red:clamp((r.mR-.40)/.08),tone:clamp((r.cvTone-.08)/.17),blem:clamp(r.sp/.025),dry:clamp((r.tex-1.5)/5)});
+const scOf=r=>({oil:clamp(r.hi/.035),red:clamp((r.mR-.40)/.08),tone:clamp((r.cvTone-.08)/.17),blem:clamp(r.sp/.025),dry:clamp((r.tex-.9)/2.6)});
 async function analyseAll(){
   if(!SHOTS.front)return null;const d=await getDet(),f=analyseShot(SHOTS.front,d.FL);if(!f)return null;
   const sides=['left','right'].map(k=>SHOTS[k]&&analyseShot(SHOTS[k],d.FL)).filter(Boolean);
   f.zones=ZN.map((_,q)=>{const parts=[f.zr[q],...sides.map(s=>s.zr[q])].filter(Boolean);if(!parts.length)return null;
     const n=parts.reduce((a,b)=>a+b.n,0),raw={n};for(const key of ['hi','mR','cvTone','sp','tex'])raw[key]=parts.reduce((a,b)=>a+b[key]*b.n,0)/n;
     return{raw,sc:scOf(raw),views:parts.length}});
-  f.sides=sides.length;RES=f;return scOf(f.raw);
+  f.sides=sides.length;f.conf=Math.min(1,f.Q.conf+(sides.length?.05*sides.length:0));RES=f;const out=scOf(f.raw);out.conf=f.conf;return out;
 }
 const METHOD={
  oil:['Shine','Every pixel is turned into a brightness value (0.299×red + 0.587×green + 0.114×blue, the standard video formula). Skin pixels much brighter than your average skin (more than 2 standard deviations above it, and at least 200 out of 255) count as shine highlights.',r=>`${(r.hi*100).toFixed(1)}% of skin pixels are highlights. 3.5% or more scores 100.`,'Flash, sweat and moisturiser also make highlights.'],
  red:['Redness','For each skin pixel we work out red\'s share of the colour (red ÷ (red + green + blue)). Neutral skin sits near 0.40; the redder the average, the higher the score.',r=>`Average red share is ${r.mR.toFixed(3)}. 0.40 scores 0 and 0.48 scores 100.`,'Warm indoor lights and deeper skin tones shift this, so compare photos taken in the same light.'],
  tone:['Uneven tone','The skin is split into small squares (12 × 12 pixels) and each square\'s average brightness is compared with the face average. Broad lighting differences across the face are removed first, then a bigger spread between squares means patchier tone, such as dark spots or uneven colour.',r=>`Brightness varies by ${(r.cvTone*100).toFixed(1)}% between squares. 8% scores 0 and 25% scores 100.`,'Shadows from side lighting look like uneven tone, so face a window.'],
  blem:['Spots','A pixel counts as a possible spot when it is both redder (by 3 points of red share) and darker (by 8 brightness levels, averaged over the pixel and its neighbours) than the square of skin around it, which is how a red bump or mark differs from its surroundings.',r=>`${(r.sp*100).toFixed(2)}% of skin pixels look like spots. 2.5% or more scores 100.`,'Freckles, moles and stubble can be counted as spots.'],
- dry:['Dryness','Each pixel is compared with the average of its four neighbours. Flaky or rough skin makes lots of small brightness jumps; smooth skin has few. The average jump is the texture score.',r=>`Average jump is ${r.tex.toFixed(2)} brightness levels. 1.5 scores 0 and 6.5 scores 100.`,'Camera noise, sharpening filters and low light raise this.']};
+ dry:['Dryness','After a light smoothing that removes camera noise, each point is compared with the skin two pixels away on each side. Flaky or rough skin makes lots of small brightness jumps; smooth skin has few. The average jump is the texture score.',r=>`Average jump is ${r.tex.toFixed(2)} brightness levels. 0.9 scores 0 and 3.5 scores 100.`,'Camera noise, sharpening filters and low light raise this.']};
 const LAYCOL={oil:[255,224,122],red:[255,59,92],tone:[155,107,255],blem:[255,47,208],dry:[79,180,255]};
 let layer='all',zsel=-1,yaw=0,pitch=0,sway=true,TEX=null,DRAWN=[];
 function makeTex(){
@@ -592,8 +619,19 @@ function howText(){
   if(layer==='all')return`<p><b>Shaded areas</b> are where at least one measure scores above 30; the stronger the colour, the higher the score. <b>Drag</b> to turn the face, <b>tap</b> the forehead, nose, a cheek or the chin to see its numbers.</p><p class="small mute">A face-tracking model finds 478 points on your face [${refN('kart')}] [${refN('mpfl')}]. Only skin inside that face mesh is measured: eyes, brows, lips, hair and background are left out, and a standard skin-colour range [${refN('chai')}] removes hair or glasses that fall over the skin. The scoring thresholds were set for this tool and are not a clinically validated method. ${RES.sides?`Side photos used: ${RES.sides}.`:'Add photos turned to each side for better cheek readings.'}</p>`;
   const m=METHOD[layer];return`<h3 style="margin:0 0 6px">How ${m[0].toLowerCase()} is measured</h3><p>${esc(m[1])}</p><p><b>Your photo:</b> ${esc(m[2](RES.raw))}</p><p class="small mute">Watch out: ${esc(m[3])} Brightness formula from ITU-R BT.601 [${refN('bt601')}].</p>`;
 }
+function qualHTML(){
+  const Q=RES.Q,P=Q.parts,ok=v=>v>=1?'<span class="qok">Good</span>':v>=.8?'<span class="qmid">Fair</span>':'<span class="qbad">Poor</span>',pct=v=>Math.round((v-1)*100);
+  const rows=[
+   ['Colour',Q.whites?`Colour cast corrected using the whites of your eyes (red ${pct(Q.wb[0])>0?'+':''}${pct(Q.wb[0])}%, green ${pct(Q.wb[1])>0?'+':''}${pct(Q.wb[1])}%, blue ${pct(Q.wb[2])>0?'+':''}${pct(Q.wb[2])}%).`:'Eye whites not visible enough to correct colour; warm or cool lights may skew redness.',P.white],
+   ['Brightness',`Skin brightness was ${Math.round(Q.med0)} out of 255 and was normalised to 150${Q.clip>.05?`; ${Math.round(Q.clip*100)}% of the skin was blown out to white`:''}.`,P.exp],
+   ['Lighting',Q.grad>.3?'One side of your face is much brighter. The broad difference is removed, but face a window for a better read.':'Light is fairly even across your face.',P.light],
+   ['Sharpness',P.sharp<1?'The photo is a little blurry, which hides texture and small spots.':'Sharp enough to see texture.',P.sharp],
+   ['Detail',`Your face is ${Q.facePx} pixels wide in the photo${P.res<1?'; move closer or use a better camera for fine detail':''}.`,P.res],
+   ['Noise',P.noise<1?'Grainy image (low light or small camera). Noise is smoothed out before measuring.':'Low camera noise. A light smoothing removes what there is.',P.noise]];
+  return `<h3 style="margin:0 0 4px">Photo quality: ${Math.round(RES.conf*100)}% confidence</h3><p class="small mute">Each photo is corrected before measuring, so results depend less on your camera. Lower confidence means your answers count for more than the photo.</p><table class="ztab"><tbody>${rows.map(r=>`<tr><td><b>${r[0]}</b></td><td>${ok(r[2])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>`;
+}
 function showMap(){
-  $('#mapwrap').hidden=!RES;if(!RES)return;
+  $('#mapwrap').hidden=!RES;$('#qual').hidden=!RES;if(!RES)return;$('#qual').innerHTML=qualHTML();
   $('#layers').innerHTML=[['all','All'],...Object.keys(METHOD).map(k=>[k,METHOD[k][0]])].map(([k,n])=>`<button type="button" class="chip" data-l="${k}" aria-pressed="${k===layer}">${k!=='all'?`<i style="background:rgb(${LAYCOL[k]})"></i>`:''}${n}</button>`).join('');
   makeTex();render3d();$('#how').innerHTML=howText();
 }
@@ -615,9 +653,10 @@ const TIERWHY=['the cheapest proven option for this job','a step up in texture o
 function answers(){const f=new FormData($('#quiz'));return{feel:f.get('feel'),sens:+f.get('sens'),goals:f.getAll('goal'),preg:f.get('preg')==='1'}}
 function profile(s,a){
   const feelOil={oily:.85,tzone:.55,ok:.25,tight:.05}[a.feel],feelDry={oily:0,tzone:.1,ok:.2,tight:.85}[a.feel];
-  const oil=s?(feelOil*.6+s.oil*.4):feelOil,dry=s?(feelDry*.7+s.dry*.3):feelDry;
+  const w=s?(s.conf??1):0;
+  const oil=s?(feelOil*(1-.4*w)+s.oil*.4*w):feelOil,dry=s?(feelDry*(1-.3*w)+s.dry*.3*w):feelDry;
   let type=a.sens===2?'sens':oil>.65?'oily':(a.feel==='tzone'||oil>.42)?'combo':dry>.5?'dry':'normal';
-  const c={blem:(s?s.blem*.7:0),red:(s?s.red*.7:0)+a.sens*.15,tone:(s?s.tone*.7:0),dehy:dry*.6,age:0,oil:oil*.6};
+  const c={blem:(s?s.blem*.7*w:0),red:(s?s.red*.7*w:0)+a.sens*.15,tone:(s?s.tone*.7*w:0),dehy:dry*.6,age:0,oil:oil*.6};
   for(const g of a.goals)c[g]+=.6;
   const all=Object.entries(c).filter(([k,v])=>k!=='age'||v>0).sort((x,y)=>y[1]-x[1]).map(([k])=>k);
   const focus=all.filter(k=>c[k]>.3);if(!focus.length)focus.push(all[0]);
