@@ -48,6 +48,13 @@ fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:700;margin-bottom
 .ph .p{white-space:nowrap;font-weight:700;flex:none}
 .step{font-size:13px;color:var(--rose);font-weight:700}
 .ing{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1.5px solid var(--line);padding:5px;border-radius:999px;margin:22px 0 6px}.mode{border:0;background:transparent;border-radius:999px;min-height:48px;font:700 16px Figtree,sans-serif;color:var(--ink);cursor:pointer}.mode[aria-selected=true]{background:var(--rose);color:#fff}
+.stylebar{margin:0 0 14px}.stylebar .mchips{margin-top:6px}.stylebar p{margin:8px 0 0}.stag{display:inline-block;font:700 11px Figtree,sans-serif;letter-spacing:.02em;padding:2px 7px;border-radius:999px;background:var(--blush);color:var(--rose);vertical-align:2px}.stag.off{background:transparent;border:1px dashed var(--line);color:var(--mute,#777);font-weight:600}
+.mread{display:grid;gap:14px}.mread>div{border-top:1px solid var(--line);padding-top:10px}.mread>div:first-child{border-top:0;padding-top:0}.mval{float:right;font-weight:700;color:var(--rose)}.mchips{display:flex;flex-wrap:wrap;gap:6px}.mchips .chip{min-height:36px;padding:0 12px;font-size:13px}
+.cmp{margin-top:8px;border:1px solid var(--line);border-radius:12px;padding:2px 12px 10px}.cmp summary{font-size:14px}.rate{display:inline-block;margin-left:6px;background:var(--blush);border-radius:999px;padding:2px 9px;font-size:13px}
+.orow{border-top:1px solid var(--line);padding:9px 0}.orow:first-of-type{border-top:0}.orow.on b{color:var(--rose)}.pick{white-space:nowrap;font-size:12px;background:var(--rose);color:#fff;border-radius:999px;padding:1px 8px;font-weight:600}
+.sbar{position:relative;height:10px;background:var(--blush);border-radius:999px;margin:6px 40px 4px 0}.sbar i{position:absolute;inset:0 auto 0 0;background:var(--rose);border-radius:999px}.sbar b{position:absolute;right:-38px;top:-5px;font-size:13px}
+.parts{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mute)}.parts b{color:var(--ink)}
 .ing span{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--blush)}
 .routine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .routine ol{margin:0;padding-left:1.2em}.routine li{margin:4px 0}
@@ -67,7 +74,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}th{text-align:left;fo
 .sched .on{color:var(--rose);font-weight:700}
 .apply{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;border-top:1px solid var(--line);padding:14px 0}.apply:first-of-type{border-top:0}
 .facepic{width:120px;height:140px}:root{--skin:light-dark(#f6dccf,#6b4a3e)}
-.apply dl{margin:0;font-size:14.5px}.apply dt{font-weight:700;color:var(--rose);font-size:13px;margin-top:6px}.apply dd{margin:0}
+.apply dl,.mdl{margin:0;font-size:14.5px}.apply dt,.mdl dt{font-weight:700;color:var(--rose);font-size:13px;margin-top:6px}.apply dd,.mdl dd{margin:0}.sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;border:1px solid var(--line);vertical-align:-1px}#mstepchips{margin:10px 0 0}
 .freq{font-size:13.5px;background:var(--blush);border-radius:10px;padding:6px 10px;margin-top:8px}
 a.ref{color:var(--rose);font-weight:700;font-size:12px;text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:0 4px;margin-right:2px}
 .refs{font-size:13.5px;padding-left:1.4em}.refs li{margin:6px 0;scroll-margin-top:20px}.refs a{color:var(--rose);overflow-wrap:anywhere}
@@ -134,6 +141,7 @@ a.ref{color:var(--rose);font-weight:700;font-size:12px;text-decoration:none;bord
 <label class="opt"><input type="checkbox" name="goal" value="blem"><span>Breakouts</span></label>
 <label class="opt"><input type="checkbox" name="goal" value="red"><span>Redness</span></label>
 <label class="opt"><input type="checkbox" name="goal" value="tone"><span>Dark spots, uneven tone</span></label>
+<label class="opt"><input type="checkbox" name="goal" value="eye"><span>Dark circles</span></label>
 <label class="opt"><input type="checkbox" name="goal" value="age"><span>Fine lines</span></label>
 <label class="opt"><input type="checkbox" name="goal" value="dehy"><span>Dullness, dehydration</span></label>
 <label class="opt"><input type="checkbox" name="goal" value="oil"><span>Shine, pores</span></label></div></fieldset>
@@ -161,10 +169,23 @@ a.ref{color:var(--rose);font-weight:700;font-size:12px;text-decoration:none;bord
 <p class="small mute">Photo reads are estimates that shift with lighting and camera. If one looks wrong, drag it and the plans update.</p>
 <div id="meters"></div>
 </div>
+<div class="modes" role="tablist" id="modes" aria-label="Skincare or makeup"><button type="button" class="mode" role="tab" data-m="skin" aria-selected="true">Skincare</button><button type="button" class="mode" role="tab" data-m="makeup" aria-selected="false">Makeup</button></div>
+<div class="stylebar"><b class="small">Product style</b><div class="mchips" id="styles"></div><p class="small mute" id="stynote" hidden></p></div>
+<div id="skinpane">
 <h2>3. Your three routines</h2>
 <p class="small" id="shopline" style="margin:-4px 0 12px"></p>
 <div class="tabs" role="tablist" id="tabs"></div>
 <div id="plan"></div>
+</div>
+<div id="makeuppane" hidden>
+<h2>3. Your makeup</h2>
+<p class="small" id="mshopline" style="margin:-4px 0 12px"></p>
+<div id="mread"></div>
+<div class="card"><h3 style="margin-top:0">Your look</h3><div class="mchips" id="mlook"></div><p class="small" id="mlooknote" style="margin:8px 0 0"></p></div>
+<h3>Three kits, rated for you</h3>
+<div class="tabs" role="tablist" id="mtabs"></div>
+<div id="mplan"></div>
+</div>
 <div class="note"><b>Not medical advice.</b> This tool reads surface colour and shine from one photo, so it can be wrong, and it can't diagnose conditions like rosacea, eczema or acne that needs treatment. See a dermatologist or doctor for painful, spreading or persistent skin problems. Patch test each new product on your jaw for 2 to 3 days first. Prices are approximate local list prices and change often, so check before you buy.</div>
 <div class="card" id="sources"><h2 style="margin-top:0">Sources</h2><p class="small mute">Studies and guidelines behind the ingredient explanations, schedules and application steps. Study links open a PubMed search for the title. Product descriptions come from each brand's own information.</p><ol class="refs" id="reflist"></ol></div>
 </section>
@@ -178,7 +199,7 @@ const clamp=v=>Math.max(0,Math.min(1,v));
 let photo=null,scores=null,tier=1,phase=0;
 const ctry=()=>new FormData(document.querySelector('#quiz')).get('ctry')||'AU';
 const LABEL={oil:'Shine',red:'Redness',tone:'Uneven tone',eye:'Dark circles',blem:'Spots',dry:'Dryness'};
-const CONCERN={blem:'breakouts',red:'redness',tone:'uneven tone and dark spots',dehy:'dehydration and dullness',age:'fine lines',oil:'shine and visible pores'};
+const CONCERN={eye:'dark circles',blem:'breakouts',red:'redness',tone:'uneven tone and dark spots',dehy:'dehydration and dullness',age:'fine lines',oil:'shine and visible pores'};
 const TIERS=['Budget','Mid-range','Premium'];
 
 // Prices: [US $, AU A$, UK £]; null = not sold there. Approximate list prices.
@@ -214,7 +235,37 @@ const BASE=[
 ['spf',1,'Ultra Violette Queen Screen SPF 50+',[38,49,36],['normal','dry'],['Broad-spectrum filters','Hydrating serum base'],'A glowy serum sunscreen from Australia that feels like skincare.','spfc','An Australian brand built around making SPF 50+ feel like a serum, so you want to wear it daily.'],
 ['spf',2,'Supergoop! Unseen Sunscreen',[38,54,32],['oily','combo','normal','dry'],['Clear chemical filters','Red algae'],'Invisible, velvety gel that doubles as a makeup primer. The best SPF is the one you will wear every day.','spfc','A clear, primer-like gel that works under makeup and on all skin tones. Proof that the priciest SPF is not always the best.'],
 ['spf',2,'ISDIN Eryfotona Actinica SPF 50+',[65,null,null],['sens'],['Zinc oxide','DNA repairsomes'],'Lightweight mineral fluid with very high protection, gentle on reactive skin.','spfm','Mineral protection with enzymes designed to help repair sun damage, in a light fluid.'],
-['spf',2,'Ultra Violette Lean Screen SPF 50+ Mattifying Zinc',[null,52,36],['sens'],['Zinc oxide','Mattifying finish'],'A zinc sunscreen with a soft matte finish, gentle on reactive skin.','spfm','Zinc-only protection in an elegant matte finish, avoiding the chemical filters that sting some sensitive skin.']
+['spf',2,'Ultra Violette Lean Screen SPF 50+ Mattifying Zinc',[null,52,36],['sens'],['Zinc oxide','Mattifying finish'],'A zinc sunscreen with a soft matte finish, gentle on reactive skin.','spfm','Zinc-only protection in an elegant matte finish, avoiding the chemical filters that sting some sensitive skin.'],
+['cleanser',0,'Simple Kind to Skin Moisturising Facial Wash',[9,10,4],['normal','dry','sens'],['Pro-vitamin B5','Vitamin E','Free of perfume and dyes'],'A soap-free, perfume-free gel that cleans without tightness.','gentle','A very low-cost, perfume-free wash with skin-conditioning vitamins. Good for normal skin that just needs a gentle clean.'],
+['cleanser',1,'Avène Tolerance Extremely Gentle Cleanser',[28,35,17],['dry','sens','normal'],['Thermal spring water','Glycerin','Sterile, preservative-free formula'],'A no-rinse cleansing lotion made for very reactive skin.','gentle','Packed so it stays sterile without preservatives, which takes out another common irritant. Can be wiped off without water.'],
+["cleanser",1,"Paula's Choice CLEAR Pore Normalizing Cleanser",[20,36,20],['oily','combo'],['Salicylic acid 0.5%','Mild surfactants'],'A gentle foaming wash with a little salicylic acid to keep pores clear.','zinc','The low dose of salicylic acid works on pores during the short time it sits on skin, without the dryness of stronger acne washes.'],
+['cleanser',2,'Dermalogica Special Cleansing Gel',[44,66,36],['oily','combo','normal'],['Quillaja saponaria (soap bark)','Soap-free gel'],'A soap-free gel that foams lightly and rinses clean without tightness.','gentle','A salon classic: soap-free foaming agents from plant bark clean thoroughly yet feel soft, so it suits most skin types.'],
+['cleanser',2,'Eve Lom Cleanser',[80,110,60],['dry','normal'],['Mineral oil','Cocoa butter','Eucalyptus and clove oils'],'A rich balm massaged in and removed with a hot muslin cloth, which melts makeup and sunscreen.','occ','The balm-and-cloth ritual gives a very thorough, nourishing cleanse for dry skin. It contains essential oils, so it is not for reactive skin.'],
+['moist',0,'Neutrogena Hydro Boost Water Gel',[22,30,15],['oily','combo','normal'],['Hyaluronic acid','Glycerin','Gel texture'],'Oil-free water gel that hydrates without weight.','hum','A light gel that sinks in quickly and layers well under sunscreen and makeup.'],
+['moist',2,'Tatcha The Dewy Skin Cream',[72,115,66],['dry','normal'],['Japanese purple rice','Okinawa algae','Hyaluronic acid'],'A rich cream that gives dry skin a plump, dewy finish.','occ','A cushiony cream with antioxidant-rich rice and algae. Feels luxurious and leaves a glow rather than shine.'],
+['spf',0,'CeraVe AM Facial Moisturizing Lotion SPF 30',[19,25,16],['normal','dry','combo'],['Ceramides','Niacinamide','Broad-spectrum filters'],'Moisturiser and SPF in one step, with ceramides for the barrier.','spfc','Combines a light moisturiser with sunscreen, so simple routines can skip a step. SPF 30 is the minimum: apply generously.'],
+['spf',1,'Avène Very High Protection Ultra Fluid SPF 50+',[null,35,20],['oily','combo','sens'],['Broad-spectrum filters','Thermal spring water','Fragrance-free'],'A fluid SPF made for sensitive skin that does not leave a white cast.','spfc','A light fluid tested on sensitive skin, with filters chosen for high UVA protection.'],
+['spf',2,'Shiseido Ultimate Sun Protector Lotion SPF 50+',[49,65,38],['oily','combo','normal','dry'],['Broad-spectrum filters','Water and sweat-activated film'],'A long-wearing SPF whose film gets stronger with water and sweat.','spfc','Chosen when you spend time outdoors: its protective film strengthens with heat and sweat, and it wears well under makeup.']
+,['cleanser',0,'COSRX Low pH Good Morning Gel Cleanser',[12,20,11],['oily','combo','normal'],['Betaine salicylate (mild BHA)','Tea tree oil','pH about 5'],'A Korean gel cleanser kept close to skin\'s own pH, so it cleans without the tight feel.','gentle','Low-pH cleansers disturb the barrier less than high-pH soaps. The tiny amount of BHA and tea tree also suits skin that gets shiny or breaks out.']
+,['cleanser',0,'Round Lab 1025 Dokdo Cleanser',[14,25,13],['normal','dry','sens'],['Deep-sea water','Panthenol','Allantoin'],'A mild Korean foam with soothing panthenol, gentle enough for dry or reactive skin.','gentle','Mild surfactants and calming panthenol and allantoin, so it cleans without stripping.']
+,['cleanser',1,'Banila Co Clean It Zero Cleansing Balm Original',[22,35,19],['normal','dry','combo'],['Plant oils','Papaya extract','Vitamin C'],'A Korean cleansing balm that melts sunscreen and makeup in the first step of a double cleanse.','gentle','Oils dissolve oily sunscreen and makeup better than water-based cleansers. Rinse well, or follow with a gentle foam if you wear heavy makeup.']
+,['cleanser',2,'Sulwhasoo Gentle Cleansing Foam',[40,60,35],['normal','dry','sens'],['Ginseng','Amino acid surfactants'],'A luxurious Korean foam with very mild amino-acid cleansers.','gentle','Amino-acid surfactants are among the mildest available. The ginseng is mostly about the experience.']
+,['cleanser',2,'SK-II Facial Treatment Gentle Cleanser',[75,100,60],['oily','combo','normal'],['Pitera (galactomyces ferment)','Amino acid surfactants'],'A Japanese cream foam that cleans thoroughly but softly.','gentle','You pay for the brand and the texture; the cleansing itself is similar to cheaper gentle foams.']
+,['moist',0,'Illiyoon Ceramide Ato Concentrate Cream',[17,30,16],['dry','sens','normal'],['Ceramides','Glycerin','Squalane'],'A Korean barrier cream that is rich but not greasy, made for dry and easily irritated skin.','cer','Ceramide-based, fragrance-free and very good value per millilitre.']
+,['moist',0,'COSRX Oil-Free Ultra-Moisturizing Lotion with Birch Sap',[20,30,17],['oily','combo'],['Birch sap','Hyaluronic acid','Allantoin'],'A light Korean lotion that hydrates oily skin without shine.','hum','Water-based humectants give oily skin hydration with no added oil.']
+,['moist',1,'Dr. Jart+ Ceramidin Skin Barrier Moisturizing Cream',[48,65,38],['dry','sens','normal'],['Ceramides','Panthenol','Glycerin'],'A Korean ceramide cream that repairs a dry, tight barrier.','cer','A thick but fast-absorbing ceramide cream with a short, calm formula.']
+,['moist',1,'Laneige Water Bank Blue Hyaluronic Gel Moisturizer',[40,55,32],['oily','combo'],['Hyaluronic acid','Glycerin'],'A light Korean gel that hydrates without adding oil.','hum','Gel textures give water without weight, which suits oily and combination skin.']
+,['moist',2,'Shiseido Essential Energy Hydrating Cream',[68,95,58],['normal','dry'],['Hyaluronic acid','Glycerin','Ginseng root'],'A Japanese cream with a soft, bouncy texture for balanced to dry skin.','hum','A well-made humectant cream; the premium is for texture and brand.']
+,['spf',0,'Bioré UV Aqua Rich Watery Essence SPF 50+',[13,20,12],['oily','combo','normal'],['Modern UV filters','Hyaluronic acid'],'A watery Japanese sunscreen that feels like nothing and leaves no white cast.','spfc','Very light and cosmetically elegant, so it is easy to wear every day. Buy the version sold locally: formulas differ by country.']
+,['spf',1,'Anessa Perfect UV Sunscreen Skincare Milk SPF 50+',[38,null,30],['oily','combo','normal'],['Broad-spectrum filters','Water-resistant film'],'A Japanese sport-level sunscreen that holds up to sweat and water.','spfc','Its film gets stronger with water and sweat, useful for outdoor days.']
+,['cleanser',0,'Sukin Cream Cleanser',[null,13,8],['normal','dry','sens'],['Rosehip oil','Aloe vera','Chamomile'],'An Australian plant-based cream cleanser with no harsh foaming agents.','gentle','A simple, soap-free cream from a carbon-neutral Australian brand. Contains plant extracts, so patch test if your skin reacts.']
+,['cleanser',0,"Burt's Bees Sensitive Facial Cleanser",[11,null,null],['sens','normal','dry'],['Cotton extract','Aloe vera'],'A plant-based, fragrance-free cleanser for sensitive skin.','gentle','A mild lotion cleanser with mostly natural-origin ingredients and no added fragrance.']
+,['cleanser',1,'Dr. Hauschka Cleansing Cream',[36,50,28],['normal','dry','sens'],['Almond meal','Calendula','Chamomile'],'A German natural-skincare classic: a gentle almond-meal cream cleanser.','gentle','Certified natural. The almond meal gives a very soft polish; skip it if you have a nut allergy.']
+,['cleanser',2,'Aesop Parsley Seed Facial Cleanser',[45,49,33],['oily','combo','normal'],['Parsley seed','Aloe vera','Plant-based surfactants'],'A plant-based gel cleanser from an Australian botanical brand.','gentle','Light, plant-based and gentle. Aesop uses botanical scents, so it is less suited to very reactive skin.']
+,['moist',0,'Weleda Skin Food Light',[16,25,12],['normal','combo','dry'],['Sunflower oil','Shea butter','Chamomile and calendula'],'A lighter version of the plant-based classic, for everyday moisture.','occ','Plant oils and butters seal in water. It has a natural fragrance, so patch test.']
+,['moist',0,'Weleda Skin Food Original Ultra-Rich Cream',[19,27,14],['dry'],['Sunflower oil','Lanolin','Pansy and chamomile'],'A very rich plant-based cream for dry patches and cold weather.','occ','Thick and protective; best at night or on dry areas only.']
+,['moist',1,'Dr. Hauschka Rose Day Cream',[55,79,45],['dry','normal'],['Rose petal wax','Avocado oil','Shea butter'],'A natural, nourishing day cream with rose and plant oils for dry skin.','occ','Certified natural, rich and comforting. Contains fragrance from essential oils.']
+,['moist',2,'Aesop Primrose Facial Hydrating Cream',[79,85,60],['normal','dry'],['Evening primrose oil','Hyaluronic acid','Plant extracts'],'A plant-based cream with evening primrose oil for balanced to dry skin.','hum','Botanical, light-textured hydration. Botanical scents make it less suited to sensitive skin.']
 ].map(([step,t,n,p,fit,ing,why,k,x])=>({step,t,n,p,fit,ing,why,k,x}));
 const TREAT=[
 ['blem',0,'The Ordinary Salicylic Acid 2% Solution',[7,12,6],'PM',0,['Salicylic acid (BHA) 2%'],'BHA is oil-soluble, so it gets inside pores and clears the build-up that turns into spots.','bha','A simple 2% BHA at the maximum over-the-counter strength. The watery base can sting a little at first.'],
@@ -236,6 +287,28 @@ const TREAT=[
 ['tone',2,'SkinCeuticals C E Ferulic',[182,259,165],'AM',1,['Vitamin C 15%','Vitamin E 1%','Ferulic acid 0.5%'],'A benchmark vitamin C serum, well studied for brightening and daylight protection.','vitc','The original patented vitamin C, E and ferulic formula, with published studies showing it boosts sun protection.'],
 ['dehy',2,'SkinCeuticals Hydrating B5 Gel',[100,145,83],'AM',1,['Hyaluronic acid','Vitamin B5'],'Oil-free hydration that layers under anything.','ha','Oil-free hydration that layers under any other step, a good fit for dehydrated but oily skin.'],
 ['age',2,'Medik8 Crystal Retinal 6',[79,105,53],'PM',0,['Retinaldehyde 0.06%','Hyaluronic acid'],'Retinal works up to 11 times faster than retinol, in a gentle time-released formula.','ret','Retinaldehyde is one step closer to the active form skin uses, so it works faster than retinol at lower strength.']
+,['eye',0,'The Ordinary Caffeine Solution 5% + EGCG',[9,15,7],'AM',1,['Caffeine 5%','Green tea (EGCG)'],'Caffeine briefly tightens the small blood vessels that show through thin under-eye skin, so purple-toned circles look lighter.','caf','A very cheap, light serum. Pat a drop along the under-eye bone each morning; effects are mild and build over weeks.'],
+['eye',0,'The Inkey List Caffeine Eye Cream',[11,17,10],'AM',1,['Caffeine 3%','Matrixyl 3000 peptides'],'A light caffeine cream for puffiness and darker under-eyes, with peptides to support thin skin.','caf','A cream version of the caffeine serum with peptides added. Nicer for dry under-eyes.'],
+['eye',1,'La Roche-Posay Pigmentclar Eyes',[null,45,27],'AM',1,['Caffeine','Phe-resorcinol','Tinted base'],'Combines caffeine for blood-vessel darkness with a brightening active for pigment, plus a slight tint that evens the area instantly.','caf','Targets both causes of dark circles at once, and the sheer tint gives an immediate improvement while the actives work.'],
+["eye",1,"Kiehl's Creamy Eye Treatment with Avocado",[40,60,33],'AM',1,['Avocado oil','Shea butter','Beta-carotene'],'A rich, gentle eye cream that hydrates thin under-eye skin so shadows look softer.','caf','Mainly hydration: plumper skin reflects light better, so shadows soften. Best when dryness, not pigment, is the main issue.'],
+['eye',2,'SkinCeuticals A.G.E. Eye Complex',[115,175,95],'AM',1,['Blueberry extract','Proxylane','Light-reflecting pigments'],'Supports thin under-eye skin and uses light-reflecting pigments to brighten dark circles straight away.','caf','A clinical-grade eye cream that targets puffiness, crepiness and darkness together, with instant optical brightening.']
+,['blem',0,'COSRX BHA Blackhead Power Liquid',[25,38,22],'PM',0,['Betaine salicylate 4%','Willow bark water'],'A gentler Korean BHA that loosens blocked pores and blackheads.','bha','Betaine salicylate is a milder relative of salicylic acid, so it suits people who find 2% BHA too strong.']
+,['oil',0,'Beauty of Joseon Glow Serum: Propolis + Niacinamide',[17,28,15],'AM',1,['Niacinamide 2%','Propolis 60%'],'A Korean niacinamide serum that balances oil and calms skin.','nia','Lower-strength niacinamide is less likely to irritate. Avoid if you are allergic to bee products.']
+,['red',0,'SKIN1004 Madagascar Centella Ampoule',[18,28,15],'AM',1,['Centella asiatica extract'],'A one-ingredient Korean serum of centella, which calms redness.','soothe','Almost nothing but centella extract, so there is little to react to.']
+,['tone',0,'Beauty of Joseon Glow Deep Serum: Rice + Alpha-Arbutin',[17,28,15],'AM',0,['Alpha arbutin 2%','Rice bran water','Niacinamide'],'A Korean arbutin serum that gradually fades dark marks and freckles.','arb','Arbutin and niacinamide both slow pigment, at a budget price.']
+,['dehy',0,'Hada Labo Gokujyun Premium Hydrating Lotion',[15,25,13],'AM',1,['Five types of hyaluronic acid'],'A Japanese watery "lotion" (a hydrating toner) packed with hyaluronic acid.','ha','A Japanese pharmacy classic: pat it in before moisturiser for plumper skin.']
+,['age',0,'COSRX The Retinol 0.1 Cream',[24,35,20],'PM',0,['Retinol 0.1%','Squalane'],'A gentle starter retinol from a Korean brand.','ret','A low strength that most skin tolerates, good for a first retinoid.']
+,['eye',0,'Beauty of Joseon Revive Eye Serum: Ginseng + Retinal',[17,28,15],'PM',0,['Retinal','Ginseng','Niacinamide'],'A Korean eye serum with a low dose of retinal for fine lines and dullness under the eyes.','ret','Retinal thickens thin under-eye skin over months, which can make dark circles less see-through. Avoid in pregnancy.']
+,['red',1,'Dr. Jart+ Cicapair Tiger Grass Color Correcting Treatment',[52,65,40],'AM',1,['Centella asiatica','Green-to-beige tint'],'A Korean centella cream whose green tint turns beige and hides redness as it calms it.','soothe','Soothes and colour-corrects in one step, handy if you wear little makeup.']
+,['tone',1,'Klairs Freshly Juiced Vitamin Drop',[23,35,20],'AM',1,['Vitamin C (ascorbic acid) 5%','Centella'],'A gentle Korean vitamin C serum for brightness and marks.','vitc','A lower vitamin C strength that is less irritating than 15% to 20% serums.']
+,['dehy',2,'SK-II Facial Treatment Essence',[99,155,85],'AM',1,['Pitera (galactomyces ferment filtrate) 90%'],'A cult Japanese essence that hydrates and softens.','hum','Well loved for texture and glow. The evidence is mostly the brand\'s own; budget hyaluronic serums hydrate similarly.']
+,['age',2,'Sulwhasoo First Care Activating Serum',[89,140,79],'AM',1,['Korean herbal blend','Ginseng'],'A Korean first-step serum that boosts hydration and softness.','hum','Evidence for the herbal claims is mostly brand testing. It is a pleasure product rather than a strong anti-ageing active.']
+,['eye',2,'Shiseido Benefiance Wrinkle Smoothing Eye Cream',[66,95,55],'PM',1,['Retinyl acetate','Hyaluronic acid'],'A rich Japanese eye cream that hydrates and softens fine lines.','hum','A gentle, hydrating eye cream; the plumping makes under-eye shadows a little less obvious.']
+,['blem',0,'The Body Shop Tea Tree Oil',[13,20,10],'PM',1,['Tea tree oil 15%'],'A plant-based spot treatment: dab tea tree onto spots only.','tt','5% tea tree gel worked as well as benzoyl peroxide in one trial, but more slowly. Spot-apply only.']
+,['dehy',0,'The Ordinary 100% Organic Cold-Pressed Rose Hip Seed Oil',[10,20,9],'PM',1,['Rosehip seed oil'],'A pure plant oil that seals in moisture and softens dry skin.','occ','Rich in linoleic acid, which supports the barrier. Use 2 to 3 drops at night.']
+,['age',0,'The Inkey List Bakuchiol Moisturizer',[12,20,10],'PM',1,['Bakuchiol 1%','Squalane'],'A plant-derived retinol alternative for fine lines, gentler on sensitive skin.','bak','Bakuchiol comes from the babchi plant. One 12-week trial found results similar to retinol with less irritation. Data in pregnancy are limited, so ask your doctor first.']
+,['dehy',1,'Pai Rosehip BioRegenerate Oil',[45,null,30],'PM',1,['Certified organic rosehip oil','CO2 extracted'],'A certified-organic rosehip oil for dry skin and old marks.','occ','A high-quality rosehip oil; use a few drops at night.']
+,['age',2,'Biossance Squalane + Phyto-Retinol Serum',[72,null,62],'PM',1,['Bakuchiol','Squalane','Plant peptides'],'A plant-derived retinol alternative in a silky squalane serum.','bak','Bakuchiol for gentle anti-ageing without retinoid irritation.']
 ].map(([c,t,n,p,w,preg,ing,why,k,x])=>({c,t,n,p,w,preg,ing,why,k,x}));
 // In-depth ingredient notes for Learn more
 const INGR={
@@ -254,6 +327,9 @@ aza:['Azelaic acid','Azelaic acid calms inflammation, kills acne bacteria and sl
 arb:['Alpha arbutin','Alpha arbutin blocks tyrosinase, the enzyme that makes pigment, so dark spots fade gradually.','Moderate evidence; works best with daily SPF.','Low risk.'],
 ha:['Hyaluronic acid','Hyaluronic acid holds many times its weight in water, plumping the upper skin so it looks smoother and less dull.','Good evidence for short-term hydration.','In very dry air, always seal it in with moisturiser.'],
 vitc:['Vitamin C (ascorbic acid)','Vitamin C neutralises free radicals from UV and pollution, slows pigment production and supports collagen. Under SPF, it adds extra protection.','Good evidence, especially with vitamin E and ferulic acid.','Can tingle; keep it away from heat and light.'],
+caf:['Caffeine and eye-area actives','Caffeine narrows small blood vessels for a few hours, so the purple-blue tone from veins under thin eye skin looks lighter, and it can reduce puffiness. Brightening actives (like phe-resorcinol) slow pigment, and light-reflecting pigments brighten straight away.','Evidence for caffeine on dark circles comes from small studies and shows modest, temporary improvement. Daily SPF, enough sleep and treating allergies make a real difference, because dark circles are partly blood vessels, partly pigment and partly shadow.','Keep products on the under-eye bone, not on the lash line, so they do not run into your eyes. Dark circles that appear suddenly can have medical causes, so see a doctor if that happens.'],
+tt:['Tea tree oil','Tea tree oil has antibacterial and calming effects. Applied to spots it helps them settle, more slowly than benzoyl peroxide but with less dryness.','Small trials: 5% tea tree gel matched 5% benzoyl peroxide over 3 months, with fewer side effects.','Can irritate or cause allergy, especially undiluted or oxidised oil. Spot-apply only.'],
+bak:['Bakuchiol','Bakuchiol is a plant extract that switches on some of the same skin genes as retinol, softening fine lines and evening tone.','One 12-week randomised trial found it similar to 0.5% retinol with less stinging and peeling. Evidence is still small.','Well tolerated by most skin. Data in pregnancy are limited.'],
 ret:['Retinoids','Retinoids switch on faster cell turnover and collagen production, softening fine lines, refining texture and fading marks over months.','The strongest evidence of any anti-ageing ingredient you can buy without a prescription.','Dryness and peeling at first; not for pregnancy.']
 };
 const CUR={US:['$','United States'],AU:['A$','Australia'],UK:['£','United Kingdom']};
@@ -303,11 +379,12 @@ const APPLY={
  bha:['A cotton pad (liquids) or fingertips','Enough to dampen a cotton pad, or 3 to 4 drops','After cleansing, on dry skin, sweep the pad over the face, focusing on the forehead, nose and chin where pores clog most. Avoid eyes, lips and nostril creases. Do not rinse off; wait a few minutes before moisturiser.',['arif']],
  pads:['The pads in the pack','One pad per use','Swipe step 1 over the face (and neck if you like), avoiding the eye area and lips. Wait 2 minutes, then swipe step 2. Do not rinse. Follow with moisturiser.',['tang']],
  ret:['Clean fingertips','One pea-size amount for the whole face','On fully dry skin, 10 to 20 minutes after cleansing, dot on forehead, cheeks and chin and spread thinly. Keep away from the corners of the eyes, the creases beside the nose and the corners of the mouth, where it irritates most. If it stings, apply moisturiser first and the retinoid on top.',['leyd']],
+ eye:['Your ring finger (it presses most gently)','One drop or a rice-grain amount for both eyes','Dot along the under-eye bone, from the inner corner out, staying about a finger-width below the lashes. Pat gently until absorbed; do not rub or drag thin under-eye skin. Use before moisturiser and sunscreen in the morning.',[]],
  moist:['Clean fingertips','A hazelnut-size amount (a little more for dry skin)','Warm it between your fingertips, then press and smooth upwards and outwards over the face and down the neck. Use it last at night and before sunscreen in the morning.',[]],
  spf:['Clean fingertips','Half a teaspoon for face, neck and ears (about two finger-lengths)','Apply as the last morning step, about 20 minutes before going outside. Cover the hairline, ears, sides and back of the neck. Reapply every 2 hours outdoors, and after swimming or sweating.',['cca','aads']]
 };
 function kindOf(st,p){if(st==='Cleanse')return'cleanse';if(st==='Moisturise')return'moist';if(st==='Protect')return'spf';
- return {bha:'bha',aha:'pads',ret:'ret',aza:'red',soothe:'red',ha:'ha'}[p.k]||'drops'}
+ return {bha:'bha',aha:'pads',ret:'ret',aza:'red',soothe:'red',ha:'ha',caf:'eye'}[p.k]||'drops'}
 function face(kind){
  const sk='var(--skin)',hl='rgba(184,50,79,.35)',A=(d)=>`<path d="${d}" fill="none" stroke="var(--rose)" stroke-width="2.2" stroke-linecap="round" marker-end="url(#ah)"/>`;
  const dots=pts=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="var(--rose)" stroke="#fff" stroke-width="1.2"/>`).join('');
@@ -319,6 +396,7 @@ function face(kind){
  if(kind==='bha')z=`<ellipse cx="60" cy="38" rx="27" ry="10" fill="${hl}"/><ellipse cx="60" cy="76" rx="8" ry="16" fill="${hl}"/><ellipse cx="60" cy="112" rx="13" ry="7" fill="${hl}"/><rect x="88" y="26" width="18" height="18" rx="9" fill="#fff" stroke="var(--mute)"/>${A('M86 36 C74 30 50 30 38 38')}${avoid}`;
  if(kind==='pads')z=`<ellipse cx="60" cy="72" rx="40" ry="52" fill="${hl}" opacity=".5"/><rect x="90" y="70" width="18" height="18" rx="9" fill="#fff" stroke="var(--mute)"/>${A('M90 80 C80 90 74 96 70 104')}${A('M40 34 C52 28 68 28 80 34')}${avoid}`;
  if(kind==='ret')z=`${dots([[60,40],[40,80],[80,80],[60,112]])}<text x="60" y="20" text-anchor="middle" font-size="9" fill="var(--ink)">1 pea</text>${avoid}`;
+ if(kind==='eye')z=`<path d="M36 71 q8 5 16 2M68 73 q8 3 16 -2" fill="none" stroke="${hl}" stroke-width="7" stroke-linecap="round"/>${dots([[39,72],[45,74],[51,73],[69,73],[75,74],[81,72]])}<g fill="none" stroke="var(--mute)" stroke-width="1.3" stroke-dasharray="2.5 2"><ellipse cx="44" cy="62" rx="11" ry="6"/><ellipse cx="76" cy="62" rx="11" ry="6"/></g>`;
  if(kind==='moist')z=`${A('M60 100 C50 92 42 86 30 80')}${A('M60 100 C70 92 78 86 90 80')}${A('M60 52 C56 44 52 38 44 32')}${A('M60 52 C64 44 68 38 76 32')}${A('M60 132 V122')}`;
  if(kind==='spf')z=`<ellipse cx="60" cy="72" rx="40" ry="52" fill="${hl}"/><ellipse cx="19" cy="72" rx="5" ry="10" fill="${hl}"/><ellipse cx="101" cy="72" rx="5" ry="10" fill="${hl}"/><rect x="44" y="120" width="32" height="20" fill="${hl}"/>`;
  return `<svg viewBox="0 0 120 140" class="facepic" role="img" aria-label="Where to apply"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--rose)"/></marker></defs>
@@ -514,7 +592,7 @@ function analyseShot(s,FL){
    const ed=e.getImageData(0,0,W,H).data,px=[];for(let i=0;i<N;i++)if(ed[i*4+3]>200)px.push([d[i*4],d[i*4+1],d[i*4+2]]);
    px.sort((a,b)=>(b[0]+b[1]+b[2])-(a[0]+a[1]+a[2]));const top=px.slice(0,px.length>>1);let g=[1,1,1];
    if(top.length>=25){const mm=[0,1,2].map(j=>top.reduce((a,p)=>a+p[j],0)/top.length),gr=(mm[0]+mm[1]+mm[2])/3,tgt=[gr*1.03,gr,gr*.97]; // eye whites are slightly warm in life
-     g=mm.map((v,j)=>Math.max(.75,Math.min(1.35,tgt[j]/(v||1))))}
+     g=mm.map((v,j)=>Math.max(.75,Math.min(1.35,tgt[j]/(v||1))));Q.wY=gr}
    Q.wb=g;Q.whites=top.length>=25;
    const ls=[];let clip=0,mc=0;for(let i=0;i<N;i++)if(md[i*4+3]>=128){mc++;if(Math.max(d[i*4],d[i*4+1],d[i*4+2])>=250)clip++;if(i%2===0)ls.push(.299*d[i*4]*g[0]+.587*d[i*4+1]*g[1]+.114*d[i*4+2]*g[2])}
    ls.sort((a,b)=>a-b);const med=ls[ls.length>>1]||128;Q.med0=med;Q.clip=clip/(mc||1);Q.ex=Math.max(.6,Math.min(1.8,150/med));
@@ -551,7 +629,7 @@ function analyseShot(s,FL){
    Q.parts={res:f(Q.facePx,180,300,.55,.8),sharp:f(Q.sharp,2,6,.6,.85),noise:Q.noise>6?.7:Q.noise>3.5?.88:1,exp:(Q.med0<70||Q.med0>215)?.7:Q.clip>.05?.8:1,light:Q.grad>.5?.75:Q.grad>.3?.9:1,white:Q.whites?1:.9};
    Q.conf=Math.max(.3,Object.values(Q.parts).reduce((a,b)=>a*b,1))}
   // --- spots: find round, small, contrasting blobs against the local skin around them ---
-  const blobs=[];let darkC=0,DX={},medA=0;const AA=new Float32Array(N),RD=new Uint8Array(N),PG=new Uint8Array(N);
+  const blobs=[];let darkC=0,DX={},medA=0,MKR=null;const AA=new Float32Array(N),RD=new Uint8Array(N),PG=new Uint8Array(N);
   {const LS=new Float32Array(N),AS=new Float32Array(N),BS=new Float32Array(N),lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4},fL=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
    const LUT=new Float32Array(256);for(let v=0;v<256;v++)LUT[v]=lin(v);
    for(let i=0;i<N;i++){if(!M[i])continue;const r=LUT[d[i*4]],g=LUT[d[i*4+1]],b=LUT[d[i*4+2]];
@@ -571,6 +649,15 @@ function analyseShot(s,FL){
     darkC=ok?Math.max(0,dL)+.5*Math.max(0,-db)+.3*Math.max(0,da):0;DX={dL,da,db};
     // redness: a* (green to red axis) per pixel, and pixels clearly redder than your own typical skin
     medA=med(aA);
+    // makeup read (front photo): cheek colour, skin depth against the eye whites, iris and lip colour, face proportions
+    {const labOf=i=>{const r=LUT[Math.min(255,d[i*4]|0)],g=LUT[Math.min(255,d[i*4+1]|0)],b=LUT[Math.min(255,d[i*4+2]|0)],X=(.4124*r+.3576*g+.1805*b)/.9505,Y=.2126*r+.7152*g+.0722*b,Zc=(.0193*r+.1192*g+.9505*b)/1.089,fy=fL(Y);return[116*fy-16,500*(fL(X)-fy),200*(fy-fL(Zc))]};
+     const avg=ix=>{const a=[0,0,0];for(const i of ix){const v=labOf(i);a[0]+=v[0];a[1]+=v[1];a[2]+=v[2]}return ix.length?a.map(v=>v/ix.length):null};
+     const ck=[];let sy=0;for(let i=0;i<N;i++)if(M[i]&&(Z[i]===2||Z[i]===3)&&!RD[i]){ck.push(i);sy+=L[i]}
+     const ir=[];for(const [c0,e0] of [[468,469],[473,474]]){if(!P[e0])continue;const R0=Math.hypot(P[e0][0]-P[c0][0],P[e0][1]-P[c0][1]);for(let yy=Math.floor(P[c0][1]-R0);yy<=P[c0][1]+R0;yy++)for(let xx=Math.floor(P[c0][0]-R0);xx<=P[c0][0]+R0;xx++){const rr=Math.hypot(xx-P[c0][0],yy-P[c0][1]);if(rr<R0*.45||rr>R0*.9||xx<0||yy<0||xx>=W||yy>=H)continue;const i=yy*W+xx,v=labOf(i);if(v[0]>18&&v[0]<78)ir.push(i)}}
+     const lp=[];for(let yy=0;yy<H;yy++)for(let xx=0;xx<W;xx++)if(inLip(xx,yy)){const i=yy*W+xx;if(labOf(i)[0]>30)lp.push(i)}
+     const sk=avg(ck),D=(a,b)=>Math.hypot(P[a][0]-P[b][0],P[a][1]-P[b][1]),cw=D(234,454);
+     MKR={skin:sk&&{L:sk[0],a:sk[1],b:sk[2],h:Math.atan2(sk[2],sk[1])*180/Math.PI,depth:Q.wY?sy/ck.length/(Q.wY*Q.ex):null},iris:ir.length>30?avg(ir):null,lip:lp.length>50?avg(lp):null,
+       shape:{lw:D(10,152)/cw,jw:D(172,397)/cw,fw:D(54,284)/cw,chin:D(148,377)/cw}}}
     const IN=M.slice();for(let it=0;it<Math.round(3*sc);it++){const M2=IN.slice();for(let yy=1;yy<H-1;yy++)for(let xx=1;xx<W-1;xx++){const i=yy*W+xx;if(IN[i]&&!(IN[i-1]&&IN[i+1]&&IN[i-W]&&IN[i+W]))M2[i]=0}IN.set(M2)}
     // shine: small spots much lighter than the skin around them; pigment: freckle-sized marks darker but not redder than the skin around them
     for(let i=0;i<N;i++){if(!M[i])continue;RD[i]=AS[i]>medA+4?1:0;HI[i]=LS[i]>Lb[i]+7&&LS[i]>70?1:0;PG[i]=Z[i]!==5&&IN[i]&&Lb[i]-LS[i]>2.5&&BS[i]-Bb[i]>1.5&&AS[i]-Ab[i]<Math.max(4,1.2*(BS[i]-Bb[i]))?1:0}
@@ -607,7 +694,7 @@ function analyseShot(s,FL){
   const zr=ZN.map((_,q)=>{const eyeV2=q===5?darkC:0;let c=0,h=0,a=0,rf=0,pg=0,t=0,dv=0,dn=0;for(let i=0;i<N;i++){if(!M[i]||Z[i]!==q)continue;c++;h+=HI[i];a+=AA[i];rf+=RD[i];pg+=PG[i];t+=TX[i];if(DV[i]>-9){dv+=Math.abs(DV[i]);dn++}}
     return c<(q===5?60:150)*s2?null:{dx:q===5?DX:undefined,eye:eyeV2,hi:h/c,aM:a/c,rf:rf/c,pg:pg/c,cvTone:dn?dv/dn*1.25:0,sp:blobs.filter(b=>b.z===q).reduce((a,b)=>a+spotW(b),0),spMax:3,tex:t/c,n:c}});
   let sh=0,sa=0,srf=0,spg=0,pn=0;for(let i=0;i<N;i++){if(!M[i])continue;sh+=HI[i];sa+=AA[i];srf+=RD[i];if(Z[i]!==5){pn++;spg+=PG[i]}}
-  return{fw,Q,W,H,cv,P,tris,M,Z,L,R,HI,SP,TX,DV,AA,RD,PG,medA,mR,raw:{dx:DX,eye:darkC,hi:sh/n,aM:sa/n,rf:srf/n,pg:spg/(pn||1),cvTone:cvT,sp:blobs.reduce((a,b)=>a+spotW(b),0),spMax:10,tex:tex/(tn||1),n},zr,blobs};
+  return{MKR,fw,Q,W,H,cv,P,tris,M,Z,L,R,HI,SP,TX,DV,AA,RD,PG,medA,mR,raw:{dx:DX,eye:darkC,hi:sh/n,aM:sa/n,rf:srf/n,pg:spg/(pn||1),cvTone:cvT,sp:blobs.reduce((a,b)=>a+spotW(b),0),spMax:10,tex:tex/(tn||1),n},zr,blobs};
 }
 const isFr=b=>b.user==='freckle'||(b.user===undefined&&b.type==='freckle');
 const spotW=b=>b.user===true?1:(b.user===false||isFr(b))?0:b.conf>=.6?1:.5;
@@ -658,9 +745,10 @@ function makeTex(){
     x.beginPath();x.arc(b.x,b.y,b.r+5,0,7);x.lineWidth=sure?2.6:2.2;x.setLineDash(sure?[]:[3,2]);x.strokeStyle=sure?'rgb(255,47,208)':'rgb(255,214,10)';x.stroke()}
   x.setLineDash([]);TEX=c;
 }
-function render3d(){
-  const cv=$('#v3d');if(!RES||!cv)return;const f=RES,dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;
-  if(!w)return;cv.width=w*dpr;cv.height=h*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+function render3d(){const l=render3dOn($('#v3d'),TEX,yaw,pitch);if(l)DRAWN=l}
+function render3dOn(cv,TEX,yaw,pitch){
+  if(!RES||!cv||!TEX)return null;const f=RES,dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;
+  if(!w)return null;cv.width=w*dpr;cv.height=h*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
   const P=f.P;let cx=0,cy=0,cz=0;for(const p of P){cx+=p[0];cy+=p[1];cz+=p[2]}cx/=P.length;cy/=P.length;cz/=P.length;
   const fh=Math.max(...P.map(p=>p[1]))-Math.min(...P.map(p=>p[1])),sc=Math.min(w,h)*.82/Math.max(fh,f.W*.9),D=fh*4;
   const cyw=Math.cos(yaw),syw=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
@@ -668,7 +756,7 @@ function render3d(){
   if(f.sgn===undefined){let t0=0;for(const t of f.tris){const [a,b,c]=t.v.map(i=>P[i]);t0+=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])}f.sgn=Math.sign(t0)||1}
   const list=[];
   for(const t of f.tris){const [a,b,c]=t.v.map(i=>Q[i]);const area=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(area*f.sgn<=0&&!t.fill)continue;list.push([t,a,b,c,(a[2]+b[2]+c[2])/3,area])}
-  list.sort((p,q)=>q[4]-p[4]);DRAWN=list;
+  list.sort((p,q)=>q[4]-p[4]);
   for(const [t,a,b,c] of list){const [u0,v0]=P[t.v[0]],[u1,v1]=P[t.v[1]],[u2,v2]=P[t.v[2]];
     const mx=(a[0]+b[0]+c[0])/3,my=(a[1]+b[1]+c[1])/3,g=p=>[p[0]+(p[0]-mx)*.06+(p[0]>mx?.4:-.4),p[1]+(p[1]-my)*.06+(p[1]>my?.4:-.4)];
     const A=g(a),Bp=g(b),Cp=g(c);x.save();x.beginPath();x.moveTo(...A);x.lineTo(...Bp);x.lineTo(...Cp);x.closePath();x.clip();
@@ -680,6 +768,7 @@ function render3d(){
     // simple lighting from the camera's upper left
     const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const nl=Math.hypot(nx,ny,nz)||1;
     const lit=Math.abs(-.3*nx/nl-.4*ny/nl+.87*nz/nl);if(lit<.95){x.fillStyle=`rgba(30,10,20,${((.95-lit)*.22).toFixed(3)})`;x.beginPath();x.moveTo(...A);x.lineTo(...Bp);x.lineTo(...Cp);x.closePath();x.fill()}}
+  return list;
 }
 function pick(px,py){for(let i=DRAWN.length-1;i>=0;i--){const [t,a,b,c]=DRAWN[i];const s=(p,q,r)=>(q[0]-p[0])*(py-p[1])-(q[1]-p[1])*(px-p[0]);
   const s1=s(a,b),s2=s(b,c),s3=s(c,a);if((s1>=0&&s2>=0&&s3>=0)||(s1<=0&&s2<=0&&s3<=0))return t}return null}
@@ -747,7 +836,7 @@ const pr$=p=>p.p[CI[ctry()]],has=p=>pr$(p)!=null,money=n=>CUR[ctry()][0]+n;
 const STEPWHY={cleanser:{oily:'oily skin needs a cleanser that properly removes excess sebum, but stripping it bare makes skin produce more, so this is a balanced foaming gel.',combo:'combination skin needs enough cleansing for an oily T-zone without drying out the cheeks, so this is a mild foaming formula.',normal:'balanced skin does best with a cleanser that removes sunscreen and grime and nothing more.',dry:'dry skin loses water every time it is washed, so this is a non-foaming formula that leaves moisture behind.',sens:'reactive skin flares with fragrance and harsh surfactants, so this is a minimal, soap-free formula.'},
 moist:{oily:'oily skin still needs water, just not more oil, so this is an oil-free, light texture.',combo:'combination skin needs hydration that will not add shine to the T-zone, so this is a light gel or lotion.',normal:'balanced skin needs a moisturiser that keeps the barrier healthy without changing much else.',dry:'dry skin struggles to hold water, so this cream combines water-attracting and sealing ingredients.',sens:'a reactive barrier needs repair and nothing that could provoke it, so this is fragrance-free and minimal.'},
 spf:{oily:'a fluid or gel SPF will not add shine or clog pores.',combo:'a light, non-greasy SPF that suits an oily T-zone.',normal:'the SPF most comfortable to wear every day, because daily use matters more than anything else.',dry:'a hydrating SPF that adds moisture as it protects.',sens:'a mineral or sensitive-skin SPF, because chemical filters are a common cause of stinging.'}};
-const METRIC={blem:'blem',red:'red',tone:'tone',oil:'oil',dehy:'dry'};
+const METRIC={eye:'eye',blem:'blem',red:'red',tone:'tone',oil:'oil',dehy:'dry'};
 const TIERWHY=['the cheapest proven option for this job','a step up in texture or supporting ingredients for a moderate price','a premium formula, where the extra cost buys elegance, stability or extra research rather than a different result'];
 // --- recommendation ---
 function answers(){const f=new FormData($('#quiz'));return{feel:f.get('feel'),sens:+f.get('sens'),goals:f.getAll('goal'),preg:f.get('preg')==='1'}}
@@ -756,28 +845,73 @@ function profile(s,a){
   const w=s?(s.conf??1):0;
   const oil=s?(feelOil*(1-.4*w)+s.oil*.4*w):feelOil,dry=s?(feelDry*(1-.3*w)+s.dry*.3*w):feelDry;
   let type=a.sens===2?'sens':oil>.65?'oily':(a.feel==='tzone'||oil>.42)?'combo':dry>.5?'dry':'normal';
-  const c={blem:(s?s.blem*.7*w:0),red:(s?s.red*.7*w:0)+a.sens*.15,tone:(s?Math.max(s.tone*.7,(s.eye||0)*.6)*w:0),dehy:dry*.6,age:0,oil:oil*.6};
+  const c={eye:(s?(s.eye||0)*.75*w:0),blem:(s?s.blem*.7*w:0),red:(s?s.red*.7*w:0)+a.sens*.15,tone:(s?s.tone*.7*w:0),dehy:dry*.6,age:0,oil:oil*.6};
   for(const g of a.goals)c[g]+=.6;
   const all=Object.entries(c).filter(([k,v])=>k!=='age'||v>0).sort((x,y)=>y[1]-x[1]).map(([k])=>k);
   const focus=all.filter(k=>c[k]>.3);if(!focus.length)focus.push(all[0]);
-  return{type,oil,dry,ranked:all,focus};
+  return{type,oil,dry,ranked:all,focus,c};
 }
 const TYPENAME={oily:'Oily',combo:'Combination',normal:'Balanced',dry:'Dry',sens:'Sensitive'};
 const TYPEWHY={oily:'shine shows across your face and it feels oily by midday, so textures are light and oil-free.',combo:'shine sits mainly on the T-zone while cheeks stay calmer, so products balance oil without drying the rest.',normal:'your skin is fairly balanced, so the focus is on protection and your specific goals rather than fixing oil or dryness.',dry:'your skin feels tight and shows texture, so cleansers are non-foaming and moisturisers are richer.',sens:'new products often sting, so every plan favours short, fragrance-free formulas and mineral sunscreen.'};
-function pickBase(step,t,type){const l=BASE.filter(p=>p.step===step&&p.t===t&&has(p));return l.find(p=>p.fit.includes(type))||l[0]}
-function pickTreat(c,t,preg){let p=TREAT.find(x=>x.c===c&&x.t===t&&has(x));if(preg&&!p.preg)p=TREAT.find(x=>x.c==='red'&&x.t===t&&has(x));return p}
+
+// --- product style: all brands, Asian beauty (Korean and Japanese brands) or natural (mostly plant-derived ingredients, mineral sunscreens)
+let STYLE='all';
+const STYLES={all:'All brands',asian:'Asian beauty',natural:'Natural'};
+const ASIAN={'Beauty of Joseon Relief Sun: Rice + Probiotics SPF 50+':'Korean','Belif The True Cream Aqua Bomb':'Korean','Shiseido Ultimate Sun Protector Lotion SPF 50+':'Japanese',
+ 'COSRX Low pH Good Morning Gel Cleanser':'Korean','Round Lab 1025 Dokdo Cleanser':'Korean','Banila Co Clean It Zero Cleansing Balm Original':'Korean','Sulwhasoo Gentle Cleansing Foam':'Korean','SK-II Facial Treatment Gentle Cleanser':'Japanese',
+ 'Illiyoon Ceramide Ato Concentrate Cream':'Korean','COSRX Oil-Free Ultra-Moisturizing Lotion with Birch Sap':'Korean','Dr. Jart+ Ceramidin Skin Barrier Moisturizing Cream':'Korean','Laneige Water Bank Blue Hyaluronic Gel Moisturizer':'Korean','Shiseido Essential Energy Hydrating Cream':'Japanese',
+ 'Bioré UV Aqua Rich Watery Essence SPF 50+':'Japanese','Anessa Perfect UV Sunscreen Skincare Milk SPF 50+':'Japanese',
+ 'COSRX BHA Blackhead Power Liquid':'Korean','Beauty of Joseon Glow Serum: Propolis + Niacinamide':'Korean','SKIN1004 Madagascar Centella Ampoule':'Korean','Beauty of Joseon Glow Deep Serum: Rice + Alpha-Arbutin':'Korean','Hada Labo Gokujyun Premium Hydrating Lotion':'Japanese','COSRX The Retinol 0.1 Cream':'Korean','Beauty of Joseon Revive Eye Serum: Ginseng + Retinal':'Korean','Dr. Jart+ Cicapair Tiger Grass Color Correcting Treatment':'Korean','Klairs Freshly Juiced Vitamin Drop':'Korean','SK-II Facial Treatment Essence':'Japanese','Sulwhasoo First Care Activating Serum':'Korean','Shiseido Benefiance Wrinkle Smoothing Eye Cream':'Japanese',
+ 'Shiseido Synchro Skin Soft Blurring Primer':'Japanese','Missha M Perfect Cover BB Cream SPF 42':'Korean','Laneige Neo Cushion Matte':'Korean','Shiseido Synchro Skin Self-Refreshing Foundation SPF 30':'Japanese','Sulwhasoo Perfecting Cushion':'Korean','the SAEM Cover Perfection Tip Concealer':'Korean','Shiseido Synchro Skin Self-Refreshing Concealer':'Japanese','Innisfree No-Sebum Mineral Powder':'Korean','Shiseido Synchro Skin Invisible Silk Loose Powder':'Japanese','rom&nd Better Than Cheek':'Korean','Shiseido Minimalist WhippedPowder Blush':'Japanese','rom&nd Better Than Palette':'Korean','rom&nd Juicy Lasting Tint':'Korean','Peripera Ink Velvet':'Korean','Laneige Lip Glowy Balm':'Korean','Shiseido VisionAiry Gel Lipstick':'Japanese','KISSME Heroine Make Long & Curl Mascara':'Japanese'};
+const NATURAL=new Set(['Sukin Cream Cleanser',"Burt's Bees Sensitive Facial Cleanser",'Dr. Hauschka Cleansing Cream','Aesop Parsley Seed Facial Cleanser','Weleda Skin Food Light','Weleda Skin Food Original Ultra-Rich Cream','Dr. Hauschka Rose Day Cream','Aesop Primrose Facial Hydrating Cream',
+ 'Invisible Zinc Face Day Wear SPF 30','Vanicream Facial Moisturizer with Sunscreen SPF 30','Ultra Violette Lean Screen SPF 50+ Mattifying Zinc','ISDIN Eryfotona Actinica SPF 50+',
+ 'SKIN1004 Madagascar Centella Ampoule','The Body Shop Tea Tree Oil','The Ordinary 100% Organic Cold-Pressed Rose Hip Seed Oil','The Inkey List Bakuchiol Moisturizer','Pai Rosehip BioRegenerate Oil','Biossance Squalane + Phyto-Retinol Serum','SkinCeuticals Phyto Corrective Gel',
+ 'Nude by Nature Flawless Liquid Foundation','ILIA Super Serum Skin Tint SPF 40','Ere Perez Arnica Concealer','ILIA True Skin Serum Concealer','Ere Perez Rice Powder','Ere Perez Beetroot Cheek & Lip Tint','RMS Beauty Lip2Cheek','Ere Perez Natural Almond Mascara','ILIA Limitless Lash Mascara',"Burt's Bees Tinted Lip Balm",'Hourglass Veil Mineral Primer SPF 15']);
+const styOf=p=>STYLE==='asian'?!!ASIAN[p.n]:STYLE==='natural'?NATURAL.has(p.n):true;
+// keep only products of the chosen style, step by step; where a step has none in this budget, every product stays so the plan still works
+function bySty(l,key){if(STYLE==='all')return l;const g=new Map();for(const p of l){const k=key(p);if(!g.has(k))g.set(k,[]);g.get(k).push(p)}return[...g.values()].flatMap(x=>{const y=x.filter(styOf);return y.length?y:x})}
+const styTag=p=>STYLE==='all'?'':styOf(p)?`<span class="stag">${STYLE==='asian'?ASIAN[p.n]:'Natural'}</span>`:`<span class="stag off">No ${STYLE==='asian'?'Asian beauty':'natural'} pick at this budget</span>`;
+const STYNOTE={all:'',asian:'Showing Korean and Japanese brands. Where a step has no Asian beauty product in this budget, the best overall pick is shown and marked. Sunscreens are only listed where they are sold locally, because imported versions can be tested to a different standard.',
+ natural:'Showing products made mostly from plant-derived ingredients, and mineral (zinc) sunscreens. Natural does not mean gentler: plant extracts and essential oils are a common cause of reactions, so patch test. Where a step has no natural product in this budget, the best overall pick is shown and marked.'};
+// --- product ratings: each option is scored out of 10 against your skin type, your concerns (photo + goals), how gentle it is and its price within the budget
+const NEAR={oily:['combo'],combo:['oily','normal'],normal:['combo','dry'],dry:['normal','sens'],sens:['dry','normal']};
+const HELPK={cer:{dehy:.6,red:.3},gentle:{red:.3},zinc:{oil:.8,blem:.3},occ:{dehy:1},hum:{dehy:.7,oil:.2},soothe:{red:.9},spfc:{tone:.5,age:.5,eye:.2},spfm:{red:.5,tone:.5,age:.5,eye:.2},
+  bha:{blem:1,oil:.6},nia:{oil:1,red:.4,tone:.4,blem:.3},aza:{red:1,tone:.6,blem:.6},arb:{tone:1,eye:.3},ha:{dehy:1},ret:{age:1,tone:.5,blem:.4},aha:{oil:.6,tone:.6,dehy:.2,age:.3},vitc:{tone:1,age:.4,eye:.3},caf:{eye:1},tt:{blem:.8,oil:.3},bak:{age:.8,tone:.4}};
+const GENTLE={bha:.5,aha:.4,ret:.3,vitc:.5,aza:.65,nia:.75,arb:.85,ha:1,soothe:1,caf:.9,cer:1,gentle:1,zinc:.8,occ:.9,hum:1,spfc:.8,spfm:1,tt:.6,bak:.85};
+const helpsOf=p=>{const h={...(HELPK[p.k]||{})};if(p.c)h[p.c]=Math.max(h[p.c]||0,1);if(p.ing.some(i=>/niacinamide/i.test(i))){h.oil=Math.max(h.oil||0,.3);h.red=Math.max(h.red||0,.25)}return h};
+function rate(p,pr,a,pool){
+  const type=p.fit?(p.fit.includes(pr.type)?1:p.fit.some(f=>(NEAR[pr.type]||[]).includes(f))?.6:.25):((pr.type==='dry'||pr.type==='sens')&&/^(bha|aha|ret)$/.test(p.k)?.6:1);
+  const h=helpsOf(p),mx=Math.max(.15,...Object.values(pr.c));let cs=0;for(const k in h)cs+=h[k]*(pr.c[k]||0);
+  const concern=Math.min(1,.25+cs/mx*.75),g=(p.fit&&p.fit.includes('sens'))?1:(GENTLE[p.k]??.8),gentle=a.sens?g:.55+.45*g;
+  const ps=pool.map(pr$),lo=Math.min(...ps),hi=Math.max(...ps),value=1-.6*(hi>lo?(pr$(p)-lo)/(hi-lo):0);
+  const wt=[.35,.3,.15+.1*a.sens,.15],sc=(type*wt[0]+concern*wt[1]+gentle*wt[2]+value*wt[3])/(wt[0]+wt[1]+wt[2]+wt[3]);
+  return{p,score:Math.round(sc*100)/10,parts:{type,concern,gentle,value}};
+}
+const rankBase=(step,t,pr,a)=>{const l=bySty(BASE.filter(p=>p.step===step&&p.t===t&&has(p)),p=>p.step);return l.map(p=>rate(p,pr,a,l)).sort((x,y)=>y.score-x.score)};
+const rankTreat=(t,pr,a)=>{const l=bySty(TREAT.filter(p=>p.t===t&&has(p)&&(!a.preg||p.preg)),p=>p.c);return l.map(p=>rate(p,pr,a,l)).sort((x,y)=>y.score-x.score)};
+function pickBase(step,t,pr,a){return rankBase(step,t,pr,a)[0].p}
 function build(t,pr,a){
-  const want=[1,2,3][t],treats=[];
-  for(const c of pr.ranked){const p=pickTreat(c,t,a.preg);if(!treats.some(x=>x.p===p))treats.push({p,c});if(treats.length>=want)break}
-  return{cl:pickBase('cleanser',t,pr.type),mo:pickBase('moist',t,pr.type),sp:pickBase('spf',t,pr.type),treats};
+  const want=[1,2,3][t],treats=[],rk=rankTreat(t,pr,a);
+  for(const o of rk){if(treats.some(x=>x.p.c===o.p.c))continue;treats.push({p:o.p,c:o.p.c});if(treats.length>=want)break}
+  return{cl:pickBase('cleanser',t,pr,a),mo:pickBase('moist',t,pr,a),sp:pickBase('spf',t,pr,a),treats};
 }
 const PLANWHY=[
   (pr,top)=>`Four steps from pharmacy shelves. Most of the budget goes on one targeted active for ${CONCERN[top]}, because a single well-chosen active used every day does more than five products used on and off. Cleanser, moisturiser and SPF are proven basics matched to your skin type.`,
   (pr,top,sec)=>`Adds a second active${sec?` for ${CONCERN[sec]}`:''} on top of ${CONCERN[top]}, and moves to formulas with nicer textures and supporting ingredients that make daily use more pleasant. Actives are split between morning and night so they don't irritate each other.`,
   (pr,top)=>`Three targeted treatments with higher, stabilised concentrations and well-researched formulas, led by ${CONCERN[top]}. You pay for elegance and stability, not magic, so the sunscreen is chosen for wearability rather than price.`
 ];
+const PARTN={type:'Skin type',concern:'Your concerns',gentle:'Gentleness',value:'Price'};
+function optsHTML(list,cur,extra,how='ratehow'){
+  return `<details class="cmp"><summary><span>Compare 3 options <span class="rate">${list.find(o=>o.p===cur).score.toFixed(1)}/10</span></span></summary>
+  ${list.map((o,i)=>`<div class="orow${o.p===cur?' on':''}"><div class="ph"><span><b>${esc(o.p.n)}</b> ${styTag(o.p)}${o.p===cur?' <span class="pick">In your plan</span>':''}${extra?`<br><span class="small mute">${esc(extra(o.p))}</span>`:''}</span><span class="p">${money(pr$(o.p))}</span></div>
+  <div class="sbar"><i style="width:${o.score*10}%"></i><b>${o.score.toFixed(1)}</b></div>
+  <div class="parts">${Object.entries(o.parts).map(([k,v])=>`<span>${PARTN[k]} <b>${Math.round(v*10)}</b></span>`).join('')}</div></div>`).join('')}
+  <p class="small mute" style="margin:6px 0 0">Each part is out of 10. <a href="#${how}" class="ref" style="vertical-align:baseline">How ratings work</a></p></details>`;
+}
 function plan(t){
-  const a=answers(),pr=profile(scores,a),pl=build(t,pr,a);
+  const a=answers(),pr=profile(scores,a),pl=build(t,pr,a),rkT=rankTreat(t,pr,a);
+  const optsFor=(st,p)=>{if(st==='Treat'){const used=pl.treats.map(x=>x.p);return[rkT.find(o=>o.p===p),...rkT.filter(o=>!used.includes(o.p))].slice(0,3)}
+    return rankBase({Cleanse:'cleanser',Moisturise:'moist',Protect:'spf'}[st],t,pr,a).slice(0,3)};
   const items=[['Cleanse',pl.cl,null],...pl.treats.map(x=>['Treat',x.p,x.c]),['Moisturise',pl.mo,null],['Protect',pl.sp,null]];
   const total=items.reduce((s,[,p])=>s+pr$(p),0),pmN=pl.treats.filter(x=>x.p.w==='PM').length;
   const fit=(st,c,p)=>st==='Treat'?(c===p.c?`Chosen for your ${CONCERN[c]}.`:`Chosen for your ${CONCERN[c]}: a pregnancy-friendly swap that also helps with it.`):`Picked for ${TYPENAME[pr.type].toLowerCase()} skin.`;
@@ -790,13 +924,19 @@ function plan(t){
   <div class="ph"><h3 style="margin:0">${TIERS[t]} plan</h3><span class="total">${money(total)}</span></div>
   <p class="small mute">Approximate total for one of each product, usually 2 to 3 months of use.</p>
   <p><b>Why this plan:</b> ${esc(PLANWHY[t](pr,pl.treats[0].c,pl.treats[1]&&pl.treats[1].c))} For your skin: ${esc(TYPEWHY[pr.type])}</p>
-  ${items.map(([st,p,c])=>`<div class="prod"><div class="step">${st}${p.w?` · ${p.w==='AM'?'morning':'night'}`:''}</div><div class="ph"><b>${esc(p.n)}</b><span class="p">${money(pr$(p))}</span></div>
-   <div class="ing">${p.ing.map(i=>`<span>${esc(i)}</span>`).join('')}</div><p class="small" style="margin:0">${esc(p.why)} ${esc(fit(st,c,p))}</p>${freqOf(p)?`<div class="freq"><b>How often:</b> ${pmN>1&&p.w==='PM'?'Follow your weekly schedule below, which spaces your night treatments apart':esc(freqOf(p)[1]+'. '+freqOf(p)[2])}. Best: ${esc(freqOf(p)[0].toLowerCase())}.</div>`:''}</div>`).join('')}
+  ${items.map(([st,p,c])=>`<div class="prod"><div class="step">${st}${p.w?` · ${p.w==='AM'?'morning':'night'}`:''}</div><div class="ph"><b>${esc(p.n)} ${styTag(p)}</b><span class="p">${money(pr$(p))}</span></div>
+   <div class="ing">${p.ing.map(i=>`<span>${esc(i)}</span>`).join('')}</div><p class="small" style="margin:0">${esc(p.why)} ${esc(fit(st,c,p))}</p>${optsHTML(optsFor(st,p),p,st==='Treat'?(q=>'For '+CONCERN[q.c]):null)}${freqOf(p)?`<div class="freq"><b>How often:</b> ${pmN>1&&p.w==='PM'?'Follow your weekly schedule below, which spaces your night treatments apart':esc(freqOf(p)[1]+'. '+freqOf(p)[2])}. Best: ${esc(freqOf(p)[0].toLowerCase())}.</div>`:''}</div>`).join('')}
   </div><div class="card"><h3>How to use it</h3><div class="routine">
   <div><b>Morning</b><ol>${am.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
   <div><b>Night</b><ol>${pmSteps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div></div>
   <ul class="small" style="margin-top:14px;padding-left:1.2em">${tips.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
   ${schedule(pl)}
+  <div class="card" id="ratehow"><h3>How ratings work</h3><p class="small">Every product that fits this budget and is sold in ${esc(CUR[ctry()][1])} gets a score out of 10, and the top-rated product for each step goes in your plan. The score combines four parts:</p>
+  <ul class="small" style="padding-left:1.2em"><li><b>Skin type (35%)</b>: 10 if it is made for ${TYPENAME[pr.type].toLowerCase()} skin, 6 if it is made for a neighbouring type, lower otherwise. Strong acids and retinoids score lower for dry or sensitive skin.</li>
+  <li><b>Your concerns (30%)</b>: how well its ingredients target what your photo and answers showed, weighted by how strong each concern is. Right now that is ${Object.entries(pr.c).filter(([,v])=>v>.05).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`${CONCERN[k]} ${Math.round(v*100)}`).join(', ')||'nothing strong'}.</li>
+  <li><b>Gentleness (15%, up to 25% if products sting you)</b>: fragrance-free, low-irritation formulas score higher.</li>
+  <li><b>Price (15%)</b>: the cheapest option in this budget scores 10, the dearest 4.</li></ul>
+  <p class="small mute">Ratings are a guide built from ingredient research and your results, not lab tests of each product. If you change a meter or an answer, the ratings and picks update.</p></div>
   <div class="card"><h3>How and where to apply</h3><p class="small">Shaded areas show where each product goes; dashed outlines are areas to avoid. <b>Tools:</b> clean fingertips do almost everything${items.some(([st,p])=>kindOf(st,p)==='bha')?', plus cotton pads for the liquid exfoliant':''}. A headband and a clean towel help. Not needed: facial brushes, jade rollers or gua sha, which have little evidence and brushes can irritate.</p>
   ${items.map(([st,p])=>{const k=kindOf(st,p),g=APPLY[k],f=freqOf(p);return `<div class="apply">${face(k)}<div><div class="step">${st}</div><b>${esc(p.n)}</b><dl>
   <dt>When</dt><dd>${f?esc(f[0]+'. '+(pmN>1&&p.w==='PM'?'See your weekly schedule.':f[1]+'.')):st==='Treat'?(p.w==='AM'?'Every morning':'Every night'):st==='Protect'?'Every morning, rain or shine':'Morning and night'}</dd>
@@ -827,6 +967,399 @@ function learn(st,p,c,i,t,pr,a){
   <dt>Same step in the other plans</dt><dd>${esc(o.join('. '))}.</dd>
   <dt>Where to buy in ${esc(CUR[ctry()][1])}</dt><dd>${esc(SHOPS[ctry()])}, or the brand's own site.</dd></dl></details>`;
 }
+// ===== Makeup =====
+// Prices: [US $, AU A$, UK £]; null = not sold there. Approximate list prices, not checked live.
+// Fields: step, tier, name, prices, finish (m matte, n natural, d dewy), coverage (0 sheer, 1 light-medium, 2 full), fragrance-free (1/0), helps (e dark circles, r redness, o shine, d dryness, t uneven tone, b spots, f lets freckles show), formula, why
+const MBASE=[
+['prime',0,'e.l.f. Power Grip Primer',[10,16,9],'d',0,1,'d','gel','A sticky, hydrating gel that grips makeup so it lasts, with hyaluronic acid so skin does not look dry.'],
+['prime',0,'e.l.f. Poreless Putty Primer',[10,16,9],'m',0,1,'o','balm','A silky balm that blurs pores and controls shine on the T-zone.'],
+['prime',0,'NYX Professional Makeup Pore Filler Primer',[15,22,12],'m',0,1,'o','balm','Fills and smooths pores so base sits evenly, best for oily areas.'],
+['prime',1,'Smashbox Photo Finish Smooth & Blur Primer',[40,58,33],'n',0,1,'o','gel','The original silicone primer: smooths texture and helps base last without changing your skin finish.'],
+['prime',1,'Benefit The POREfessional Face Primer',[37,55,30],'m',0,0,'o','balm','A tinted balm that blurs pores and keeps shine down for hours.'],
+['prime',1,'Milk Makeup Hydro Grip Primer',[38,52,30],'d',0,1,'d','gel','A hydrating gel primer that holds makeup in place without a dry finish.'],
+['prime',2,'Charlotte Tilbury Wonderglow Face Primer',[55,85,40],'d',0,0,'d','cream','A lit-from-within primer that adds glow and smooths, so a sheer base looks radiant.'],
+['prime',2,'Tatcha The Silk Canvas Protective Primer',[56,90,50],'m',0,0,'o','balm','A silky balm that blurs pores and fine lines, for a soft-focus finish.'],
+['prime',2,'Hourglass Veil Mineral Primer SPF 15',[58,92,52],'n',0,1,'rd','cream','An oil-free, fragrance-free primer that evens texture and adds light protection.'],
+['base',0,'Maybelline Fit Me Matte + Poreless Foundation',[10,20,9],'m',1,0,'o','liquid','A light, matte liquid in a wide shade range that controls shine for hours.'],
+['base',0,'Maybelline Fit Me Dewy + Smooth Foundation',[10,20,9],'d',1,0,'d','liquid','A light, hydrating liquid with a fresh finish, kind to dry or balanced skin.'],
+['base',0,'e.l.f. Camo CC Cream SPF 30',[16,26,15],'n',2,1,'rtb','cream','Full-coverage CC cream that hides redness and marks in one layer.'],
+['base',0,"L'Oréal Paris True Match Super-Blendable Foundation",[14,30,12],'n',1,0,'tf','liquid','A natural-finish liquid with undertone-labelled shades (C, N, W), which makes matching easier.'],
+['base',1,'Fenty Beauty Eaze Drop Blurring Skin Tint',[32,50,28],'n',0,0,'tf','liquid','A sheer, blurring skin tint in a wide shade range that evens skin but lets freckles show through.'],
+['base',1,'IT Cosmetics Your Skin But Better CC+ Cream SPF 50',[47,65,32],'n',2,0,'rteb','cream','A full-coverage CC cream that corrects redness and dark areas, with sunscreen.'],
+['base',1,'Clinique Even Better Clinical Serum Foundation SPF 20',[45,64,36],'n',1,1,'tf','liquid','A serum-light foundation with vitamin C that evens tone, fragrance-free and wide-ranging in shade.'],
+['base',2,'NARS Light Reflecting Foundation',[52,78,42],'n',1,0,'tf','liquid','A skin-like foundation that blurs and evens tone while keeping skin texture visible.'],
+['base',2,'Armani Luminous Silk Foundation',[69,105,52],'d',1,0,'td','liquid','A famously weightless, glowing foundation that suits balanced to dry skin.'],
+['base',2,'Charlotte Tilbury Airbrush Flawless Foundation',[49,78,40],'m',2,0,'orb','liquid','Full, long-wearing matte coverage for oily skin or special occasions.'],
+['correct',0,'NYX Professional Makeup Color Correcting Palette',[12,24,11],'n',2,0,'er','cream','Six cream correctors in one palette, including peach for dark circles and green for redness.'],
+['correct',0,'L.A. Girl Pro Conceal HD Corrector (Peach or Orange)',[6,10,6],'n',2,0,'e','liquid','A cheap, creamy single corrector. Peach for fair to light skin, orange for medium to deep.'],
+['correct',0,'NYX Professional Makeup Color Correcting Liquid Primer (Green)',[12,22,11],'n',0,0,'r','liquid','A sheer green primer that knocks back all-over redness before base.'],
+['correct',1,'Huda Beauty #FauxFilter Color Corrector',[27,42,24],'n',2,0,'e','liquid','A creamy, high-pigment corrector in peach to orange shades for dark circles.'],
+['correct',1,'Benefit Boi-ing Bright On Concealer',[30,45,25],'n',1,0,'e','liquid','A brightening, peach-toned concealer that corrects and conceals dark circles in one step.'],
+['correct',1,'Clinique Redness Solutions Instant Relief Mineral Pressed Powder',[36,55,32],'m',0,1,'ro','powder','A sheer, yellow-green mineral powder that calms the look of redness.'],
+['correct',2,'Bobbi Brown Corrector',[36,55,30],'n',2,1,'e','cream','The classic peach-toned cream corrector that cancels blue and purple under the eyes.'],
+['correct',2,'Bobbi Brown Skin Corrector Stick',[42,63,34],'n',2,1,'e','stick','An easy stick version of the peach corrector for under-eyes.'],
+['correct',2,'Laura Mercier Secret Camouflage Correct Duo',[40,62,34],'n',2,0,'er','cream','A two-shade cream duo for correcting and concealing in one compact.'],
+['conceal',0,'Maybelline Instant Age Rewind Eraser Concealer',[11,20,9],'n',1,0,'e','liquid','A sponge-tip concealer with a light, brightening texture made for under-eyes.'],
+['conceal',0,'e.l.f. Hydrating Camo Concealer',[7,14,7],'n',2,1,'ebd','liquid','Full coverage with a hydrating texture, so it does not cake under the eyes.'],
+["conceal",0,"L'Oréal Paris Infallible Full Wear Concealer",[13,28,11],'m',2,0,'bo','liquid','Long-wearing full coverage that stays put on spots and marks.'],
+['conceal',1,'Tarte Shape Tape Concealer',[32,47,28],'m',2,0,'eb','liquid','A cult full-coverage concealer that brightens dark circles; can look dry on dry under-eyes.'],
+["conceal",1,"Fenty Beauty We're Even Hydrating Longwear Concealer",[28,44,25],'n',1,0,'ed','liquid','A hydrating, crease-resistant concealer in a very wide shade range.'],
+['conceal',1,'Too Faced Born This Way Super Coverage Concealer',[32,48,27],'n',2,0,'eb','liquid','Full coverage that still looks like skin, good for both under-eyes and spots.'],
+['conceal',2,'Charlotte Tilbury Beautiful Skin Radiant Concealer',[38,58,30],'d',1,0,'ed','liquid','A radiant, hydrating concealer that brightens without creasing.'],
+['conceal',2,'Armani Luminous Silk Concealer',[42,62,32],'n',1,0,'e','liquid','A weightless concealer with a natural glow that layers without caking.'],
+['conceal',2,'NARS Radiant Creamy Concealer',[34,48,28],'n',2,0,'eb','liquid','A classic creamy concealer with real coverage and a soft radiant finish.'],
+['set',0,'Rimmel Stay Matte Pressed Powder',[5,13,5],'m',0,0,'o','powder','A cheap pressed powder that takes down shine on the T-zone.'],
+['set',0,'Maybelline Fit Me Loose Finishing Powder',[10,20,9],'n',0,0,'o','powder','A soft loose powder to set concealer and the T-zone.'],
+['set',0,'e.l.f. Halo Glow Setting Powder',[7,14,7],'n',0,1,'od','powder','A finely milled powder that sets without looking flat.'],
+['set',1,'Huda Beauty Easy Bake Loose Baking & Setting Powder',[38,55,33],'m',0,0,'oe','powder','A very fine powder that sets under-eye concealer so it does not crease.'],
+["set",1,"Fenty Beauty Pro Filt'r Instant Retouch Setting Powder",[36,55,30],'m',0,0,'o','powder','A weightless loose powder that blurs pores and keeps shine away.'],
+['set',1,'Make Up For Ever HD Skin Setting Powder',[38,58,32],'n',0,0,'oe','powder','An ultra-fine powder made for close-up cameras, so it does not look powdery.'],
+['set',2,'Laura Mercier Translucent Loose Setting Powder',[44,64,38],'n',0,0,'oe','powder','The best-known setting powder: sets makeup softly without adding colour.'],
+['set',2,'Charlotte Tilbury Airbrush Flawless Finish',[49,75,38],'n',0,0,'o','powder','A pressed blurring powder that smooths skin for a soft-focus look.'],
+['set',2,'Hourglass Veil Translucent Setting Powder',[52,82,46],'n',0,1,'o','powder','A talc-free, extremely fine powder that disappears on skin.'],
+['blush',0,'e.l.f. Putty Blush',[7,14,7],'d',0,1,'d','cream','A cream-to-powder blush that melts in with fingers, easy for beginners.'],
+['blush',0,'Maybelline Cheek Heat Gel-Cream Blush',[9,17,8],'d',0,0,'d','cream','A sheer gel-cream that gives a natural flush and builds slowly.'],
+['blush',0,'NYX Professional Makeup Sweet Cheeks Creamy Powder Blush',[9,17,8],'n',0,0,'o','powder','A soft powder blush that lasts well on oily skin.'],
+['blush',1,'Rare Beauty Soft Pinch Liquid Blush',[25,38,22],'d',0,1,'d','liquid','A highly pigmented liquid blush: one dot per cheek is enough.'],
+['blush',1,'Glossier Cloud Paint',[22,32,20],'d',0,0,'d','cream','A sheer gel-cream that is almost impossible to overdo.'],
+['blush',1,'Fenty Beauty Cheeks Out Freestyle Cream Blush',[24,38,20],'n',0,0,'d','cream','A cream blush that blends into a soft, natural flush.'],
+['blush',2,'Dior Backstage Rosy Glow Blush',[40,62,34],'n',0,0,'','powder','A colour-reactive pink that adjusts to your skin, very flattering on fair, cool to neutral skin.'],
+['blush',2,'Charlotte Tilbury Cheek to Chic',[45,70,38],'n',0,0,'','powder','A two-tone powder blush: one shade for colour, one for glow.'],
+['blush',2,'NARS Blush',[34,49,29],'n',0,0,'o','powder','A long-wearing powder blush in many shades, from soft pinks to deep berries.'],
+['sculpt',0,'e.l.f. Putty Bronzer',[7,14,7],'n',0,1,'','cream','A cream-to-powder bronzer that blends easily and builds gently.'],
+['sculpt',0,'Physicians Formula Butter Bronzer',[16,26,15],'d',0,0,'d','powder','A soft, buttery bronzer that warms skin without looking muddy.'],
+['sculpt',0,'NYX Professional Makeup Wonder Stick',[12,22,11],'n',0,0,'','stick','A two-ended stick for contour and highlight, easy to draw where you want shape.'],
+['sculpt',1,'Benefit Hoola Matte Bronzer',[36,54,30],'m',0,0,'o','powder','A matte bronzer with no shimmer, so it reads as shadow rather than shine.'],
+['sculpt',1,'Fenty Beauty Match Stix Contour Skinstick',[28,42,24],'n',0,0,'','stick','A creamy contour stick in cool and warm shades, blended with a sponge.'],
+['sculpt',1,'Rare Beauty Warm Wishes Effortless Bronzer Stick',[27,40,24],'n',0,1,'d','stick','A sheer cream bronzer stick for soft warmth and shape.'],
+['sculpt',2,'Charlotte Tilbury Airbrush Bronzer',[52,78,45],'n',0,0,'','powder','A finely milled bronzer that blurs onto skin, with a fair shade that is not orange.'],
+['sculpt',2,'NARS Laguna Bronzer',[42,62,36],'n',0,0,'','powder','The classic bronzer; the lightest shades suit fair skin.'],
+['sculpt',2,'Chanel Les Beiges Healthy Glow Bronzing Cream',[60,92,48],'d',0,0,'d','cream','A sheer, gel-cream bronzer that gives a natural, healthy warmth.'],
+['eyes',0,'e.l.f. Bite-Size Eyeshadow',[3,6,3],'n',0,1,'','palette','Tiny four-pan palettes in many colour stories, so you can try colours cheaply.'],
+['eyes',0,'Maybelline The Nudes Eyeshadow Palette',[12,25,10],'n',0,0,'','palette','Twelve wearable neutral and bronze shades in one palette.'],
+['eyes',0,'NYX Professional Makeup Ultimate Shadow Palette',[18,30,15],'n',0,0,'','palette','Sixteen shades in themed colour stories, including warm and cool options.'],
+['eyes',1,'Anastasia Beverly Hills Soft Glam Palette',[45,72,42],'n',0,0,'','palette','A warm neutral palette with copper and peach tones that make blue eyes pop.'],
+['eyes',1,'Huda Beauty Nude Obsessions Palette',[29,45,25],'n',0,0,'','palette','A compact nine-shade palette in light, medium or rich versions.'],
+['eyes',1,'Bobbi Brown Long-Wear Cream Shadow Stick',[36,55,30],'n',0,1,'','stick','A one-step cream shadow you swipe on and blend with a finger; very forgiving.'],
+['eyes',2,'Charlotte Tilbury Luxury Palette',[55,90,45],'n',0,0,'','palette','Four shades designed to work together, in colour stories for each eye colour.'],
+['eyes',2,'Natasha Denona Glam Palette',[65,105,58],'n',0,0,'','palette','Fifteen soft neutrals with an easy everyday-to-evening range.'],
+['eyes',2,'Tom Ford Eye Color Quad',[92,140,72],'n',0,0,'','palette','A luxury four-shade quad with a matching lid, crease, liner and highlight shade.'],
+['lips',0,'NYX Professional Makeup Butter Gloss',[6,11,6],'d',0,0,'d','gloss','A non-sticky gloss in sheer, wearable shades.'],
+['lips',0,'Revlon Super Lustrous Lipstick',[10,20,9],'n',1,0,'','lipstick','A creamy classic lipstick in a huge shade range.'],
+['lips',0,'e.l.f. Glow Reviver Lip Oil',[8,15,7],'d',0,0,'d','oil','A tinted lip oil that adds sheer colour and keeps lips soft.'],
+['lips',1,'Clinique Black Honey Almost Lipstick',[26,40,24],'d',0,1,'d','lipstick','A sheer berry that adapts to nearly every skin tone.'],
+['lips',1,'Rare Beauty Soft Pinch Tinted Lip Oil',[20,32,18],'d',0,1,'d','oil','A tinted oil that gives a soft wash of colour and shine.'],
+['lips',1,'Fenty Beauty Gloss Bomb',[22,34,18],'d',0,0,'d','gloss','A cushiony shimmer gloss with a universal nude-pink.'],
+['lips',2,'Charlotte Tilbury Matte Revolution Lipstick',[37,55,30],'n',1,0,'','lipstick','The best-known nude-pink lipstick (Pillow Talk) plus many other shades.'],
+['lips',2,'Dior Addict Lip Glow',[40,60,34],'d',0,0,'d','balm','A colour-reactive tinted balm that turns your own lip colour a little brighter.'],
+['lips',2,'YSL Rouge Volupté Shine',[45,66,37],'d',1,0,'d','lipstick','A shiny, balm-like lipstick with comfortable colour.']
+,['prime',1,'Shiseido Synchro Skin Soft Blurring Primer',[38,57,32],'m',0,0,'o','gel','A light, oil-free Japanese primer that blurs pores and controls shine.']
+,['base',0,'Missha M Perfect Cover BB Cream SPF 42',[15,24,13],'n',1,0,'rt','cream','A Korean BB cream with light-to-medium coverage; the shade range runs light, which suits fair skin.']
+,['base',1,'Laneige Neo Cushion Matte',[40,59,35],'m',1,0,'o','cushion','A Korean cushion compact: a liquid you press on with the sponge, with a soft matte finish.']
+,['base',2,'Shiseido Synchro Skin Self-Refreshing Foundation SPF 30',[49,72,42],'n',1,0,'ot','liquid','A Japanese long-wear foundation that stays fresh in heat and humidity.']
+,['base',2,'Sulwhasoo Perfecting Cushion',[60,null,52],'d',1,0,'td','cushion','A glowing Korean cushion foundation with buildable coverage.']
+,['conceal',0,'the SAEM Cover Perfection Tip Concealer',[7,14,7],'n',2,0,'eb','liquid','A cheap Korean cult concealer with real coverage for under-eyes and spots.']
+,['conceal',1,'Shiseido Synchro Skin Self-Refreshing Concealer',[32,45,28],'n',2,0,'eb','liquid','A crease-resistant Japanese concealer that keeps up in heat and humidity.']
+,['set',0,'Innisfree No-Sebum Mineral Powder',[9,15,8],'m',0,0,'o','powder','A tiny pot of Korean loose mineral powder that soaks up oil.']
+,['set',1,'Shiseido Synchro Skin Invisible Silk Loose Powder',[38,55,33],'n',0,0,'oe','powder','A very fine Japanese loose powder that sets without looking powdery.']
+,['blush',0,'rom&nd Better Than Cheek',[12,20,11],'n',0,0,'o','powder','A soft, finely milled Korean powder blush in muted, wearable shades.']
+,['blush',1,'Shiseido Minimalist WhippedPowder Blush',[29,42,25],'n',0,0,'','cream','A whipped cream-powder blush that blends into a sheer flush.']
+,['eyes',1,'rom&nd Better Than Palette',[25,38,22],'n',0,0,'','palette','A ten-shade Korean palette of soft, muted shades, from everyday to evening.']
+,['lips',0,'rom&nd Juicy Lasting Tint',[12,20,11],'d',0,0,'d','tint','A juicy Korean lip tint that stains lips for a just-bitten look.']
+,['lips',0,'Peripera Ink Velvet',[10,17,9],'n',0,0,'','tint','A velvety Korean tint that lasts all day.']
+,['lips',1,'Laneige Lip Glowy Balm',[18,27,16],'d',0,0,'d','balm','A sheer tinted Korean balm with a glossy finish that keeps lips soft.']
+,['lips',2,'Shiseido VisionAiry Gel Lipstick',[32,48,28],'n',1,0,'','lipstick','A comfortable, high-colour Japanese gel lipstick.']
+,['base',1,'Nude by Nature Flawless Liquid Foundation',[null,42,18],'n',1,0,'tf','liquid','An Australian natural-ingredient foundation with light-to-medium coverage.']
+,['base',2,'ILIA Super Serum Skin Tint SPF 40',[48,72,42],'d',0,1,'tf','liquid','A sheer, glowing mineral skin tint that lets freckles show through.']
+,['conceal',1,'Ere Perez Arnica Concealer',[32,36,25],'n',1,0,'eb','cream','An Australian plant-based cream concealer in a small pot.']
+,['conceal',1,'ILIA True Skin Serum Concealer',[30,48,28],'n',1,1,'ed','liquid','A light, hydrating concealer with plant oils that does not crease.']
+,['set',1,'Ere Perez Rice Powder',[33,39,27],'n',0,0,'o','powder','A plant-based loose powder made with rice starch to soak up shine.']
+,['blush',1,'Ere Perez Beetroot Cheek & Lip Tint',[32,36,25],'d',0,0,'d','cream','A beetroot-tinted cream for cheeks and lips, very sheer and natural.']
+,['blush',2,'RMS Beauty Lip2Cheek',[38,56,36],'d',0,1,'d','cream','A coconut-oil cream colour for cheeks and lips from a pioneering natural brand.']
+,['lips',0,"Burt's Bees Tinted Lip Balm",[6,10,5],'d',0,0,'d','balm','A beeswax balm with a sheer wash of colour.']
+,['mascara',0,'Essence Lash Princess False Lash Effect Mascara',[5,8,5],'n',0,0,'','mascara','A very cheap volumising mascara that holds its own against pricier ones.']
+,['mascara',0,'Maybelline Lash Sensational Sky High Mascara',[14,26,12],'n',0,0,'','mascara','A lengthening mascara with a flexible brush that reaches every lash.']
+,['mascara',0,'KISSME Heroine Make Long & Curl Mascara',[14,22,12],'n',0,0,'','mascara','A Japanese smudge-proof mascara that holds a curl all day.']
+,['mascara',1,'Too Faced Better Than Sex Mascara',[29,45,26],'n',0,0,'','mascara','A big-volume mascara for a dramatic look.']
+,['mascara',1,"Benefit They're Real! Lengthening Mascara",[29,45,26],'n',0,0,'','mascara','Lengthens and separates lashes for a lifted look.']
+,['mascara',1,'Ere Perez Natural Almond Mascara',[29,32,22],'n',0,0,'','mascara','A plant-based mascara with almond oil: soft definition rather than drama.']
+,['mascara',2,'Lancôme Lash Idôle Mascara',[30,49,27],'n',0,0,'','mascara','A lifting, lengthening mascara that keeps lashes separated.']
+,['mascara',2,'Dior Diorshow Iconic Overcurl Mascara',[34,58,32],'n',0,0,'','mascara','Volume and a lasting curl, good for evening looks.']
+,['mascara',2,'ILIA Limitless Lash Mascara',[28,42,25],'n',0,1,'','mascara','A clean-formula mascara that lengthens without clumping.']
+].map(([step,t,n,p,f,cov,ff,h,form,why])=>({step,t,n,p,f,cov,ff,h,form,why}));
+
+let LOOK='everyday';
+const LOOKS={natural:['Natural','Soft and skin-like: a skin tint, concealer only where you need it, cream blush, mascara and a tinted balm. About 5 minutes.'],
+ everyday:['Everyday','Polished but fresh: a light base, a little bronzer, one eyeshadow wash, mascara and a soft lip. About 10 minutes.'],
+ glam:['Full glam','For evenings and photos: fuller, longer-wearing base, sculpt and highlight, a defined eye with liner, and a bolder lip. 20 to 30 minutes.']};
+const VOL=new Set(['Essence Lash Princess False Lash Effect Mascara','Too Faced Better Than Sex Mascara','Dior Diorshow Iconic Overcurl Mascara']);
+function lookSteps(nd){return MSTEPS.filter(k=>{
+  if(k==='correct')return LOOK==='natural'?nd.eye>=.5:nd.corr||(LOOK==='glam'&&nd.eye>=.2);
+  if(LOOK==='natural')return['base','conceal','blush','mascara','lips'].includes(k)||((k==='prime'||k==='set')&&nd.oil>=.45);
+  return true})}
+const lookCov=nd=>LOOK==='natural'?0:LOOK==='glam'?2:Math.max(nd.cov,1);
+function lookFit(p){
+  if(p.step==='mascara')return LOOK==='natural'?(VOL.has(p.n)?.5:1):LOOK==='glam'?(VOL.has(p.n)?1:.5):.9;
+  if(p.step==='base')return({natural:[1,.7,.4],everyday:[.8,1,.7],glam:[.5,.8,1]})[LOOK][p.cov];
+  const sheer=/cream|gel|oil|gloss|balm|tint|cushion/.test(p.form);
+  return LOOK==='natural'?(sheer?1:.55):LOOK==='glam'?(sheer?.5:1):1;
+}
+const LOOKHOW={natural:{base:'Natural look: warm a little skin tint between your fingers and press it on only where you see redness or unevenness. Let freckles show.',conceal:'Natural look: only the inner corners and any spots, pressed in with a finger.',blush:'Natural look: tap a little cream onto the cheeks with your fingers so it looks like a flush.',mascara:'Natural look: one coat, from the root, on the top lashes only.',lips:'Natural look: dab on with a finger for a sheer wash.'},
+ everyday:{eyes:'Everyday look: one shade, swept over the lid up to the crease with a finger or a fluffy brush.',sculpt:'Everyday look: bronzer only, no highlight.',mascara:'Everyday look: one or two coats on the top lashes.'},
+ glam:{base:'Full glam: two thin layers with a damp sponge, pressing rather than dragging.',set:'Full glam: bake. Press a thicker layer of powder under the eyes, leave it 5 minutes, then sweep it away.',sculpt:'Full glam: bronzer to shape, then highlighter on the high points (shown in white).',eyes:'Full glam: lightest shade over the lid, medium in the crease, darkest in the outer V, then smudge the medium shade along the outer lower lashes.',mascara:'Full glam: a thin liner along the upper lashes, flicked out at the outer corner in line with your lower lashes, then two coats of mascara on top and one underneath.',lips:'Full glam: line the lips, fill in, blot with a tissue and add a second coat.'}};
+const MSTEP={prime:'Prime',base:'Base',correct:'Colour-correct',conceal:'Conceal',set:'Set',blush:'Blush',sculpt:'Bronze and shape',eyes:'Eyes',mascara:'Mascara and liner',lips:'Lips'};
+const MSTEPS=Object.keys(MSTEP),MCOLOUR=['blush','sculpt','eyes','mascara','lips'];
+const DEPTHS=['Fair','Light','Medium','Tan','Deep'],UTS=['Cool','Neutral','Warm'],EYEC=['Blue','Grey','Green','Hazel','Brown'],SHAPES=['Oval','Round','Square','Heart','Long','Diamond'];
+let MKO={};
+function mread(){
+  const k=RES&&RES.MKR,o={from:k&&k.skin?'photo':'none'};
+  if(k&&k.skin){const v=k.skin.depth;o.dv=v;o.d=v==null?1:v>=.88?0:v>=.78?1:v>=.66?2:v>=.52?3:4;
+    const h=k.skin.h;o.h=h;o.ut=h<46?'Cool':h<=56?'Neutral':'Warm';o.lean=o.ut==='Neutral'?(h<50?'leaning cool':h>52?'leaning warm':''):''}
+  else{o.d=1;o.ut='Neutral';o.lean=''}
+  if(k&&k.iris){const [L,a,b]=k.iris;o.iris=k.iris;o.eye=b<-4?(L>42?'Grey':'Blue'):a<-1.5&&b<12?'Green':b>=8&&L>=35?'Hazel':'Brown'}else o.eye='Brown';
+  if(k&&k.shape){const r=k.shape;o.ratios=r;o.shape=r.lw>=1.42?'Long':r.jw>=.86&&r.lw<1.35?'Square':r.lw<1.18&&r.jw<.86?'Round':r.fw-r.jw>=.18&&r.chin<.17?'Heart':r.fw<.84&&r.jw<.74?'Diamond':'Oval'}else o.shape='Oval';
+  o.auto={d:o.d,ut:o.ut,eye:o.eye,shape:o.shape};
+  for(const key of ['d','ut','eye','shape'])if(MKO[key]!=null){o[key]=MKO[key];if(key==='ut')o.lean=''}
+  return o;
+}
+function mneeds(){
+  const a=answers(),pr=profile(scores,a),s=scores||{},n={eye:s.eye||0,red:s.red||0,tone:s.tone||0,blem:s.blem||0,oil:pr.oil,dry:pr.dry,type:pr.type,sens:a.sens};
+  n.freckles=!!(RES&&RES.raw&&RES.raw.pg>.002);
+  const x=Math.max(n.red*.9,n.tone,n.blem);n.cov=x<.35?0:x<.6?1:2;
+  n.corr=n.eye>=.3||n.red>=.45;
+  return n;
+}
+const FIN={oily:{m:1,n:.75,d:.35},combo:{m:.85,n:1,d:.6},normal:{m:.65,n:1,d:.9},dry:{m:.3,n:.8,d:1},sens:{m:.65,n:1,d:.85}};
+const COLFIT={'Dior Backstage Rosy Glow Blush':m=>m.ut!=='Warm'&&m.d<=2?1:.55,'Anastasia Beverly Hills Soft Glam Palette':m=>/Blue|Green/.test(m.eye)?1:.8,'Clinique Black Honey Almost Lipstick':()=>.9,'Dior Addict Lip Glow':m=>m.d<=2?1:.75,
+ 'NARS Laguna Bronzer':m=>m.ut==='Cool'||m.d===0?.6:1,'Physicians Formula Butter Bronzer':m=>m.ut==='Cool'?.6:1,'Benefit Hoola Matte Bronzer':m=>m.ut==='Cool'||m.d===0?.7:1,'Charlotte Tilbury Airbrush Bronzer':m=>m.d===0?1:.9,
+ 'Fenty Beauty Match Stix Contour Skinstick':()=>.95,'Charlotte Tilbury Luxury Palette':()=>1,'Huda Beauty Nude Obsessions Palette':()=>.95,'Maybelline The Nudes Eyeshadow Palette':m=>/Blue|Hazel|Brown/.test(m.eye)?.95:.8,
+ 'Charlotte Tilbury Matte Revolution Lipstick':m=>m.ut==='Warm'?.85:1,'Fenty Beauty Gloss Bomb':()=>.95};
+function mrate(p,m,nd,a,pool){
+  const col=MCOLOUR.includes(p.step),fin=(FIN[nd.type]||FIN.normal)[p.f];
+  let need;
+  if(col)need=(COLFIT[p.n]||(()=>.85))(m);
+  else{const W={e:nd.eye,r:nd.red,o:nd.oil,d:nd.dry,t:nd.tone,b:nd.blem,f:nd.freckles?.6:0},mx=Math.max(.2,...Object.values(W));let cs=0;for(const c of p.h)cs+=W[c]||0;
+    need=Math.min(1,.3+.7*cs/mx);
+    if(p.step==='base')need=(need+1-.35*Math.abs(p.cov-nd.cov))/2;
+    if(p.step==='conceal')need=(need+1-.3*Math.abs(p.cov-(nd.eye>.5||nd.blem>.4?2:1)))/2;
+    if(p.step==='correct')need=nd.eye>=nd.red?(p.h.includes('e')?Math.max(need,.85):need*.6):(p.h.includes('r')?Math.max(need,.85):need*.6);}
+  const gentle=p.ff?1:(a.sens?.4:.75);
+  const ps=pool.map(pr$),lo=Math.min(...ps),hi=Math.max(...ps),value=1-.6*(hi>lo?(pr$(p)-lo)/(hi-lo):0);
+  const look=lookFit(p),wt=[.3,.35,.1+.1*a.sens,.15,.2],sc=(fin*wt[0]+need*wt[1]+gentle*wt[2]+value*wt[3]+look*wt[4])/(wt[0]+wt[1]+wt[2]+wt[3]+wt[4]);
+  return{p,score:Math.round(sc*100)/10,parts:col?{form:fin,colour:need,gentle,value,look}:{finish:fin,need,gentle,value,look}};
+}
+Object.assign(PARTN,{look:'Suits the look',finish:'Finish',form:'Formula',need:'Your needs',colour:'Your colouring'});
+const mrank=(step,t,m,nd,a)=>{const l=bySty(MBASE.filter(p=>p.step===step&&p.t===t&&has(p)),p=>p.step);return l.map(p=>mrate(p,m,nd,a,l)).sort((x,y)=>y.score-x.score)};
+const UTCODE={Cool:'C, P or R (cool, pink or rose)',Neutral:'N (neutral)',Warm:'W, G or Y (warm, golden or yellow)'};
+const BLUSHC={Cool:['soft cool pink, sheer rose, light berry','rose, mauve, raspberry','berry, plum, fuchsia'],Neutral:['dusty rose, soft pink, light peach-pink','rosewood, warm rose, soft terracotta','brick-rose, deep rose, mulberry'],Warm:['soft peach, light coral, apricot','peach, coral, terracotta','tangerine, brick, burnt orange']};
+const EYEPAL={Blue:'copper, bronze, warm browns, peach and terracotta, which sit opposite blue on the colour wheel and make it look brighter. Navy or brown liner rather than harsh black.',Grey:'charcoal, silver, soft plum and cool taupe, which bring out the blue or green in grey eyes.',Green:'plum, burgundy, mauve, rose gold and warm brown, the reds that sit opposite green.',Hazel:'olive, gold, bronze and soft purple, which pull out the green or the gold flecks.',Brown:'almost anything: bronze, gold, navy, plum and emerald all work.'};
+const LIPC={Cool:'rose, berry, cool pink or a blue-red',Neutral:'mauve, rosewood, dusty pink or a soft brick',Warm:'coral, peach, warm nude, brick or an orange-red'};
+function shadeTip(step,m,nd){
+  const dn=DEPTHS[m.d].toLowerCase(),dg=m.d<=1?0:m.d<=2?1:2,ut=m.ut+(m.lean?` (${m.lean})`:'');
+  const lean2=m.lean==='leaning cool'?' or C/P':m.lean==='leaning warm'?' or W':'';
+  return{prime:nd.red>=.45?'A colourless primer is enough, or a sheer green one if redness shows through your base.':'Colourless. Use it only where you need it.',
+   base:`Your skin reads as ${dn} with a ${ut.toLowerCase()} undertone, so look for the brand's ${dn} shades labelled ${UTCODE[m.ut]}${lean2}. Swatch three shades in stripes along your jaw in daylight: the one that disappears is yours.`,
+   correct:nd.eye>=nd.red?`${m.d<=1?'A light peach or bisque':m.d===2?'A peach to apricot':'An orange or red-orange'} shade. On ${dn} skin it cancels the purple-blue of dark circles; a stronger orange would show through.`:`A sheer green or yellow shade to cancel redness. Use the lightest amount, only on the red areas.`,
+   conceal:`For spots and redness: the same shade as your base. For under-eyes: half to one shade lighter, with a slightly peach or ${m.ut==='Warm'?'golden':'neutral'} tone. A very light pink-toned concealer turns grey over dark circles.`,
+   set:m.d<=1?'Translucent (colourless) powder.':'A tinted or banana-toned powder; translucent can leave a white cast on deeper skin in flash photos.',
+   blush:`For ${dn}, ${m.ut.toLowerCase()} skin: ${BLUSHC[m.ut][dg]}.${m.lean==='leaning cool'?` Cool shades like ${BLUSHC.Cool[dg].split(',')[0]} also suit you.`:m.lean==='leaning warm'?` Warm shades like ${BLUSHC.Warm[dg].split(',')[0]} also suit you.`:''}`,
+   sculpt:`One to two shades deeper than your skin. ${m.ut==='Cool'||m.lean==='leaning cool'?'Choose a cool taupe or soft neutral brown: orange-toned bronzers look muddy on cooler skin.':m.ut==='Warm'?'A golden or warm bronze suits you.':'A soft neutral bronze, not too orange.'}${m.d===0?' Pick the lightest shade in the range.':''}`,
+   eyes:`Your eyes read as ${m.eye.toLowerCase()}. Colours that make them stand out: ${EYEPAL[m.eye]}`,
+   mascara:`${m.d<=1&&LOOK==='natural'?'Brown-black or brown looks softer on fair skin and light lashes; ':''}${LOOK==='glam'?'Black, with a black or deep brown liner.':'black-brown or black.'}${/Blue|Grey/.test(m.eye)?' A brown or navy liner makes blue and grey eyes look brighter than harsh black.':''}`,
+   lips:`Everyday: a shade one step deeper than your natural lip colour. Bolder: ${LIPC[m.ut]}.`}[step];
+}
+const SHAPEP={Oval:['Your proportions are balanced, so placement is about adding colour and soft shape rather than correcting anything.','Smile, apply to the apples of your cheeks and blend up and back towards your temples.','Lightly under the cheekbones and at the temples, to add warmth and shape.','On the tops of the cheekbones and down the bridge of the nose.'],
+ Round:['Your face is about as wide as it is long, with soft angles, so placement adds length and lift.','Just above the apples, swept diagonally up towards the temples (not in circles on the apples).','Angled under the cheekbones towards the corner of your mouth, and at the temples, to add length.','Down the centre: forehead, bridge of the nose and chin.'],
+ Square:['Your jaw is about as wide as your cheekbones, so placement softens the angles.','In soft circles on the apples, blended outwards.','Softly on the corners of the jaw and the temples, to round them.','Centre of the forehead, the cheekbones and the chin.'],
+ Heart:['Your forehead is wider than your jaw, with a narrower chin, so placement balances the upper and lower face.','Just below the cheekbones, blended back towards the ears.','At the temples and the sides of the forehead, and only lightly under the cheekbones.','The centre of the chin and the tops of the cheekbones.'],
+ Long:['Your face is longer than it is wide, so placement adds width and shortens.','Across the apples horizontally towards the ears, not upwards.','Along the hairline at the top of the forehead and just under the chin.','Across the cheekbones, not down the length of the nose.'],
+ Diamond:['Your cheekbones are the widest point with a narrower forehead and jaw, so placement softens the cheekbones and widens the forehead and chin.','On the apples, blended in towards the nose rather than out.','Lightly on the very tops of the cheekbones and the sides of the chin.','Centre of the forehead and the chin.']};
+const HOWM={
+ prime:['Fingertips','A pea-size amount','Press onto the areas that need it (the T-zone for shine, dry patches for grip) after sunscreen has set for a few minutes.'],
+ base:['A damp makeup sponge for a sheer finish, or a dense brush for more coverage','One or two pumps; less for a skin tint','Dot on the centre of the face, where redness and unevenness sit, and blend outwards; the outer face needs very little. Build a second thin layer only where needed.'],
+ correct:['Ring finger or a small brush','A grain of rice per eye','Tap a thin layer only over the darkest part, usually the inner corner and the hollow under the eye, keeping below the lash line. Let it set for a minute before concealer.'],
+ conceal:['Ring finger or a small brush','A grain of rice per eye; a pin-head for each spot','Tap over the corrector, inner corner and outer corner, and press it in rather than rubbing. For spots and red patches, dab on and blend only the edges.'],
+ set:['A fluffy brush or a powder puff','A light dusting','Press powder under the eyes and on the T-zone only; leave the cheeks glowing. Skip it on dry areas.'],
+ blush:['Fingers or a sponge for cream, a fluffy angled brush for powder','One small dot (liquid) or one light tap (powder) per cheek','Start light and build. Placement for your face shape is shown in the picture.'],
+ sculpt:['A small angled brush, or a sponge for cream','A light layer','Draw a soft line where your face shape calls for it (see the picture), then blend until there is no edge.'],
+ eyes:['A fluffy blending brush and a small flat brush, or a finger for cream','A light tap of colour','Lightest shade over the lid, medium in the crease with windscreen-wiper strokes, deepest at the outer corner. Blend the edges.'],
+ mascara:['The mascara wand; a thin angled brush or a pencil for liner','One coat to start','Wiggle the wand at the roots, then sweep up to the tips. Curl lashes first if they are straight.'],
+ lips:['Straight from the bullet or wand, or a fingertip for a soft look','One layer, then blot','Start in the centre of the lips and work outwards. Blot and reapply for longer wear.']};
+function mface(kind,shape,nd){
+  const sk='var(--skin)',hl='rgba(184,50,79,.35)',pk='rgba(245,160,120,.75)',gr='rgba(120,190,120,.6)',br='rgba(150,100,70,.55)',dots=pts=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2" fill="var(--rose)" stroke="#fff" stroke-width="1.1"/>`).join(''),sh='rgba(255,255,255,.8)';
+  const OUT={Oval:'<ellipse cx="60" cy="72" rx="40" ry="52"/>',Round:'<ellipse cx="60" cy="74" rx="44" ry="47"/>',Long:'<ellipse cx="60" cy="72" rx="35" ry="57"/>',Square:'<path d="M22 40 Q22 22 40 20 H80 Q98 22 98 40 V100 Q98 120 80 123 H40 Q22 120 22 100 Z"/>',Heart:'<path d="M18 52 Q18 20 60 20 Q102 20 102 52 Q100 92 60 125 Q20 92 18 52 Z"/>',Diamond:'<path d="M60 20 Q82 24 98 68 Q90 102 60 125 Q30 102 22 68 Q38 24 60 20 Z"/>'}[shape]||'';
+  const B={Oval:[36,84,12,7,-25],Round:[34,79,14,6,-38],Square:[40,88,9,9,0],Heart:[33,91,13,6,-12],Long:[40,87,15,6,0],Diamond:[42,86,9,9,0]}[shape];
+  const S={Oval:['M24 80 Q33 85 42 92','M27 44 Q24 54 24 62'],Round:['M20 76 Q34 86 44 98','M24 44 Q20 54 20 62','M22 104 Q28 112 34 116'],Square:['M24 104 Q30 116 40 121','M26 42 Q24 50 24 58'],Heart:['M24 34 Q19 46 21 60','M24 84 Q30 88 36 92'],Long:['M42 22 Q60 18 78 22','M46 127 Q60 131 74 127'],Diamond:['M24 70 Q29 75 34 79','M40 116 Q44 120 48 122']}[shape]||[];
+  const mir=d=>d.replace(/(M|Q| )(\d+(?:\.\d+)?) (\d+(?:\.\d+)?)/g,(m0,c,x,y)=>`${c}${120-x} ${y}`);
+  const HI={Heart:[[36,74],[84,74],[60,116]],Long:[[34,76],[86,76]],Round:[[60,40],[60,76],[60,114]],Square:[[60,40],[36,74],[84,74],[60,116]],Diamond:[[60,40],[60,116]],Oval:[[36,74],[84,74],[60,70]]}[shape];
+  let z='';
+  if(kind==='prime')z=`<ellipse cx="60" cy="40" rx="24" ry="9" fill="${hl}"/><ellipse cx="60" cy="78" rx="8" ry="15" fill="${hl}"/><ellipse cx="60" cy="112" rx="11" ry="6" fill="${hl}"/>`;
+  if(kind==='base')z=`<ellipse cx="60" cy="78" rx="30" ry="36" fill="${hl}" opacity=".55"/>${dots([[60,42],[42,84],[78,84],[60,80],[60,110]])}`;
+  if(kind==='correct')z=nd.eye>=nd.red?`<path d="M38 70 q7 6 14 2 q-4 6 -12 2z M68 72 q7 4 14 -2 q-2 8 -12 4z" fill="${pk}"/><ellipse cx="46" cy="73" rx="7" ry="3.2" fill="${pk}"/><ellipse cx="74" cy="73" rx="7" ry="3.2" fill="${pk}"/>`:`<ellipse cx="60" cy="80" rx="7" ry="10" fill="${gr}"/><ellipse cx="40" cy="88" rx="9" ry="7" fill="${gr}"/><ellipse cx="80" cy="88" rx="9" ry="7" fill="${gr}"/>`;
+  if(kind==='conceal')z=`${dots([[44,72],[50,72],[38,70],[70,72],[76,72],[82,70]])}${nd.red>.15?`<circle cx="54" cy="88" r="2.4" fill="var(--rose)"/><circle cx="66" cy="88" r="2.4" fill="var(--rose)"/><circle cx="58" cy="114" r="2.4" fill="var(--rose)"/>`:''}`;
+  if(kind==='set')z=`<ellipse cx="45" cy="73" rx="9" ry="4" fill="${hl}"/><ellipse cx="75" cy="73" rx="9" ry="4" fill="${hl}"/><ellipse cx="60" cy="40" rx="20" ry="8" fill="${hl}" opacity=".7"/><ellipse cx="60" cy="80" rx="6" ry="12" fill="${hl}" opacity=".7"/>`;
+  if(kind==='blush')z=`<ellipse cx="${B[0]}" cy="${B[1]}" rx="${B[2]}" ry="${B[3]}" transform="rotate(${B[4]} ${B[0]} ${B[1]})" fill="rgba(235,100,120,.55)"/><ellipse cx="${120-B[0]}" cy="${B[1]}" rx="${B[2]}" ry="${B[3]}" transform="rotate(${-B[4]} ${120-B[0]} ${B[1]})" fill="rgba(235,100,120,.55)"/>`;
+  if(kind==='sculpt')z=S.map(d=>`<path d="${d}" fill="none" stroke="${br}" stroke-width="6" stroke-linecap="round"/><path d="${mir(d)}" fill="none" stroke="${br}" stroke-width="6" stroke-linecap="round"/>`).join('')+HI.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.4" fill="${sh}" stroke="var(--line)"/>`).join('');
+  if(kind==='eyes')z=`<path d="M33 60 q11 -9 22 0" fill="none" stroke="rgba(190,120,80,.55)" stroke-width="5"/><path d="M65 60 q11 -9 22 0" fill="none" stroke="rgba(190,120,80,.55)" stroke-width="5"/><path d="M50 58 l6 4 M70 58 l-6 4" stroke="rgba(120,70,50,.7)" stroke-width="4" stroke-linecap="round"/>`;
+  if(kind==='lips')z=`<path d="M48 98 q6 -5 12 -2 q6 -3 12 2 q-6 8 -12 8 q-6 0 -12 -8z" fill="rgba(200,70,90,.65)"/>`;
+  return `<svg viewBox="0 0 120 140" class="facepic" role="img" aria-label="Where to apply, for a ${shape.toLowerCase()} face"><rect x="46" y="114" width="28" height="28" fill="${sk}" stroke="var(--line)"/>
+  <g fill="${sk}" stroke="var(--line)" stroke-width="1.5">${OUT}</g>
+  <g fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round" opacity=".7"><path d="M36 54 q8 -5 16 0M68 54 q8 -5 16 0"/><path d="M38 63 q6 4 12 0M70 63 q6 4 12 0"/><path d="M60 66 q-5 14 -2 18 q2 2 6 0"/><path d="M50 98 q10 6 20 0"/></g>${z}</svg>`;
+}
+function mchips(key,opts,cur,auto){return `<div class="mchips">${opts.map((o,i)=>{const v=key==='d'?i:o,on=v===cur;return `<button type="button" class="chip" data-mk="${key}" data-v="${v}" aria-pressed="${on}">${o}${v===auto&&m_from()?' <span style="opacity:.75;font-weight:500">(photo)</span>':''}</button>`}).join('')}</div>`}
+const m_from=()=>!!(RES&&RES.MKR&&RES.MKR.skin);
+function mreadHTML(m){
+  const r=m.ratios,k=RES&&RES.MKR;
+  return `<div class="card"><h3 style="margin-top:0">Your makeup read</h3><p class="small mute">${m.from==='photo'?'Measured from your front photo. If one looks wrong, tap the right answer and everything below updates.':'No photo was used, so these are starting guesses. Tap the right answers.'}</p>
+  <div class="mread"><div><b>Skin depth</b> <span class="mval">${DEPTHS[m.d]}</span><p class="small">${m.dv!=null?`Your cheeks reflect ${Math.round(m.dv*100)}% as much light as the whites of your eyes, which are close to white for everyone and lit the same way, so the comparison cancels out the camera's brightness. 88% or more reads as fair, 78% light, 66% medium, 52% tan, below that deep.`:'Needs a front photo with the whites of the eyes visible.'}</p>${mchips('d',DEPTHS,m.d,m.auto.d)}</div>
+  <div><b>Undertone</b> <span class="mval">${m.ut}${m.lean?`, ${m.lean}`:''}</span><p class="small">${m.h!=null?`Measured as the hue angle of your cheek colour in CIELAB, after the white-balance correction and leaving out red patches: ${m.h.toFixed(0)}°. Lower angles are pinker (cool), higher are more golden (warm): under 46° reads cool, 46° to 56° neutral, over 56° warm.`:'Needs a front photo.'} A quick check: if silver jewellery suits you best, you are probably cool; gold, warm; both, neutral.</p>${mchips('ut',UTS,m.ut,m.auto.ut)}</div>
+  <div><b>Eye colour</b> <span class="mval">${m.eye}</span><p class="small">${m.iris?`Read from a ring of each iris (skipping the pupil and reflections): blue-yellow b* is ${m.iris[2].toFixed(1)} and green-red a* is ${m.iris[1].toFixed(1)}. Clearly negative b* means blue or grey; negative a* means green.`:'Needs a front photo.'}</p>${mchips('eye',EYEC,m.eye,m.auto.eye)}</div>
+  <div><b>Face shape</b> <span class="mval">${m.shape}</span><p class="small">${r?`From the face mesh: length is ${r.lw.toFixed(2)} times your cheekbone width, your jaw is ${Math.round(r.jw*100)}% and your forehead ${Math.round(r.fw*100)}% of your cheekbone width. ${SHAPEP[m.shape][0]}`:SHAPEP[m.shape][0]}</p>${mchips('shape',SHAPES,m.shape,m.auto.shape)}</div></div></div>`;
+}
+function mneedsHTML(nd,m){
+  const L=[];const pc=v=>Math.round(v*100);
+  if(nd.eye>=.3)L.push(`<b>Dark circles (${pc(nd.eye)})</b>: a ${m.d<=1?'peach':m.d===2?'apricot':'orange'} corrector under concealer cancels the purple-blue tone. Concealer on its own tends to look grey over it.`);
+  if(nd.red>=.45)L.push(`<b>Redness (${pc(nd.red)})</b>: a sheer green primer or corrector before base, then base only where you still see red.`);
+  else if(nd.red>=.15)L.push(`<b>Mild redness (${pc(nd.red)})</b>, mostly around your nose${nd.red>.2?' and chin':''}: spot-conceal those areas rather than covering your whole face.`);
+  L.push(nd.cov===0?`<b>Coverage: sheer to light.</b> Your tone is fairly even${nd.freckles?' and you have freckles, which a skin tint lets show through. Heavy foundation would hide them and look flat':''}.`:nd.cov===1?'<b>Coverage: light to medium</b>, built up only where you need it.':'<b>Coverage: medium to full</b> where needed; a CC cream or buildable foundation.');
+  L.push(`<b>Finish: ${({oily:'matte',combo:'natural, with powder on the T-zone',normal:'natural or softly radiant',dry:'dewy',sens:'natural'})[nd.type]}</b>, because your skin reads as ${TYPENAME[nd.type].toLowerCase()} (shine ${pc(scores?scores.oil:0)}, dryness ${pc(scores?scores.dry:0)}).`);
+  if(nd.oil<.3)L.push('<b>Powder</b>: only under the eyes to stop concealer creasing; leave cheeks unpowdered so skin looks fresh.');
+  if(nd.sens)L.push('<b>You said products sometimes sting</b>, so fragrance-free picks score higher.');
+  return `<div class="card"><h3 style="margin-top:0">What your makeup needs to do</h3><ul class="small" style="padding-left:1.2em">${L.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+}
+function morder(rows){const cr=x=>/cream|stick|liquid|gel|balm|tint|cushion/.test(x.p.form),pre=['prime','base','correct','conceal'],fc=x=>['blush','sculpt'].includes(x.k),end=['eyes','mascara','lips'];
+  return[...rows.filter(x=>pre.includes(x.k)),...rows.filter(x=>fc(x)&&cr(x)),...rows.filter(x=>x.k==='set'),...rows.filter(x=>fc(x)&&!cr(x)),...rows.filter(x=>end.includes(x.k))]}
+let MROWS=[],mstep='all',myaw=0,mpitch=0,MTEX=null;
+const SWC={prime:'rgb(175,145,255)',base:'rgb(235,195,165)',correct:'rgb(255,150,95)',conceal:'rgb(255,232,205)',set:'rgb(255,255,255)',blush:'rgb(225,100,120)',sculpt:'rgb(145,100,75)',eyes:'rgb(160,95,60)',mascara:'rgb(40,28,28)',lips:'rgb(190,70,90)'};
+function mwhere(k,m,nd){const sh=SHAPEP[m.shape];return{
+  prime:'The T-zone: forehead, down the nose and the chin, shown in lilac.',
+  base:LOOK==='natural'?'Only the centre of your face, where redness and unevenness sit. The outer face needs nothing.':'The centre of your face first, blended outwards; the edges need very little.',
+  correct:nd.eye>=nd.red?'The inner corners and the hollows under your eyes, where the shadow is darkest.':'Around your nose and chin, where the redness is.',
+  conceal:(LOOK==='natural'?'The inner corners of your eyes':'Under each eye in a soft triangle that points down to the cheek')+(RES&&RES.blobs&&RES.blobs.some(b=>b.user!==false&&!isFr(b)&&(b.user===true||b.conf>=.45))?', plus the spots found in your photo.':'.'),
+  set:LOOK==='glam'?'Under the eyes (baked) and the T-zone. Leave the cheeks.':'Under the eyes and the T-zone only.',
+  blush:sh[1],
+  sculpt:`Bronzer: ${sh[2]}${LOOK==='glam'?` Highlight (white): ${sh[3]}`:''}`,
+  eyes:LOOK==='glam'?'Lid, crease and the outer V (darkest), with a smudge under the outer lower lashes.':'Over the lid up to the crease.',
+  mascara:LOOK==='glam'?'Liner along the upper lash line with a short flick at the outer corner, then mascara.':'The upper lashes, from the roots.',
+  lips:LOOK==='natural'?'A sheer wash over the lips.':'The lips, starting in the centre.'}[k]}
+function mplan(t){
+  const a=answers(),m=mread(),nd=mneeds(),nd2={...nd,cov:lookCov(nd)},steps=lookSteps(nd);
+  const rows=steps.map(k=>{const rk=mrank(k,t,m,nd2,a);return{k,rk,p:rk[0]&&rk[0].p}}).filter(x=>x.p),total=rows.reduce((s,x)=>s+pr$(x.p),0);
+  MROWS=morder(rows);if(mstep!=='all'&&!rows.some(r=>r.k===mstep))mstep='all';
+  const why={prime:'Helps makeup last and sit smoothly.',base:'Evens out redness and tone.',correct:'Cancels the colour of dark circles before concealer.',conceal:'Brightens under the eyes and hides spots or red patches.',set:'Stops concealer creasing and controls shine.',blush:'Adds healthy colour back after base.',sculpt:'Adds warmth and soft shape for your face shape.',eyes:'Defines the eyes in colours that suit them.',mascara:'Frames and opens up the eyes.',lips:'Finishes the look.'};
+  const photo=!!(RES&&RES.P);
+  return `<div class="card"><div class="ph"><h3 style="margin:0">${TIERS[t]} kit, ${LOOKS[LOOK][0].toLowerCase()} look</h3><span class="total">${money(total)}</span></div>
+  <p class="small mute">Approximate total for one of each product. Every product sold in ${esc(CUR[ctry()][1])} in this budget${STYLE!=='all'?` (${STYLES[STYLE].toLowerCase()} first)`:''} is rated, and the top one for each step is shown first.</p>
+  ${!steps.includes('correct')&&LOOK!=='natural'?'<p class="small">No colour corrector: your dark circles and redness scored low enough that concealer alone will do.</p>':''}
+  ${rows.map(({k,rk,p})=>`<div class="prod"><div class="step">${MSTEP[k]}</div><div class="ph"><b>${esc(p.n)} ${styTag(p)}</b><span class="p">${money(pr$(p))}</span></div>
+   <p class="small" style="margin:4px 0">${esc(why[k])} ${esc(p.why)}</p><div class="freq"><b>Shade for you:</b> ${esc(shadeTip(k,m,nd))}</div>${optsHTML(rk.slice(0,3),p,null,'mratehow')}</div>`).join('')}</div>
+  ${photo?`<div class="card" id="mapply"><h3 style="margin-top:0">Where to apply, on your face</h3>
+  <p class="small">Your own face from your photo, with each product drawn where it goes for a <b>${m.shape.toLowerCase()}</b> face and a <b>${LOOKS[LOOK][0].toLowerCase()}</b> look. Tap a step to see just that product, outlined. Drag to turn the face.</p>
+  <div class="mchips" id="mstepchips">${[['all','All steps'],...MROWS.map(r=>[r.k,MSTEP[r.k]])].map(([k,n],i)=>`<button type="button" class="chip" data-ms="${k}" aria-pressed="${k===mstep}">${k!=='all'?`<i style="background:${SWC[k]};border:1px solid var(--line)"></i>${i}. `:''}${n}</button>`).join('')}</div>
+  <div class="viewer"><canvas id="m3d" aria-label="3D view of your face showing where to apply makeup"></canvas></div>
+  <div class="row" style="margin-top:10px;justify-content:center"><button type="button" class="chip" data-my="-0.7">Left side</button><button type="button" class="chip" data-my="0">Front</button><button type="button" class="chip" data-my="0.7">Right side</button></div>
+  <div id="mhow" class="howp" style="margin-top:12px"></div></div>`
+  :`<div class="card"><h3>How and where to apply</h3><p class="small">Add a front photo to see this on your own face. Pictures are drawn for a <b>${m.shape.toLowerCase()}</b> face. ${esc(SHAPEP[m.shape][0])}</p>
+  ${MROWS.map(({k,p})=>{const g=HOWM[k];return `<div class="apply">${mface(k,m.shape,nd)}<div><div class="step">${MSTEP[k]}</div><b>${esc(p.n)}</b><dl><dt>Where</dt><dd>${esc(mwhere(k,m,nd))}</dd><dt>How much</dt><dd>${esc(g[1])}</dd><dt>How</dt><dd>${esc(g[2])} ${esc((LOOKHOW[LOOK]||{})[k]||'')}</dd><dt>Tool</dt><dd>${esc(g[0])}</dd></dl></div></div>`}).join('')}</div>`}
+  <div class="card"><h3>Order to apply</h3><ol class="small" style="padding-left:1.2em"><li>Your morning skincare, ending with sunscreen. Wait a few minutes.</li>${MROWS.map(({k,p})=>`<li>${MSTEP[k]}${['blush','sculpt'].includes(k)?` (${/cream|stick|liquid|gel|balm|tint/.test(p.form)?'cream, so before powder':'powder, so after setting'})`:''}</li>`).join('')}</ol>
+  <ul class="small" style="padding-left:1.2em"><li>Creams before powders: cream blush or bronzer goes on before any powder, powder products after setting.</li><li>Less product in the centre-out direction looks more like skin than more product all over.</li><li>Clean sponges and brushes weekly; dirty tools spread bacteria and can cause breakouts.</li></ul>
+  </div><div class="card" id="mratehow"><h3>How makeup ratings work</h3><p class="small">Each product gets a score out of 10 from five parts:</p><ul class="small" style="padding-left:1.2em">
+  <li><b>Finish or formula (30%)</b>: matte suits oily skin, natural suits balanced and combination skin, dewy and cream formulas suit dry skin. Yours reads as ${TYPENAME[nd.type].toLowerCase()}.</li>
+  <li><b>Your needs or your colouring (35%)</b>: for base, corrector, concealer, primer and powder, how well it targets what your photo showed (dark circles, redness, shine, dryness, freckles) and whether its coverage matches your look. For blush, bronzer, eyes, mascara and lips, how well its shades suit your depth, undertone and eye colour.</li>
+  <li><b>Gentleness (10%, 20% if products sting you)</b>: fragrance-free formulas score higher.</li>
+  <li><b>Price (15%)</b>: the cheapest in the budget scores 10, the dearest 4.</li>
+  <li><b>Suits the look (20%)</b>: sheer creams, tints and balms score higher for a natural look; long-wear powders, palettes, lipsticks and volumising mascaras for full glam.</li></ul>
+  <p class="small mute">Shade advice comes from your photo and standard colour theory used by makeup artists, not from matching each brand's shade chart, so always swatch in daylight. Prices are approximate.</p></div>`;
+}
+function renderMakeup(){
+  const m=mread(),nd=mneeds(),nd2={...nd,cov:lookCov(nd)},a=answers();
+  $('#mread').innerHTML=mreadHTML(m)+mneedsHTML(nd,m);
+  $('#mlook').innerHTML=Object.entries(LOOKS).map(([k,v])=>`<button type="button" class="chip" data-look="${k}" aria-pressed="${k===LOOK}">${v[0]}</button>`).join('');
+  $('#mlooknote').textContent=LOOKS[LOOK][1];
+  $('#mtabs').innerHTML=TIERS.map((n,i)=>{const tot=lookSteps(nd).reduce((s,k)=>{const r=mrank(k,i,m,nd2,a)[0];return s+(r?pr$(r.p):0)},0);
+    return `<button class="tab" role="tab" id="mtab${i}" aria-selected="${i===tier}">${n}<small>${money(tot)}</small></button>`}).join('');
+  $('#mplan').innerHTML=mplan(tier);drawMV();
+}
+// --- makeup map: paint each step onto a copy of the photo, then wrap it round the 3D face
+const LIPI=[61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146];
+const MSIDES=[{eyeOut:33,eyeIn:133,low:145,apple:205,cb:123,ch:50,temple:127,temU:54,side:234,jaw:172,jawlo:58,mouth:61,wing:129,ear:93,under:230,U:[246,161,160,159,158,157,173],B:[46,53,52,65,55],LL:[7,163,144]},
+ {eyeOut:263,eyeIn:362,low:374,apple:425,cb:352,ch:280,temple:356,temU:284,side:454,jaw:397,jawlo:288,mouth:291,wing:358,ear:323,under:450,U:[466,388,387,386,385,384,398],B:[276,283,282,295,285],LL:[249,390,373]}];
+const EYC={Blue:[[215,165,125],[165,100,65],[105,62,42]],Green:[[205,160,160],[145,80,110],[90,45,70]],Hazel:[[210,180,120],[145,125,65],[90,70,40]],Brown:[[215,165,115],[155,105,60],[80,55,35]],Grey:[[195,185,195],[125,115,130],[70,65,75]]};
+const BLC={Cool:[225,95,125],Neutral:[220,110,115],Warm:[235,125,90]},LIPE={Cool:[200,90,120],Neutral:[200,105,110],Warm:[215,110,90]},LIPG={Cool:[165,40,85],Neutral:[170,70,85],Warm:[185,70,55]};
+const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${Math.min(1,a).toFixed(3)})`;
+function makeMTex(sel){
+  const f=RES,P=f.P,W=f.W,H=f.H,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(f.cv,0,0);
+  const m=mread(),nd=mneeds(),steps=MROWS.map(r=>r.k),one=sel!=='all',g=one?1.15:1,soft='filter' in x;
+  const L=i=>[P[i][0],P[i][1]],lerp=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],ang=(p,q)=>Math.atan2(q[1]-p[1],q[0]-p[0]);
+  const fw=Math.hypot(P[454][0]-P[234][0],P[454][1]-P[234][1]),roll=ang(L(234),L(454)),outl=[];
+  const path=(pts,close)=>{x.beginPath();pts.forEach((q,j)=>j?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));if(close)x.closePath()};
+  const ell=(c0,rx,ry,an,col,a,op)=>{rx*=fw;ry*=fw;const r=an==null?roll:an;x.save();x.globalCompositeOperation=op||'source-over';x.translate(c0[0],c0[1]);x.rotate(r);x.scale(1,ry/rx);
+    const gr=x.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,rgba(col,a));gr.addColorStop(.5,rgba(col,a*.8));gr.addColorStop(1,rgba(col,0));x.fillStyle=gr;x.beginPath();x.arc(0,0,rx,0,7);x.fill();x.restore();
+    outl.push(()=>{x.save();x.translate(c0[0],c0[1]);x.rotate(r);x.beginPath();x.ellipse(0,0,rx*.8,ry*.8,0,0,7);x.restore()})};
+  const poly=(pts,col,a,op,bl)=>{x.save();x.globalCompositeOperation=op||'source-over';if(soft&&bl)x.filter=`blur(${(bl*fw).toFixed(1)}px)`;x.fillStyle=rgba(col,a);path(pts,1);x.fill();x.restore();outl.push(()=>path(pts,1))};
+  const line=(pts,wd,col,a,op,bl,out=true)=>{x.save();x.globalCompositeOperation=op||'source-over';if(soft&&bl)x.filter=`blur(${(bl*fw).toFixed(1)}px)`;x.strokeStyle=rgba(col,a);x.lineWidth=wd*fw;x.lineCap='round';x.lineJoin='round';path(pts);x.stroke();x.restore();if(out)outl.push(()=>path(pts))};
+  const fore=lerp(L(151),L(9),.35),nose=lerp(L(168),L(4),.5),chin=lerp(L(17),L(152),.55),up=roll+Math.PI/2;
+  const brow=(S,fr)=>{const k=fr*(S.B.length-1),i=Math.floor(k),j=Math.min(S.B.length-1,i+1);return lerp(L(S.B[i]),L(S.B[j]),k-i)};
+  const crease=(S,t)=>S.U.map((u,i)=>lerp(L(u),brow(S,i/(S.U.length-1)),t));
+  const sh=m.shape,glam=LOOK==='glam',dn=[P[4][0]-P[168][0],P[4][1]-P[168][1]];
+  const add=(p,...v)=>v.reduce((q,[vx,vy,k])=>[q[0]+vx*k,q[1]+vy*k],p),outw=S=>{const o=L(S.eyeOut),i=L(S.eyeIn),d=Math.hypot(o[0]-i[0],o[1]-i[1])||1;return[(o[0]-i[0])/d*fw,(o[1]-i[1])/d*fw]};
+  const apple=S=>{const ow=outw(S);return add(lerp(L(S.eyeIn),L(S.eyeOut),.5),[dn[0],dn[1],.6],[ow[0],ow[1],.03])},cbone=S=>{const ow=outw(S);return add(L(S.eyeOut),[dn[0],dn[1],.3],[ow[0],ow[1],.0])};
+  const paint={
+   prime(){const c=[175,145,255],a=.45*g;ell(fore,.2,.07,null,c,a);ell(nose,.045,.16,null,c,a);ell(chin,.09,.045,null,c,a)},
+   base(){ell(lerp(L(168),L(4),.65),LOOK==='natural'?.26:.34,LOOK==='natural'?.3:.4,null,[235,195,165],.32*g)},
+   correct(){if(nd.eye>=nd.red)for(const S of MSIDES)ell(lerp(L(S.eyeIn),L(S.under),.55),.06,.025,ang(L(S.eyeIn),L(S.eyeOut))+.25*Math.sign(L(S.eyeOut)[0]-L(S.eyeIn)[0]),[255,150,95],.6*g);
+     else{for(const S of MSIDES)ell(lerp(L(S.wing),L(S.apple),.25),.045,.06,null,[120,200,120],.5*g);ell(chin,.07,.04,null,[120,200,120],.45*g)}},
+   conceal(){const c=[255,232,205];for(const S of MSIDES){if(LOOK==='natural'){ell(lerp(L(S.eyeIn),L(S.under),.4),.05,.025,null,c,.6*g);continue}
+       const apex=lerp(L(S.low),L(S.ch),1.15);poly([L(S.eyeIn),lerp(L(S.low),L(S.eyeIn),.1),lerp(L(S.eyeIn),L(S.eyeOut),.9),apex],c,.55*g,'source-over',.025)}
+     for(const b of (f.blobs||[]))if(b.user!==false&&!isFr(b)&&(b.user===true||b.conf>=.45))ell([b.x,b.y],(b.r+4)/fw,(b.r+4)/fw,null,c,.75*g)},
+   set(){const c=[255,255,255];for(const S of MSIDES)ell(lerp(L(S.low),L(S.ch),.5),.085,glam?.05:.035,ang(L(S.eyeIn),L(S.eyeOut)),c,(glam?.5:.35)*g);ell(fore,.18,.06,null,c,.3*g);ell(nose,.04,.14,null,c,.3*g)},
+   blush(){const c=BLC[m.ut],a=({natural:.42,everyday:.52,glam:.62})[LOOK]*g;for(const S of MSIDES){const A=apple(S),ow=outw(S);let c0,to,rx,ry;
+     if(sh==='Round'){c0=lerp(A,L(S.temple),.3);to=L(S.temU);rx=.12;ry=.05}
+     else if(sh==='Square'){c0=A;to=L(S.temple);rx=.08;ry=.07}
+     else if(sh==='Heart'){c0=add(A,[dn[0],dn[1],.12],[ow[0],ow[1],.03]);to=L(S.ear);rx=.11;ry=.05}
+     else if(sh==='Long'){c0=add(A,[ow[0],ow[1],.04]);to=add(A,[ow[0],ow[1],1]);rx=.13;ry=.055}
+     else if(sh==='Diamond'){c0=lerp(A,L(4),.12);to=L(S.temple);rx=.08;ry=.065}
+     else{c0=lerp(A,L(S.temple),.18);to=L(S.temple);rx=.11;ry=.06}
+     ell(c0,rx,ry,ang(c0,to)+(to[0]<c0[0]?Math.PI:0),c,a,'multiply')}},
+   sculpt(){const c=[140,95,70],a=({natural:.35,everyday:.48,glam:.58})[LOOK]*g,M='multiply';
+     for(const S of MSIDES){const cheek=(len,k=1)=>line([add(lerp(L(S.ear),L(S.mouth),.12),[dn[0],dn[1],.05]),lerp(L(S.ear),L(S.mouth),len)],.055,c,a*k,M,.02),temple=()=>ell(lerp(L(S.temU),L(S.temple),.5),.04,.085,null,c,a,M);
+       if(sh==='Oval'){cheek(.45);temple()}else if(sh==='Round'){cheek(.55);temple()}else if(sh==='Square'){ell(L(S.jaw),.07,.045,null,c,a,M);temple()}
+       else if(sh==='Heart'){temple();ell(lerp(L(S.temU),L(151),.25),.05,.07,null,c,a*.8,M);cheek(.38,.6)}else if(sh==='Diamond'){ell(cbone(S),.05,.03,null,c,a*.7,M);ell(lerp(L(152),L(S.jawlo),.45),.05,.035,null,c,a,M)}}
+     if(sh==='Long'){line([L(109),L(10),L(338)],.06,c,a,M,.03);ell(L(152),.13,.03,null,c,a,M)}
+     if(glam){const h=[255,250,235],ha=.65*g,S2='screen',cbs=()=>{for(const S of MSIDES){const q=cbone(S),ow=outw(S);ell(q,.055,.022,ang(L(S.eyeIn),L(S.eyeOut))+(ow[0]<0?Math.PI:0)-.35*Math.sign(ow[0]),h,ha,S2)}},
+       nb=()=>ell(lerp(L(168),L(5),.5),.015,.09,null,h,ha,S2),fh=()=>ell(fore,.05,.04,null,h,ha,S2),ch=()=>ell(chin,.04,.03,null,h,ha,S2);
+       ({Oval:()=>{cbs();nb()},Round:()=>{fh();nb();ch()},Square:()=>{fh();cbs();ch()},Heart:()=>{ch();cbs()},Long:cbs,Diamond:()=>{fh();ch()}}[sh]||cbs)()}},
+   eyes(){const E=EYC[m.eye]||EYC.Brown;for(const S of MSIDES){const U=S.U.map(L),dir=ang(L(S.eyeIn),L(S.eyeOut));
+     if(!glam){poly([...U,...crease(S,.45).reverse()],E[1],.55*g,'multiply',.012);continue}
+     poly([...U,...crease(S,.35).reverse()],E[0],.55*g,'multiply',.01);
+     poly([...crease(S,.28),...crease(S,.55).reverse()],E[1],.6*g,'multiply',.02);
+     ell(lerp(L(S.eyeOut),crease(S,.45)[0],.45),.045,.03,dir,E[2],.6*g,'multiply');
+     line([L(S.eyeOut),...S.LL.map(L)],.012,E[1],.55*g,'multiply',.006)}},
+   mascara(){const k=[40,28,28],w=({natural:.005,everyday:.007,glam:.01})[LOOK],tl=({natural:.025,everyday:.03,glam:.04})[LOOK];
+     for(const S of MSIDES){const lid=[L(S.eyeOut),...S.U.map(L),L(S.eyeIn)],cen=lerp(L(S.eyeIn),L(S.eyeOut),.5);
+       line(lid,w,k,.85,'source-over',.002,false);
+       x.save();x.strokeStyle=rgba(k,.75);x.lineWidth=Math.max(1,.004*fw);x.lineCap='round';
+       S.U.forEach((u,i)=>{const p=L(u),d=Math.hypot(p[0]-cen[0],p[1]-cen[1])||1,o=(i/(S.U.length-1));const len=tl*fw*(1.15-.5*Math.abs(o-.35));
+         x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(p[0]+(p[0]-cen[0])/d*len,p[1]+(p[1]-cen[1])/d*len);x.stroke()});x.restore();
+       if(glam){const o=L(S.eyeOut),dx=o[0]-L(S.eyeIn)[0],dy=o[1]-L(S.eyeIn)[1],dl=Math.hypot(dx,dy),b0=brow(S,0),ux=b0[0]-o[0],uy=b0[1]-o[1],ul=Math.hypot(ux,uy);
+         const tip=[o[0]+dx/dl*.05*fw+ux/ul*.03*fw,o[1]+dy/dl*.05*fw+uy/ul*.03*fw];line([L(S.U[2]),L(S.U[0]),o,tip],.011,[20,15,15],.9,'source-over',.002,false)}}},
+   lips(){const pts=LIPI.map(L),[c,a]=LOOK==='natural'?[[210,110,120],.38]:LOOK==='glam'?[LIPG[m.ut],.65]:[LIPE[m.ut],.42];poly(pts,c,a*g,'multiply',.006)}};
+  if(one){x.fillStyle='rgba(255,255,255,.3)';x.fillRect(0,0,W,H);if(paint[sel])paint[sel]();
+    x.save();x.setLineDash([.022*fw,.014*fw]);for(const o of outl){o();x.lineWidth=Math.max(2,.008*fw);x.strokeStyle='rgba(40,20,30,.45)';x.stroke();x.lineWidth=Math.max(1.2,.0045*fw);x.strokeStyle='rgba(255,255,255,.95)';x.stroke()}x.restore()}
+  else for(const k of steps)if(paint[k])paint[k]();
+  return c;
+}
+function mhowHTML(){
+  const m=mread(),nd=mneeds();
+  if(mstep==='all')return `<p class="small" style="margin:0 0 6px"><b>${LOOKS[LOOK][0]} look, all steps together.</b> A rough preview of where everything goes, drawn on your own face. Tap a step above to see one product on its own, outlined.</p>
+    <ol class="small" style="margin:0;padding-left:1.4em">${MROWS.map(r=>`<li><i class="sw" style="background:${SWC[r.k]}"></i><b>${MSTEP[r.k]}</b>: ${esc(r.p.n)}</li>`).join('')}</ol>`;
+  const r=MROWS.find(x=>x.k===mstep);if(!r)return'';const k=r.k,h=HOWM[k];
+  return `<h3 style="margin:0 0 2px"><i class="sw" style="background:${SWC[k]}"></i>${MSTEP[k]}</h3><b>${esc(r.p.n)}</b> ${styTag(r.p)}<dl class="mdl">
+   <dt>Where</dt><dd>${esc(mwhere(k,m,nd))}</dd><dt>How much</dt><dd>${esc(h[1])}</dd><dt>How</dt><dd>${esc(h[2])} ${esc((LOOKHOW[LOOK]||{})[k]||'')}</dd><dt>Tool</dt><dd>${esc(h[0])}</dd><dt>Shade for you</dt><dd>${esc(shadeTip(k,m,nd))}</dd></dl>`;
+}
+function drawMV(){const cv=$('#m3d');if(!cv||!RES||!RES.P)return;
+  document.querySelectorAll('#mstepchips [data-ms]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ms===mstep));
+  $('#mhow').innerHTML=mhowHTML();MTEX=makeMTex(mstep);render3dOn(cv,MTEX,myaw,mpitch)}
 function render(){
   const a=answers(),pr=profile(scores,a);
   $('#stype').textContent=TYPENAME[pr.type]+' skin';
@@ -835,12 +1368,28 @@ function render(){
     return `<button class="tab" role="tab" id="tab${i}" aria-selected="${i===tier}">${n}<small>${money(tot)}</small></button>`}).join('');
   $('#shopline').innerHTML=`Showing products sold in <b>${CUR[ctry()][1]}</b>. <a href="#s2" style="color:var(--rose)">Change country</a>`;
   $('#plan').innerHTML=plan(tier);
+  $('#mshopline').innerHTML=$('#shopline').innerHTML;
+  $('#styles').innerHTML=Object.entries(STYLES).map(([k,n])=>`<button type="button" class="chip" data-sty="${k}" aria-pressed="${k===STYLE}">${n}</button>`).join('');
+  $('#stynote').hidden=STYLE==='all';$('#stynote').textContent=STYNOTE[STYLE];
+  renderMakeup();
 }
 function meters(){
   if(!scores){$('#meters').innerHTML='<p class="small mute">No photo was used.</p>';return}
   $('#meters').innerHTML=Object.keys(LABEL).map(k=>`<label class="meter"><span>${LABEL[k]}</span><input type="range" min="0" max="100" value="${Math.round(scores[k]*100)}" data-k="${k}" aria-label="${LABEL[k]}"><b>${Math.round(scores[k]*100)}</b></label>`).join('');
 }
 $('#meters').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;scores[k]=e.target.value/100;e.target.nextElementSibling.textContent=e.target.value;render()});
+$('#modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const mk=b.dataset.m==='makeup';
+  $('#skinpane').hidden=mk;$('#makeuppane').hidden=!mk;document.querySelectorAll('#modes .mode').forEach(x=>x.setAttribute('aria-selected',x===b));render()});
+$('#makeuppane').addEventListener('click',e=>{const l=e.target.closest('[data-look]');if(l){LOOK=l.dataset.look;render();return}
+  const st=e.target.closest('[data-ms]');if(st){mstep=st.dataset.ms;drawMV();return}
+  const v=e.target.closest('[data-my]');if(v){myaw=+v.dataset.my;mpitch=0;render3dOn($('#m3d'),MTEX,myaw,mpitch)}});
+{let down=null;const pane=$('#makeuppane');
+ pane.addEventListener('pointerdown',e=>{if(e.target.id!=='m3d')return;down=[e.clientX,e.clientY,myaw,mpitch];e.target.setPointerCapture(e.pointerId)});
+ pane.addEventListener('pointermove',e=>{if(!down)return;myaw=Math.max(-1.1,Math.min(1.1,down[2]+(e.clientX-down[0])/120));mpitch=Math.max(-.5,Math.min(.5,down[3]-(e.clientY-down[1])/160));render3dOn($('#m3d'),MTEX,myaw,mpitch)});
+ for(const ev of ['pointerup','pointercancel'])pane.addEventListener(ev,()=>{down=null});}
+$('#styles').addEventListener('click',e=>{const b=e.target.closest('[data-sty]');if(!b)return;STYLE=b.dataset.sty;render()});
+$('#mtabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tier=+b.id.slice(4);render()});
+$('#mread').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b)return;const k=b.dataset.mk;MKO[k]=k==='d'?+b.dataset.v:b.dataset.v;render()});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;tier=+b.id.slice(3);render()});
 $('#tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;tier=(tier+(e.key==='ArrowRight'?1:2))%3;render();$('#tab'+tier).focus()});
 $('#quiz').addEventListener('change',()=>{if(!$('#results').hidden)render()});
@@ -849,7 +1398,7 @@ $('#layers').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!
 $('#plan').addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!b)return;phase=+b.dataset.ph;render()});
 $('#reflist').innerHTML=REFS.map((r,i)=>`<li id="ref${i+1}">${esc(r[1])} <a href="${esc(refUrl(r))}">${/^https:/.test(r[2])?'Read it':'Find on PubMed'}</a></li>`).join('');
 $('#quiz').addEventListener('submit',async e=>{e.preventDefault();
-  RES=null;layer='all';zsel=-1;scores=null;yaw=0;pitch=0;
+  RES=null;MKO={};layer='all';zsel=-1;scores=null;yaw=0;pitch=0;
   const go=$('#go');go.disabled=true;go.textContent='Reading your skin…';
   try{if(SHOTS.front)scores=await analyseAll();
     if(!SHOTS.front&&(SHOTS.left||SHOTS.right))status('Add a front photo to include your photos. Showing plans from your answers for now.',1);
