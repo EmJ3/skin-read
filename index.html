@@ -79,7 +79,8 @@ a.ref{color:var(--rose);font-weight:700;font-size:12px;text-decoration:none;bord
 .viewer canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
 .live{margin:14px 0}.lv{position:relative;aspect-ratio:3/4;max-width:360px;margin:0 auto;border-radius:24px;overflow:hidden;background:#000}
 .lv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}.lv svg{position:absolute;inset:0;width:100%;height:100%}
-#lring.good{stroke:#7be495;stroke-dasharray:none}.lprompt{text-align:center;font:600 19px Figtree,sans-serif;margin:12px 0 6px}
+#lring.good{stroke:#7be495;stroke-dasharray:none}.camrow{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px;font-size:14px}.camrow select{font:16px Figtree,sans-serif;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;max-width:240px}
+.lprompt{text-align:center;font:600 19px Figtree,sans-serif;margin:12px 0 6px}
 .ldots{display:flex;gap:8px;justify-content:center;margin-bottom:10px}.ldots span{padding:3px 10px;border-radius:999px;background:var(--blush);font-size:13px}.ldots span.on{background:var(--rose);color:#fff}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){#results{animation:up .5s ease}@keyframes up{from{opacity:0;transform:translateY(12px)}}}
@@ -99,6 +100,7 @@ a.ref{color:var(--rose);font-weight:700;font-size:12px;text-decoration:none;bord
 <label class="btn alt" for="lib">Choose photos</label><input id="lib" type="file" accept="image/*,video/*" multiple>
 </div>
 <div id="live" class="live" hidden><div class="lv"><video id="lvid" playsinline muted autoplay></video><svg viewBox="0 0 300 400" aria-hidden="true"><path d="M0 0H300V400H0Z M52 190a98 132 0 1 0 196 0a98 132 0 1 0 -196 0Z" fill-rule="evenodd" fill="rgba(20,8,14,.5)"/><ellipse id="lring" cx="150" cy="190" rx="98" ry="132" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/></svg></div>
+<div class="camrow" id="camrow" hidden><label for="camsel">Camera</label><select id="camsel"></select></div>
 <p id="lprompt" class="lprompt" aria-live="assertive"></p><div class="ldots" id="ldots"></div>
 <div class="row"><button type="button" class="btn alt" id="lskip">Skip side photos</button><button type="button" class="btn alt" id="lclose">Close camera</button></div></div>
 <p id="pstat" class="small mute" style="text-align:center;margin-top:12px" aria-live="polite"></p>
@@ -395,13 +397,29 @@ slots();
 for(const id of ['cam','lib','vid'])$('#'+id).addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
 // Live camera with a face guide: captures front, then each side, automatically
 let LV=null;
+const VIRTUAL=/phone ?link|virtual|obs|droidcam|iriun|epoccam|continuity|iphone|android|snap camera|manycam/i;
+function openCam(id){const base={width:{ideal:1280},height:{ideal:960}};
+  return navigator.mediaDevices.getUserMedia({video:id?{...base,deviceId:{exact:id}}:{...base,facingMode:'user'},audio:false}).catch(e=>{if(id)return navigator.mediaDevices.getUserMedia({video:{...base,facingMode:'user'},audio:false});throw e})}
+async function switchCam(id){if(!LV)return;LV.stream.getTracks().forEach(t=>t.stop());const st=await openCam(id);LV.stream=st;const v=$('#lvid');v.srcObject=st;try{await v.play()}catch(e){}
+  try{localStorage.setItem('skinread-cam',id)}catch(e){}}
+async function listCams(){
+  let cams=[];try{cams=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput')}catch(e){}
+  const cur=LV.stream.getVideoTracks()[0],curId=cur&&cur.getSettings().deviceId;
+  $('#camrow').hidden=cams.length<2;
+  $('#camsel').innerHTML=cams.map((c,i)=>`<option value="${esc(c.deviceId)}"${c.deviceId===curId?' selected':''}>${esc(c.label||'Camera '+(i+1))}</option>`).join('');
+  // first time: prefer the computer's own camera over a phone or virtual camera
+  let saved=null;try{saved=localStorage.getItem('skinread-cam')}catch(e){}
+  if(!saved&&cur&&VIRTUAL.test(cur.label)){const own=cams.find(c=>c.label&&!VIRTUAL.test(c.label));if(own){await switchCam(own.deviceId);$('#camsel').value=own.deviceId}}
+}
 function stopLive(){if(LV){LV.stop=true;LV.stream.getTracks().forEach(t=>t.stop());LV=null}$('#live').hidden=true;slots()}
 async function startLive(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){status("This browser doesn't allow a live camera here. Use Take a selfie or Choose photos.",1);return}
-  let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:960}},audio:false})}
+  let saved=null;try{saved=localStorage.getItem('skinread-cam')}catch(e){}
+  let stream;try{stream=await openCam(saved)}
   catch(e){status(e&&e.name==='NotAllowedError'?'Camera access was blocked. Allow the camera for this site in your browser settings, or use Take a selfie.':"The live camera can't open here. Use Take a selfie or Choose photos instead.",1);return}
   const v=$('#lvid');v.srcObject=stream;$('#live').hidden=false;try{await v.play()}catch(e){}
   LV={stream,stop:false,step:0,hold:0,first:null};status('');
+  await listCams();
   const steps=['Look straight at the camera','Slowly turn your head to one side','Now turn to the other side'];
   const dots=()=>$('#ldots').innerHTML=['Front','Side 1','Side 2'].map((t,i)=>`<span class="${i<LV.step?'on':''}">${i<LV.step?'✓ ':''}${t}</span>`).join('');
   let d;try{d=await getDet()}catch(e){stopLive();status('Face tracking could not load on this device.',1);return}
@@ -429,6 +447,7 @@ async function startLive(){
   tick();
 }
 $('#livebtn').addEventListener('click',startLive);
+$('#camsel').addEventListener('change',e=>switchCam(e.target.value));
 $('#lclose').addEventListener('click',()=>{stopLive();if(SHOTS.front)status('Camera closed. Your photos are saved.')});
 $('#lskip').addEventListener('click',()=>{if(!LV)return;if(!SHOTS.front){status('Take the front photo first.',1);return}stopLive();status('Front photo saved. Side photos skipped.')});
 
